@@ -1,0 +1,17 @@
+# data never goes into git: it is re-created by src/ingest.py
+data/
+*.duckdb
+*.duckdb.wal
+*.sqlite
+*.db
+
+# python / tooling
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+.pytest_cache/
+
+# dbt (later lab)
+target/
+dbt_packages/
+logs/

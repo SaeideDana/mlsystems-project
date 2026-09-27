@@ -1,0 +1,11 @@
+# dbt connection profile — used from the dbt lab on (not needed in Lab 1).
+# Lives in the project root on purpose: ~/.dbt is not persistent in the lab environment.
+taxi_ml:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: warehouse.duckdb
+      threads: 1
+      settings:
+        memory_limit: "3GB"

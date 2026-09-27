@@ -1,0 +1,22 @@
+[project]
+name = "taxi-ml"
+version = "0.1.0"
+description = "Course project: an ML system on NYC TLC taxi data (Designing ML Systems)"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "duckdb==1.5.5",   # keep in sync with the duckdb CLI in the image
+    "pandas",
+    "pyarrow",
+    "polars",
+    "matplotlib",
+    "ipykernel",
+]
+
+[dependency-groups]
+dev = ["pytest"]
+# filled in the dbt lab: uv add --group dbt "dbt-core~=1.12" "dbt-duckdb~=1.11"
+dbt = []
+
+[tool.uv]
+package = false
