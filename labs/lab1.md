@@ -38,9 +38,9 @@ flowchart LR
 1. One partner forks the template on GitLab and adds the other as a *Maintainer*. Both clone it into the lab environment
    and add the template as `upstream` (commands in [COURSE.md](../COURSE.md)).
 2. In the terminal: `uv sync`.
-3. Store your personal LLM access token once (it is kept in `~/.local`, so you only do this once per semester):
-   `opencode auth login` → choose **Other** → provider id **`course`** → paste your token.
-   Check with `opencode auth list`.
+3. Connect the coding agent to the course LLM, once per semester (settings persist in your home directory):
+   run `lab-llm-setup` in the terminal, paste your personal access token, and pick the model we announce.
+   Check with `lab-llm-setup --show`.
 4. Open opencode (icon in the editor toolbar, or `opencode` in the terminal). First prompt:
    *"Read AGENTS.md, labs/lab1.md and docs/design/lab1.md and explain in 5 bullets what we are going to build."*
    Check: does the summary match your understanding?
