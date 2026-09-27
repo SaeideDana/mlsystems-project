@@ -88,7 +88,7 @@ flowchart LR
     subgraph yellow["raw.yellow_trips"]
         y1[tpep_pickup_datetime]
         y2[tpep_dropoff_datetime]
-        y3[airport_fee]
+        y3[Airport_fee]
         y4["common columns<br/>VendorID, PULocationID, fare_amount, ..."]
     end
     subgraph green["raw.green_trips"]
@@ -117,6 +117,9 @@ flowchart LR
 
 Decide and document: which columns are dropped (e.g. `ehail_fee`), how types are aligned, what happens with
 columns that exist only in some months.
+
+Careful: the two files also store their columns in a **different order** (e.g. `passenger_count`), and yellow spells
+`Airport_fee` with a capital A. A positional `UNION` runs without error but mixes up columns. Check the result.
 
 ---
 
