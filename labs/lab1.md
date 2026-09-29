@@ -41,9 +41,12 @@ flowchart LR
 3. Connect the coding agent to the course LLM, once per semester (settings persist in your home directory):
    run `lab-llm-setup` in the terminal, paste your personal access token, and pick the model we announce.
    Check with `lab-llm-setup --show`.
-4. Open opencode (icon in the editor toolbar, or `opencode` in the terminal). First prompt:
-   *"Read AGENTS.md, labs/lab1.md and docs/design/lab1.md and explain in 5 bullets what we are going to build."*
-   Check: does the summary match your understanding?
+4. Open opencode (icon in the editor toolbar, or `opencode` in the terminal **from the repository root**; it only picks
+   up `AGENTS.md` there). First prompt:
+   *"Read labs/lab1.md and docs/design/lab1.md and explain in 5 bullets what we are going to build.
+   Which rules from AGENTS.md apply to you?"*
+   Check: does the summary match your understanding? If the agent does not mention keeping `docs/architecture.md`
+   up to date, it has not loaded `AGENTS.md`: restart opencode in the repository root.
 5. Fill in the **ML problem** section of `README.md` (from chapter 2). The task is fixed: predict the *trip duration*
    when a trip starts. What is the business objective, which ML objective and metric fit it, and which inputs are
    available at prediction time?
