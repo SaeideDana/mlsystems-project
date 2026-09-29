@@ -56,13 +56,18 @@ flowchart LR
 Instruct the agent to build the file-format benchmark from D1.
 
 You decide: number of rows, repetitions, cold vs. warm cache. Write your hypothesis first: ranking of CSV / JSON / Parquet
-for Q1 (full rows), Q2 (one column), and file size.
+for Q1 (full rows), Q2 (one column), Q3 (filter on one day of pickups), and file size.
 
 **Audit the benchmark.** Before you trust the numbers: is the same number of rows read in every format? Is the first run
 (cold cache) mixed with the others? Is the query actually executed, or only planned?
 
+**For Q3, look inside the Parquet file:** `SELECT row_group_id, stats_min, stats_max FROM parquet_metadata('trips.parquet')
+WHERE path_in_schema = 'tpep_pickup_datetime'` shows the min/max per row group. Then let the agent write a second copy
+with shuffled rows (`ORDER BY random()`) and run Q3 on both.
+
 You must be able to explain:
 - Why is a single-column aggregate cheap in Parquet but not in CSV? (row- vs. column-major)
+- Why can Parquet skip most of the file for Q3, and why does that depend on the row order? (row groups, predicate pushdown)
 - Why are the text formats bigger? What does JSON store that CSV does not?
 - When would you still choose CSV or JSON?
 

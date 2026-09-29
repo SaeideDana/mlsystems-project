@@ -9,7 +9,7 @@ From Lab 2 on, you write the design yourselves in a planning session before prom
 
 ## D1 — Block 1: File-format benchmark
 
-Same data, three formats, two access patterns.
+Same data, three formats, three access patterns.
 
 ```mermaid
 flowchart LR
@@ -20,12 +20,14 @@ flowchart LR
 
     csv & json & pq --> q1["Q1: read full rows<br/>SELECT * ... LIMIT n"]
     csv & json & pq --> q2["Q2: one column aggregate<br/>SELECT avg(fare_amount)"]
+    csv & json & pq --> q3["Q3: selective filter<br/>SELECT count(*) WHERE pickup on one day"]
     csv & json & pq --> sz["file size on disk"]
 
-    q1 & q2 & sz --> res[["results table<br/>format x query: median time, size"]]
+    q1 & q2 & q3 & sz --> res[["results table<br/>format x query: median time, size"]]
 ```
 
 Questions the design leaves to you: How many rows? How many repetitions? Is the OS file cache warm or cold, and does it matter?
+For Q3: is the Parquet file sorted by pickup time? Does Q3 change if you write a second Parquet copy with the rows shuffled?
 
 ---
 
