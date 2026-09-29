@@ -44,8 +44,9 @@ flowchart LR
 4. Open opencode (icon in the editor toolbar, or `opencode` in the terminal). First prompt:
    *"Read AGENTS.md, labs/lab1.md and docs/design/lab1.md and explain in 5 bullets what we are going to build."*
    Check: does the summary match your understanding?
-5. Fill in the **ML problem** section of `README.md` (from chapter 2): will you predict *trip duration* or *tip > 0*?
-   What is the objective, what is the input available at prediction time?
+5. Fill in the **ML problem** section of `README.md` (from chapter 2). The task is fixed: predict the *trip duration*
+   when a trip starts. What is the business objective, which ML objective and metric fit it, and which inputs are
+   available at prediction time?
 
 ## Block 1 — Data formats (35 min) · design D1
 

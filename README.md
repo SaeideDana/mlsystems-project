@@ -22,7 +22,7 @@ duckdb warehouse.duckdb                                 # explore
 
 ## ML problem (chapter 2)
 
-- Task: _trip duration (regression) / tip > 0 (classification)_
+- Task: predict the **trip duration** (regression) when a trip starts
 - Business objective:
 - ML objective and metric:
 - Inputs available at prediction time:
