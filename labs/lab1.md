@@ -40,7 +40,7 @@ flowchart LR
 2. In the terminal: `uv sync`.
 3. Connect the coding agent to the course LLM, once per semester (settings persist in your home directory):
    run `lab-llm-setup` in the terminal, paste your personal access token, and pick the model we announce.
-   Check with `lab-llm-setup --show`.
+   Check with `lab-llm-setup --show`. Details and troubleshooting: *Coding agent setup* in [README.md](../README.md).
 4. Open opencode (icon in the editor toolbar, or `opencode` in the terminal **from the repository root**; it only picks
    up `AGENTS.md` there). First prompt:
    *"Read labs/lab1.md and docs/design/lab1.md and explain in 5 bullets what we are going to build.

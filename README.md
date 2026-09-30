@@ -10,6 +10,21 @@ An ML system on NYC TLC taxi data, built across the semester of *Designing Machi
 
 > **Start here:** [labs/lab1.md](labs/lab1.md) → Block 0 (setup).
 
+## Coding agent setup (once per semester)
+
+The coding agent (opencode) talks to the course LLM. Connect it once, in the terminal of the lab environment:
+
+```bash
+lab-llm-setup          # asks for the endpoint (Enter keeps the default), your personal token, and the model
+lab-llm-setup --show   # check: endpoint, model, "token: stored"
+```
+
+- The settings persist in your home directory (`~/.config/llm.env`, token in opencode's auth store), so each partner runs this once in their own environment.
+- **Change the model:** run `lab-llm-setup` again (keep the token), then restart opencode.
+- **Start opencode from the repository root** (editor toolbar icon, or `opencode` in a terminal in this folder). Only there it loads `AGENTS.md`.
+- `Could not list models` means the endpoint or the token is wrong: rerun `lab-llm-setup` and replace the token.
+- Your token is personal: never paste it into prompts, code or commits.
+
 ## Quick start (after Lab 1)
 
 Once you have built the pipeline in Lab 1, Block 4:
