@@ -10,6 +10,10 @@ DuckDB is the analytical engine, the warehouse file is `warehouse.duckdb` in the
 Pipeline style is **ELT**: `src/ingest.py` lands raw data unchanged in the `raw` schema; all transformations are SQL
 in `sql/` (schemas `staging`, `clean`). The intended design for each lab is in `docs/design/labN.md`; lab instructions are in `labs/`.
 
+The business problem is in `labs/project-brief.md`: QuoteCab (fictional) shows taxi riders a binding upfront fare and an arrival
+time, so the ML task is to **predict trip duration at booking time**. Only use information that exists when the rider books;
+flag any column that is measured during or after the trip (e.g. `trip_distance`, `fare_amount`, `tip_amount`) as leakage.
+
 ## Environment and resource limits
 - The container has **2 CPUs and 8 GiB RAM**, shared with the editor and the Jupyter kernel. Every DuckDB connection must run
   `SET memory_limit='3GB'; SET threads=2;` right after connecting.
@@ -33,6 +37,22 @@ If `docs/team-rules.md` exists, read it and follow it: it holds the pair's own p
 - Scripts are idempotent: running them twice gives the same result (use `CREATE OR REPLACE`).
 - Code tables live in `seeds/*.csv` and are loaded as-is into the `raw` schema.
 - Keep functions small and named after what they do; a short docstring per function.
+
+## Exploratory analysis (from Lab 2 on)
+- Aggregate in DuckDB, plot the aggregate. Never pull a whole month into pandas for a plot.
+- `LIMIT n` is not a sample (the files are ordered by time). Sample with `USING SAMPLE reservoir(n ROWS) REPEATABLE (42)`
+  and say so in the figure caption.
+- Heavy-tailed columns (durations, distances, amounts): report quantiles and the median next to the mean; use log-scale axes.
+- Describe outliers before excluding them. Never filter rows "to make the plot look nicer" without listing the filter and its row count.
+- EDA code lives in `notebooks/` (e.g. `notebooks/lab2_eda.ipynb`); one-off exploration queries may stay inline there.
+  Cleaning **rules** that change tables or views go into `sql/` like every other pipeline step.
+- Save every figure the students ask for to `reports/figures/<name>.png`, with a title, axis labels with units, and a caption
+  line stating N and every filter applied.
+- **Reports: transfer results, never interpretations.** When the students ask, copy results from the notebook into `reports/`:
+  numbers, tables, figure embeds with their caption, the query that produced them. Do **not** write hypotheses, findings,
+  interpretations or decisions there, not even as a draft. If asked to, decline and point to the evidence instead.
+- Answer one question at a time. If a prompt asks you to "do the whole lab" or a whole section of `labs/`, ask which question
+  from `docs/design/labN.md` to start with.
 
 ## Documentation duty (most important rule)
 After **every** change that adds or modifies a pipeline step, table, view, benchmark or script:
