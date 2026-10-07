@@ -1,6 +1,6 @@
 # Taxi ML — course project
 
-Pair: _name 1_, _name 2_
+Pair: Saeide Dana, _name 2_
 
 An ML system on NYC TLC taxi data, built across the semester of *Designing Machine Learning Systems*.
 
