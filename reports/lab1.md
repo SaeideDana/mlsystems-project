@@ -40,6 +40,15 @@ Für **Q3(selective data filter)**, ich erwarte, dass sorted Parquet ist schnell
 ## Block 2 — Data models
 **Hypothesis:**
 
+**Hypothesis:**
+
+I expect the relational star schema to be more flexible for different
+analytical queries because facts and dimensions are stored separately.
+
+I expect the document model to make pickup-zone-specific queries simpler,
+because zone information and precomputed aggregates are stored together
+in one JSON document.
+
 **Results:**
 
 **Interpretation:**
