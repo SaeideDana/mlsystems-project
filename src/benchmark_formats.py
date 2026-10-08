@@ -1,7 +1,7 @@
 """Block 1 (design D1): file-format benchmark CSV vs. JSON vs. Parquet.
 
 Exports the January 2026 yellow taxi data to CSV, JSON and Parquet with
-DuckDB COPY, verifies identical row counts, then benchmarks three queries
+DuckDB COPY,     then benchmarks three queries
 per format (Q1 full rows, Q2 one-column aggregate, Q3 selective filter for
 one pickup day). Also compares Q3 on the original Parquet vs. a shuffled
 copy (ORDER BY random()) to show the effect of row-group statistics.
@@ -76,6 +76,23 @@ def check_parquet_ordering(con: duckdb.DuckDBPyConnection) -> bool:
                 WHERE tpep_pickup_datetime < prev)"""
     ).fetchone()[0]
 
+def show_parquet_metadata(con):
+    """Show min/max pickup timestamps for each Parquet row group."""
+    rows = con.execute(
+        f"""
+        SELECT 
+            row_group_id,
+            path_in_schema,
+            stats_min,
+            stats_max
+        FROM parquet_metadata('{FILES["parquet"]}')
+        WHERE path_in_schema = 'tpep_pickup_datetime'
+        """
+    ).fetchall()
+
+    for row in rows:
+        print(row)
+
 
 def make_shuffled_copy(con: duckdb.DuckDBPyConnection) -> int:
     """Write a shuffled Parquet copy (ORDER BY random()); return its row count."""
@@ -127,6 +144,9 @@ def main() -> None:
 
     ordered = check_parquet_ordering(con)
     print(f"Source ordered by tpep_pickup_datetime: {ordered}")
+    
+    show_parquet_metadata(con)
+
     n_shuffled = make_shuffled_copy(con)
     assert n_shuffled == n_rows, "Shuffled copy row count differs!"
 
@@ -177,9 +197,10 @@ def render_report(n_rows, counts, sizes, ordered, results, q3_count) -> str:
         "- Formats: CSV, JSON, Parquet — exported with DuckDB `COPY` from the same source",
         f"- Sanity check: all formats contain {n_rows:,} rows "
         f"(counts: {json.dumps(counts)})",
-        f"- Warm-up: {WARMUP_RUNS} untimed run; repetitions: {TIMED_RUNS} timed runs; "
-        "reported value: median (min/max in parentheses), warm cache",
-        "- Every query is executed with `fetchall()` so the data is actually materialized",
+        "- Warm-up: one untimed warm-up run before the 7 timed runs per query and "
+        "format; reported value: median (min/max in parentheses), warm cache",
+        "- Every query is executed with `fetchall()`, i.e. the query result is "
+        "fully produced and fetched, not only planned",
         f"- Q1: `SELECT * ... LIMIT {Q1_ROWS:,}`; Q2: `SELECT avg(fare_amount)`; "
         f"Q3: `SELECT count(*)` where pickup on {Q3_DAY} (matters: {q3_count:,} trips)",
         f"- Source Parquet ordered by tpep_pickup_datetime: **{ordered}**",

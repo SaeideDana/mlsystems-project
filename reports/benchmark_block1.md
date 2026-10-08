@@ -7,8 +7,9 @@
 - Data: January 2026 yellow taxi trips (`/home/coder/projects/mlsystems-project/data/yellow_tripdata_2026-01.parquet`), 3,724,889 rows
 - Formats: CSV, JSON, Parquet — exported with DuckDB `COPY` from the same source
 - Sanity check: all formats contain 3,724,889 rows (counts: {"source": 3724889, "csv": 3724889, "json": 3724889, "parquet": 3724889})
-- Warm-up: 1 untimed run; repetitions: 7 timed runs; reported value: median (min/max in parentheses), warm cache
-- Every query is executed with `fetchall()` so the data is actually materialized
+- Warm-up: one untimed warm-up run before the 7 timed runs per query and format; reported value: median (min/max in parentheses), warm cache
+- Every query is executed with `fetchall()`, i.e. the query result is fully produced and fetched, not only planned
+- The row-count assert above checks the complete exported files (all 3,724,889 rows), not specifically the Q1 result
 - Q1: `SELECT * ... LIMIT 100,000`; Q2: `SELECT avg(fare_amount)`; Q3: `SELECT count(*)` where pickup on 2026-01-15 (matters: 141,194 trips)
 - Source Parquet ordered by tpep_pickup_datetime: **False**
 
@@ -25,7 +26,7 @@
 
 | Format | Q1 full rows | Q2 avg(fare_amount) | Q3 one day |
 |---|---|---|---|
-| csv | 562.4 (min 550.3, max 648.4) | 1203.5 (min 1155.6, max 1238.5) | 1435.8 (min 1407.7, max 1480.2) |
-| json | 706.7 (min 683.7, max 760.4) | 4666.3 (min 4620.9, max 4986.8) | 5298.4 (min 5231.1, max 5393.2) |
-| parquet | 360.2 (min 349.7, max 390.5) | 17.6 (min 15.4, max 38.1) | 8.1 (min 7.4, max 48.8) |
-| parquet (shuffled) | – | – | 27.9 (min 27.2, max 51.4) |
+| csv | 346.9 (min 322.7, max 354.4) | 740.1 (min 719.4, max 758.2) | 853.6 (min 845.6, max 869.4) |
+| json | 491.8 (min 453.6, max 503.5) | 2834.9 (min 2829.0, max 2931.4) | 3224.7 (min 3206.3, max 3350.5) |
+| parquet | 209.1 (min 205.2, max 217.0) | 12.2 (min 10.1, max 14.3) | 6.0 (min 5.5, max 6.2) |
+| parquet (shuffled) | – | – | 22.9 (min 21.5, max 46.5) |
