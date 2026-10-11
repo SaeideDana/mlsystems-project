@@ -220,14 +220,84 @@ Für deine eigene **Interpretation** kannst du dich an diesen Punkten orientiere
 ## Block 4 — ETL vs. ELT
 **Data quality report** (from `clean.dq_report`):
 
+| Rule | Affected rows |
+|---|---:|
+| `negative_fare` | 66.409 |
+| `zero_distance` | 251.666 |
+| `dropoff_before_pickup` | 4 |
+| `pickup_outside_requested_month` | 17 |
+| `unknown_zone` | 0 |
+
+`clean.dq_report` zählt Regelverletzungen; in Lab 1 werden dadurch keine
+Zeilen aus `clean.trips` entfernt.
+
 **Rule change — what changed in each pipeline:**
 
 | | ELT (D5) | ETL (D6) |
 |---|---|---|
-| Files changed | | |
-| Needed to re-download? | | |
-| Effort | | |
+| Files changed | Keine Änderung der Transformationsregel nötig | `src/D1_B4_etl_variant.py` |
+| Needed to re-download? | Nein | Nein; die lokale Parquet-Datei wurde erneut gelesen |
+| Effort | Sehr gering: `passenger_count = 0` wurde bereits behalten | Höher: pandas-Filter entfernen und ETL-Pipeline erneut ausführen |
+
+Vor der Regeländerung enthielt `etl.trips` 39.710 Zeilen. Dabei wurden
+562 Zeilen mit `passenger_count = 0` vor dem Laden entfernt.
+
+Nach der Regeländerung wurden diese 562 Zeilen behalten und `etl.trips`
+enthielt 40.272 Zeilen.
 
 **Interpretation:**
 
+Für die eigene Interpretation sollten folgende Beobachtungen erklärt werden:
+
+- D5: HTTPS → `data/raw/` → `raw.*` → `staging.*` → `clean.trips`. Die unveränderten Rohdaten bleiben sowohl in `data/raw/` als auch im `raw`-Schema erhalten.
+- Beim ELT-Ansatz können Transformationsregeln geändert und erneut auf den erhaltenen Rohdaten ausgeführt werden. Beim ETL-Ansatz musste die pandas-Transformation geändert und die Quelldatei erneut eingelesen werden.
+- ETL kann z. B. bei Datenschutzanforderungen sinnvoller sein, wenn sensible Rohdaten vor dem Laden entfernt oder anonymisiert werden müssen.
+- `negative_fare` bedeutet `fare_amount < 0` und betrifft 66.409 Zeilen.
+- `zero_distance` bedeutet `trip_distance = 0` und betrifft 251.666 Zeilen.
+- `dropoff_before_pickup` bedeutet, dass die Dropoff-Zeit vor der Pickup-Zeit liegt, und betrifft 4 Zeilen.
+- `pickup_outside_requested_month` bedeutet, dass der Pickup nicht in Januar oder Februar 2026 liegt, und betrifft 17 Zeilen.
+- `unknown_zone` bedeutet, dass Pickup- oder Dropoff-Zone nicht in `raw.zones` gefunden wurde; betroffen sind 0 Zeilen.
+
+
 **Deviations from design:**
+
+Keine wesentliche funktionale Abweichung von D5/D6.
+
+Für D5 wird eine temporäre Tabelle `requested_months` verwendet, damit die
+angeforderten Monate nicht fest im SQL-Code hinterlegt werden.
+
+Die D6-Variante liest nur die für die Transformation benötigten Spalten in
+pandas, um den Speicherverbrauch zu begrenzen.
+
+- Walk through D5 from source to `clean.trips`: what happens at each edge, and where does the raw data survive?
+
+Bei D5 werden die Yellow- und Green-Taxi-Parquet-Dateien sowie die Zone- und Code-Tabellen zuerst aus den Quellen extrahiert. Die Dateien werden unverändert unter data/raw/ gespeichert. Danach lädt src/ingest.py diese Daten 1:1 in das DuckDB-Schema raw.
+
+Aus raw.yellow_trips und raw.green_trips entstehen anschließend die Views staging.yellow und staging.green. Dort werden hauptsächlich Spalten umbenannt, die beiden Taxitypen auf ein gemeinsames Schema gebracht und fehlende taxitypspezifische Spalten mit NULL ergänzt. staging.trips vereinigt beide Views mit UNION ALL.
+
+Danach wird clean.trips erzeugt. Dabei werden die Dimensionstabellen für Vendor, Rate Code, Payment Type, Trip Type und Zonen per LEFT JOIN ergänzt und Qualitätsflags berechnet. In Lab 1 werden dabei keine Zeilen entfernt.
+
+Die Rohdaten bleiben an zwei Stellen erhalten: als unveränderte Dateien in data/raw/ und als 1:1-Kopien im DuckDB-Schema raw.
+
+- Why was the rule change easy in one pipeline and hard in the other?
+
+Die Regeländerung war bei ELT einfacher, weil die Rohdaten im Warehouse erhalten bleiben und die Transformationen später erneut ausgeführt werden können.
+Bei der ETL-Variante wurde passenger_count = 0 bereits vor dem Laden in pandas herausgefiltert. Dadurch waren diese 562 Zeilen nicht mehr in etl.trips vorhanden. Die Filterlogik musste geändert, die ursprüngliche Parquet-Datei erneut gelesen und die ETL-Pipeline erneut ausgeführt werden.
+In unserer D5-Pipeline war keine Änderung nötig, weil passenger_count = 0 dort bereits nicht gefiltert wurde.
+
+- Name one situation where ETL is the *better* choice (hint: privacy, volume, latency).
+
+ETL kann bei strengen Datenschutzanforderungen besser sein. Sensible Informationen können vor dem Laden entfernt, anonymisiert oder aggregiert werden, sodass die Rohdaten gar nicht erst im Warehouse gespeichert werden.
+Ein weiteres Beispiel wäre sehr großes Datenvolumen: Wenn nur ein kleiner Teil der Quelldaten benötigt wird, kann eine Transformation vor dem Laden Speicherplatz und Datenübertragung reduzieren.
+
+- What does each row of `clean.dq_report` mean, and how many rows does it affect?
+
+| Regel | Bedeutung | Betroffene Zeilen |
+|---|---|---:|
+| `negative_fare` | `fare_amount < 0` | 66.409 |
+| `zero_distance` | `trip_distance = 0` | 251.666 |
+| `dropoff_before_pickup` | Dropoff-Zeit liegt vor der Pickup-Zeit | 4 |
+| `pickup_outside_requested_month` | Pickup liegt nicht in Januar oder Februar 2026 | 17 |
+| `unknown_zone` | Pickup- oder Dropoff-Zone fehlt in `raw.zones` | 0 |
+
+Wichtig: Eine Fahrt kann mehrere Qualitätsregeln gleichzeitig verletzen. Die Werte dürfen deshalb nicht einfach addiert werden, um die Anzahl problematischer Fahrten zu bestimmen.

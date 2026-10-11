@@ -85,3 +85,25 @@ Build the SQLite-vs-DuckDB benchmark from D4:
 
 Do not implement later blocks.
 Report files changed, benchmark setup, results and deviations from D4.
+
+| **Block 4** | Implement Lab 1 Block 4 / designs D5 and D6 only.
+
+Read AGENTS.md, labs/lab1.md, docs/design/lab1.md and docs/architecture.md first.
+
+D5:
+- Build the project ELT pipeline with src/ingest.py.
+- Load source data unchanged into the raw schema.
+- Put all transformations in numbered sql/*.sql files.
+- Build staging views and clean.trips.
+- Create clean.dq_report with counts of data-quality problems only; do not fix rows yet.
+- Make the pipeline idempotent.
+
+D6:
+- Build the small pandas ETL variant from D6.
+- Transform before loading and keep only the needed columns in pandas.
+
+Then apply the D6 rule change to both pipelines and document what must change in each.
+Do not silently drop or modify rows.
+Every DuckDB connection must set memory_limit='3GB' and threads=2.
+Update docs/architecture.md from the actual implementation.
+Do not implement later blocks. |

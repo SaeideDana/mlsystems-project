@@ -389,3 +389,239 @@ sequenceDiagram
 Keine wesentliche funktionale Abweichung von D4.
 
 Das Insert-Ergebnis widerspricht jedoch der ursprünglichen Hypothese: SQLite war bei den 10.000 Einzeltransaktionen nicht schneller als DuckDB. Dies ist ein Messergebnis und keine Änderung des Benchmark-Designs.
+
+## Block 4 — ETL vs. ELT (D5, D6)
+
+### D5 — ELT-Projektpipeline
+
+```mermaid
+flowchart LR
+    ys["Yellow Taxi Parquet HTTPS"]
+    gs["Green Taxi Parquet HTTPS"]
+    zs["Taxi Zone CSV HTTPS"]
+    seeds["seeds/*.csv"]
+
+    landing["data/raw/"]
+
+    ry["raw.yellow_trips"]
+    rg["raw.green_trips"]
+    rz["raw.zones"]
+    rc["raw code tables"]
+
+    sy["staging.yellow"]
+    sg["staging.green"]
+    st["staging.trips"]
+
+    ct["clean.trips"]
+    dq["clean.dq_report"]
+
+    ys -->|"src/ingest.py: download_if_missing()"| landing
+    gs -->|"src/ingest.py: download_if_missing()"| landing
+    zs -->|"src/ingest.py: download_if_missing()"| landing
+
+    landing -->|"src/ingest.py: load_raw_parquet()"| ry
+    landing -->|"src/ingest.py: load_raw_parquet()"| rg
+    landing -->|"src/ingest.py: load_raw_csv()"| rz
+    seeds -->|"src/ingest.py: load_seed_tables()"| rc
+
+    ry -->|"sql/11_staging_yellow.sql"| sy
+    rg -->|"sql/12_staging_green.sql"| sg
+
+    sy -->|"sql/13_staging_trips.sql"| st
+    sg -->|"sql/13_staging_trips.sql"| st
+
+    st -->|"sql/14_clean_trips.sql"| ct
+    rz -->|"sql/14_clean_trips.sql"| ct
+    rc -->|"sql/14_clean_trips.sql"| ct
+
+    st -->|"sql/15_clean_dq_report.sql"| dq
+```
+
+- Die Pipeline folgt dem ELT-Prinzip: Daten werden zuerst unverändert geladen und danach im Warehouse transformiert.
+- Die Parquet-Quelldaten sind binäre, spaltenorientierte Dateien; DuckDB dient als analytisches OLAP-System.
+- Das Schema `raw` enthält 1:1-Kopien der Quelldaten. Die Daten bleiben zusätzlich unverändert unter `data/raw/` erhalten.
+- `staging` besteht aus Views und harmonisiert Yellow- und Green-Taxi-Daten durch Umbenennung und gemeinsame Spalten.
+- `clean.trips` ist eine materialisierte Tabelle; in Lab 1 werden keine Fahrten aufgrund von Qualitätsproblemen entfernt.
+
+### Tabellen und Beziehungen
+
+```mermaid
+erDiagram
+    RAW_YELLOW_TRIPS {
+        TIMESTAMP tpep_pickup_datetime
+        TIMESTAMP tpep_dropoff_datetime
+        INTEGER VendorID
+        INTEGER PULocationID
+        INTEGER DOLocationID
+        BIGINT payment_type
+        DOUBLE fare_amount
+    }
+
+    RAW_GREEN_TRIPS {
+        TIMESTAMP lpep_pickup_datetime
+        TIMESTAMP lpep_dropoff_datetime
+        INTEGER VendorID
+        INTEGER PULocationID
+        INTEGER DOLocationID
+        BIGINT payment_type
+        DOUBLE fare_amount
+    }
+
+    STAGING_TRIPS {
+        VARCHAR service_type
+        TIMESTAMP pickup_datetime
+        TIMESTAMP dropoff_datetime
+        INTEGER vendor_id
+        INTEGER pickup_location_id
+        INTEGER dropoff_location_id
+        BIGINT payment_type
+        DOUBLE trip_distance
+        DOUBLE fare_amount
+    }
+
+    RAW_ZONES {
+        BIGINT LocationID
+        VARCHAR Borough
+        VARCHAR Zone
+        VARCHAR service_zone
+    }
+
+    RAW_VENDOR {
+        BIGINT vendor_id
+        VARCHAR vendor_name
+    }
+
+    RAW_RATE_CODE {
+        BIGINT rate_code_id
+        VARCHAR rate_code_name
+    }
+
+    RAW_PAYMENT_TYPE {
+        BIGINT payment_type_id
+        VARCHAR payment_type_name
+    }
+
+    CLEAN_TRIPS {
+        VARCHAR service_type
+        TIMESTAMP pickup_datetime
+        TIMESTAMP dropoff_datetime
+        INTEGER pickup_location_id
+        INTEGER dropoff_location_id
+        DOUBLE trip_distance
+        DOUBLE fare_amount
+        BOOLEAN has_negative_fare
+        BOOLEAN has_zero_distance
+        BOOLEAN has_unknown_zone
+    }
+
+    CLEAN_DQ_REPORT {
+        VARCHAR rule
+        BIGINT affected_rows
+    }
+
+    RAW_YELLOW_TRIPS ||--o{ STAGING_TRIPS : harmonisiert
+    RAW_GREEN_TRIPS ||--o{ STAGING_TRIPS : harmonisiert
+    RAW_ZONES ||--o{ CLEAN_TRIPS : pickup_zone
+    RAW_ZONES ||--o{ CLEAN_TRIPS : dropoff_zone
+    RAW_VENDOR ||--o{ CLEAN_TRIPS : vendor
+    RAW_RATE_CODE ||--o{ CLEAN_TRIPS : rate_code
+    RAW_PAYMENT_TYPE ||--o{ CLEAN_TRIPS : payment_type
+    STAGING_TRIPS ||--|| CLEAN_TRIPS : transformiert
+```
+
+- Die Grain von `staging.trips` und `clean.trips` ist eine Taxifahrt pro Zeile.
+- Die Code- und Zonentabellen sind normalisierte relationale Dimensionen und werden mit `LEFT JOIN` ergänzt.
+- Die Beziehungen werden im Pipeline-Code verwendet; sie werden nicht als physische Foreign-Key-Constraints erzwungen.
+- `clean.dq_report` enthält aggregierte Qualitätszählungen und hat daher eine andere Grain: eine Zeile pro Qualitätsregel.
+- `clean.trips` behält alle 7.202.400 Fahrten aus `staging.trips`.
+
+### Ausführungsreihenfolge
+
+```mermaid
+sequenceDiagram
+    participant U as Benutzer
+    participant I as src/ingest.py
+    participant W as DuckDB
+    participant S as SQL-Dateien
+
+    U->>I: uv run python src/ingest.py
+    I->>I: extract_sources()
+    I->>W: load_raw()
+    I->>W: set_requested_months()
+    I->>S: run_transformations()
+    S->>W: staging Views erzeugen
+    S->>W: clean.trips erzeugen
+    S->>W: clean.dq_report erzeugen
+    I->>W: Row-Count-Sanity-Checks
+```
+
+- Die Pipeline läuft batch-orientiert für maximal zwei angeforderte Monate.
+- Standardmäßig werden `2026-01` und `2026-02` verarbeitet.
+- `CREATE OR REPLACE` macht die Pipeline idempotent; ein zweiter Lauf erzeugte dieselben Zeilenzahlen.
+- DuckDB wird mit `memory_limit='3GB'` und `threads=2` betrieben.
+- Die temporäre Tabelle `requested_months` wird nur während eines Pipeline-Laufs für die Qualitätsprüfung verwendet.
+
+### Zeilenzahlen und Datenqualität
+
+| Objekt | Zeilen |
+|---|---:|
+| `raw.yellow_trips` | 7.124.755 |
+| `raw.green_trips` | 77.645 |
+| `staging.trips` | 7.202.400 |
+| `clean.trips` | 7.202.400 |
+
+| Regel | Betroffene Zeilen |
+|---|---:|
+| `negative_fare` | 66.409 |
+| `zero_distance` | 251.666 |
+| `dropoff_before_pickup` | 4 |
+| `pickup_outside_requested_month` | 17 |
+| `unknown_zone` | 0 |
+
+Es wurden in D5 keine Zeilen gefiltert, dedupliziert oder aufgrund von Qualitätsproblemen entfernt. `clean.dq_report` zählt nur Regelverletzungen. Eine Fahrt kann mehrere Regeln gleichzeitig verletzen.
+
+---
+
+### D6 — pandas ETL-Variante
+
+```mermaid
+flowchart LR
+    source["green_tripdata_2026-01.parquet"]
+    df["pandas DataFrame"]
+    transformed["transformierte DataFrame"]
+    etl["etl.trips"]
+
+    source -->|"src/D1_B4_etl_variant.py: extract_green()"| df
+    df -->|"src/D1_B4_etl_variant.py: transform()"| transformed
+    transformed -->|"src/D1_B4_etl_variant.py: load()"| etl
+```
+
+- D6 verarbeitet nur Green Taxi Januar 2026 mit 40.272 Quelldatensätzen.
+- Die Transformation erfolgt vor dem Laden in DuckDB und entspricht damit ETL.
+- Pandas liest nur die benötigten Spalten, damit nicht unnötig viele Daten in den Arbeitsspeicher geladen werden.
+- Die ursprüngliche DataFrame wird nicht als Raw-Tabelle im Warehouse gespeichert.
+- Nach der Regeländerung enthält `etl.trips` alle 40.272 Quelldatensätze.
+
+### Regeländerung in D6
+
+Vor der Regeländerung entfernte `transform()` alle Fahrten mit
+`passenger_count = 0`.
+
+- Quelldatensätze: 40.272
+- `passenger_count = 0`: 562
+- Vor der Änderung in `etl.trips`: 39.710
+- Nach der Änderung in `etl.trips`: 40.272
+
+Für die neue Regel wurde der pandas-Filter aus
+`src/D1_B4_etl_variant.py` entfernt und die ETL-Pipeline erneut von der
+Parquet-Quelldatei ausgeführt.
+
+In D5 war keine entsprechende Filteränderung notwendig, weil die ELT-Pipeline
+in Lab 1 Qualitätsprobleme nur markiert bzw. zählt und keine Fahrten entfernt.
+
+### Abweichungen von D5 und D6
+
+- D5 verwendet zusätzlich eine temporäre Tabelle `requested_months`, damit die angeforderten Monate nicht fest im SQL-Code hinterlegt sind.
+- Die D6-Implementierung liest nur die tatsächlich benötigten Spalten in pandas, entsprechend den Speicherregeln des Projekts.
+- Es gibt keine Zeilenverluste in der D5-Pipeline: `staging.trips` und `clean.trips` enthalten jeweils 7.202.400 Fahrten.
+- Die 562 in der ursprünglichen D6-Regel entfernten Fahrten werden nach der Regeländerung wieder vollständig geladen.
