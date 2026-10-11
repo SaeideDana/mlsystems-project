@@ -43,4 +43,26 @@ For each: block, who prompted, the prompt, and one line on what you had to corre
               Do not modify my hypothesis in reports/lab1.md.
               Do not continue to Block 2.
 
-              At the end, explain what files you changed and give me the command(s) I should run.| |
+              At the end, explain what files you changed and give me the command(s) I should run.
+|**Block2b**| Implement Lab 1 Block 2b / design D3 only.
+
+Read AGENTS.md, labs/lab1.md, docs/design/lab1.md and the current
+docs/architecture.md first.
+
+1. Inspect the actual schemas of January 2026 yellow and green Parquet files.
+2. First try DuckDB read_parquet([yellow, green], union_by_name=true) and report
+   which columns remain separate or become NULL.
+3. Follow the project ELT rules: load both source files unchanged into the raw
+   schema via src/ingest.py if this raw layer does not yet exist.
+4. Build the harmonized staging.trips view in SQL with explicit columns:
+   map tpep/lpep pickup and dropoff timestamps to common names, add service_type,
+   and handle taxi-type-specific columns such as Airport_fee and trip_type with
+   explicit NULLs.
+5. Use UNION ALL, not positional UNION, and do not silently drop, filter or cast rows.
+6. Add row-count/schema sanity checks.
+7. Update docs/architecture.md from the actual implementation, including every
+   mapping and any dropped column, with affected row counts.
+8. Do not implement later blocks.
+
+At the end report the files changed, observed schema differences, row counts,
+and deviations from D3.

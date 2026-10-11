@@ -145,7 +145,53 @@ pandas = more imperative → You decide
 ## Block 2b — Harmonizing yellow and green
 **Mapping decisions:**
 
+**Mapping decisions:**
+
+- `tpep_pickup_datetime` (yellow) and `lpep_pickup_datetime` (green) are mapped to `pickup_datetime`.
+- `tpep_dropoff_datetime` (yellow) and `lpep_dropoff_datetime` (green) are mapped to `dropoff_datetime`.
+- A new `service_type` column identifies rows as `yellow` or `green`.
+- `Airport_fee` exists only for yellow taxis, so green rows receive `NULL`.
+- `trip_type` and `ehail_fee` exist only for green taxis, so yellow rows receive `NULL`.
+- Columns with the same meaning and name, such as `VendorID`, `PULocationID`, `DOLocationID`, `fare_amount`, and `payment_type`, are kept directly.
+- No trip rows are dropped: 3,724,889 yellow + 40,272 green = 3,765,161 rows in the harmonized dataset.
+
 **Deviations from design:**
+
+Keine wesentliche Abweichung von D3. Die Implementierung behält zudem die (grün markierte) Spalte `ehail_fee` explizit bei, anstatt sie stillschweigend zu verwerfen.
+
+Yellow uses `tpep_*` timestamp columns, while green uses `lpep_*`.
+Yellow additionally has `Airport_fee`; green has `trip_type` and `ehail_fee`.
+
+- Which columns differ and why is the naive union misleading?
+
+`union_by_name=true` preserves all rows, but it keeps differently named columns separate.
+Therefore the combined schema contains both `tpep_*` and `lpep_*` columns and creates many structural NULL values instead of one common pickup/dropoff schema.
+
+**Z.B.**
+
+Yellow row:
+tpep_pickup_datetime = value
+lpep_pickup_datetime = NULL
+
+Green row:
+tpep_pickup_datetime = NULL
+lpep_pickup_datetime = value
+
+- Every mapping or drop decision in your architecture diagram.
+
+1. Yellow `tpep_pickup_datetime` and green `lpep_pickup_datetime` are mapped to `pickup_datetime`.
+2. Yellow `tpep_dropoff_datetime` and green `lpep_dropoff_datetime` are mapped to `dropoff_datetime`.
+3. `Airport_fee` is kept as `airport_fee`; green rows receive `NULL`.
+4. `trip_type` and `ehail_fee` are kept; yellow rows receive `NULL`.
+5. `service_type` is added to distinguish `yellow` and `green`.
+6. Common columns such as `VendorID`, `PULocationID`, `DOLocationID`, `fare_amount`, and `payment_type` are kept unchanged.
+7. No source columns used in D3 are silently dropped, and no trip rows are filtered.
+
+- Schema-on-read or schema-on-write?
+
+`staging.trips` is a view whose harmonized schema is defined explicitly in SQL and applied when the view is queried, so it behaves as schema-on-read at the staging layer.
+
+The Parquet files already contain their column names and data types in their metadata. Their schema is therefore established when the files are written, i.e. schema-on-write.
 
 ## Block 3 — OLTP vs. OLAP
 **Hypothesis:**

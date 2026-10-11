@@ -188,3 +188,123 @@ Keine wesentliche funktionale Abweichung. `LIMIT 100000`, der Tag `2026-01-15` s
 - Die aktuelle Implementierung verwendet noch nicht den vorgesehenen `raw -> staging -> clean`-ELT-Pfad, sondern liest die Quelldateien direkt in die Block-2-Tabellen.
 - D2 verwendet die Namen `pickup_datetime` und `dropoff_datetime`; aktuell bleiben die TLC-Namen `tpep_pickup_datetime` und `tpep_dropoff_datetime` erhalten.
 - Zusätzlich enthält jedes JSON-Dokument `total_trips` und `avg_fare_amount`, um die Konsistenz mit dem relationalen Modell prüfen zu können.
+
+## Block 2b — Harmonizing yellow and green taxis (D3)
+
+Implemented with:
+
+- `src/D1_B2b_union_check.py`
+- `src/D1_B2b_ingest.py`
+- `sql/08_staging_trips.sql`
+- `src/D1_B2b_build_staging.py`
+
+### Naive union check
+
+```mermaid
+flowchart LR
+    y["Yellow Parquet"]
+    g["Green Parquet"]
+    u["union_by_name=true"]
+
+    y -->|"src/D1_B2b_union_check.py"| u
+    g -->|"src/D1_B2b_union_check.py"| u
+```
+
+- Yellow contains 3,724,889 rows and green contains 40,272 rows.
+- `union_by_name=true` preserves all 3,765,161 rows.
+- The naive union keeps `tpep_*` and `lpep_*` timestamps as separate columns instead of harmonizing them.
+- Yellow-only and green-only columns therefore produce structural `NULL` values.
+- This step is batch-oriented and only inspects the source schemas; it does not modify the source Parquet files.
+
+### Schema differences and mappings
+
+| Yellow | Green | `staging.trips` |
+|---|---|---|
+| `tpep_pickup_datetime` | `lpep_pickup_datetime` | `pickup_datetime` |
+| `tpep_dropoff_datetime` | `lpep_dropoff_datetime` | `dropoff_datetime` |
+| `Airport_fee` | not present | `airport_fee`, green = `NULL` |
+| not present | `trip_type` | `trip_type`, yellow = `NULL` |
+| not present | `ehail_fee` | `ehail_fee`, yellow = `NULL` |
+| yellow source | green source | `service_type = yellow/green` |
+
+Common columns such as `VendorID`, `PULocationID`, `DOLocationID`, `fare_amount`, `payment_type`, and `trip_distance` are kept directly.
+
+No trip rows are filtered or deduplicated.
+
+### ELT data flow
+
+```mermaid
+flowchart LR
+    ysrc["Yellow Parquet"]
+    gsrc["Green Parquet"]
+
+    yraw["raw.yellow_trips"]
+    graw["raw.green_trips"]
+
+    staging["staging.trips"]
+
+    ysrc -->|"src/ingest.py: load_raw()"| yraw
+    gsrc -->|"src/ingest.py: load_raw()"| graw
+
+    yraw -->|"sql/08_staging_trips.sql: map tpep timestamps and yellow-only columns"| staging
+    graw -->|"sql/08_staging_trips.sql: map lpep timestamps and green-only columns"| staging
+```
+
+- The pipeline follows ELT: source data is first loaded unchanged into the `raw` schema and harmonized afterwards in SQL.
+- `raw.yellow_trips` and `raw.green_trips` preserve the source schemas.
+- `staging.trips` provides one common relational schema for both taxi services.
+- `UNION ALL` with explicit column order is used instead of a positional union.
+- The pipeline is batch-based, not streaming.
+
+### Mapping details
+
+```mermaid
+flowchart LR
+    yt["yellow.tpep_pickup_datetime"]
+    gt["green.lpep_pickup_datetime"]
+    pickup["staging.trips.pickup_datetime"]
+
+    yd["yellow.tpep_dropoff_datetime"]
+    gd["green.lpep_dropoff_datetime"]
+    dropoff["staging.trips.dropoff_datetime"]
+
+    yt -->|"rename"| pickup
+    gt -->|"rename"| pickup
+
+    yd -->|"rename"| dropoff
+    gd -->|"rename"| dropoff
+```
+
+- Yellow `tpep_pickup_datetime` and green `lpep_pickup_datetime` are mapped to `pickup_datetime`.
+- Yellow `tpep_dropoff_datetime` and green `lpep_dropoff_datetime` are mapped to `dropoff_datetime`.
+- `Airport_fee` is preserved as `airport_fee`; green rows receive `NULL`.
+- `trip_type` and `ehail_fee` are preserved; yellow rows receive `NULL`.
+- `service_type` is added so yellow and green rows remain distinguishable.
+
+### Row-count validation
+
+| Dataset | Rows |
+|---|---:|
+| Yellow | 3,724,889 |
+| Green | 40,272 |
+| Combined | 3,765,161 |
+
+The expected combined row count is:
+
+`3,724,889 + 40,272 = 3,765,161`
+
+No trip rows are dropped during harmonization.
+
+### Schema-on-read vs. schema-on-write
+
+- `staging.trips` is a SQL view. Its harmonization logic is applied when the view is queried, so in this exercise it behaves as schema-on-read.
+- The Parquet source files contain their column names and data types in file metadata. Their schema is established when the files are written, so they are schema-on-write.
+- The raw tables preserve the different source schemas, while the staging view exposes a common analytical schema.
+
+## Deviations from design — D3
+
+No major functional deviation from D3.
+
+The implementation additionally keeps the green-only `ehail_fee` column explicitly instead of silently dropping it.
+
+No source rows are filtered, deduplicated, or silently removed.
