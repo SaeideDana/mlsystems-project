@@ -308,3 +308,84 @@ No major functional deviation from D3.
 The implementation additionally keeps the green-only `ehail_fee` column explicitly instead of silently dropping it.
 
 No source rows are filtered, deduplicated, or silently removed.
+
+## Block 3 — OLTP vs. OLAP (D4)
+
+Implementiert mit:
+
+- `src/D1_B3_oltp_olap_benchmark.py`
+- `sql/09_block3_benchmark_trips.sql`
+- `sql/10_block3_olap.sql`
+
+### Datenfluss
+
+```mermaid
+flowchart LR
+    src["Yellow Taxi Parquet"]
+    duck["DuckDB block3_benchmark_trips"]
+    sqlite["SQLite block3_benchmark_trips"]
+    oltp["OLTP Benchmarks"]
+    olap["OLAP GROUP BY"]
+    result["Benchmark-Ergebnisse"]
+
+    src -->|"sql/09_block3_benchmark_trips.sql"| duck
+    duck -->|"src/D1_B3_oltp_olap_benchmark.py: prepare_sqlite()"| sqlite
+
+    duck -->|"10k Inserts und 1k Point Lookups"| oltp
+    sqlite -->|"10k Inserts und 1k Point Lookups"| oltp
+
+    duck -->|"sql/10_block3_olap.sql"| olap
+    sqlite -->|"sql/10_block3_olap.sql"| olap
+
+    oltp -->|"Timing"| result
+    olap -->|"Timing"| result
+```
+
+- Beide Datenbanken enthalten dieselben 3.724.889 Fahrten.
+- SQLite ist zeilenorientiert und für einzelne Datensatz-Zugriffe typisch für OLTP geeignet.
+- DuckDB ist spaltenorientiert und für analytische Scans und Aggregationen typisch für OLAP geeignet.
+- Die Verarbeitung ist batch-orientiert; es gibt keinen Streaming-Workload.
+- Für Point Lookups wird ein künstlicher `trip_id` mit `row_number()` als Surrogate Key verwendet.
+
+### Benchmark-Ablauf
+
+```mermaid
+sequenceDiagram
+    participant B as Benchmark Script
+    participant D as DuckDB
+    participant S as SQLite
+
+    B->>D: Benchmark-Tabelle erstellen
+    B->>S: Gleiche Daten kopieren
+    B->>D: 10000 Single-Row Inserts
+    B->>S: 10000 Single-Row Inserts
+    B->>D: 1000 Point Lookups
+    B->>S: 1000 Point Lookups
+    B->>D: GROUP BY
+    B->>S: GROUP BY
+```
+
+- Inserts: 10.000 einzelne Inserts, jeweils mit eigener Transaktion.
+- Point Lookups: 1.000 reproduzierbare IDs mit Seed 42.
+- Point Lookups und OLAP erhalten vor der Messung einen nicht gemessenen Warm-up.
+- Jede Messung wird dreimal ausgeführt; berichtet werden Median, Minimum und Maximum.
+- Der `GROUP BY` läuft über alle 3.724.889 Zeilen.
+
+### Ergebnisse
+
+| Engine | 10k Inserts | 1k Point Lookups | GROUP BY |
+|---|---:|---:|---:|
+| SQLite | 35.904,7 ms | 28,4 ms | 2.143,7 ms |
+| DuckDB | 8.512,2 ms | 328,4 ms | 19,4 ms |
+
+- SQLite war bei Point Lookups deutlich schneller.
+- DuckDB war beim analytischen `GROUP BY` deutlich schneller.
+- Beim Insert-Test war DuckDB in diesem Benchmark ebenfalls schneller; die Kosten einzelner Transaktionen und Commits beeinflussen dieses Ergebnis stark.
+- Für die Vorbereitung von ML-Trainingsdaten entspricht der Workload hauptsächlich OLAP.
+- Eine Taxi-Buchungsanwendung hat dagegen eher einen OLTP-Workload mit kleinen, latenzkritischen Lese- und Schreiboperationen.
+
+### Abweichungen vom Design
+
+Keine wesentliche funktionale Abweichung von D4.
+
+Das Insert-Ergebnis widerspricht jedoch der ursprünglichen Hypothese: SQLite war bei den 10.000 Einzeltransaktionen nicht schneller als DuckDB. Dies ist ein Messergebnis und keine Änderung des Benchmark-Designs.

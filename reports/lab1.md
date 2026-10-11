@@ -196,14 +196,26 @@ The Parquet files already contain their column names and data types in their met
 ## Block 3 — OLTP vs. OLAP
 **Hypothesis:**
 
+**SQLite** sollte bei OLTP-Operationen wie einzelnen Inserts und Point-Lookups schneller sein.
+**DuckDB** sollte bei OLAP-Aggregationen über viele Zeilen schneller sein, da es spaltenorientiert arbeitet.
+
 **Results:**
 
 | Engine | 10k inserts | 1k point lookups | GROUP BY |
 |---|---|---|---|
-| SQLite | | | |
-| DuckDB | | | |
+| SQLite |35,904.7 ms | 28.4 ms | 2,143.7 ms |
+| DuckDB | 8512.2 ms | 328.4 ms | 19.4 ms |
 
 **Interpretation:**
+
+Für deine eigene **Interpretation** kannst du dich an diesen Punkten orientieren:
+
+- SQLite war bei den **Point Lookups** schneller: `28,4 ms` gegenüber `328,4 ms` bei DuckDB.
+- DuckDB war beim analytischen **GROUP BY** deutlich schneller: `19,4 ms` gegenüber `2143,7 ms` bei SQLite.
+- Das Ergebnis der Inserts widersprach der ursprünglichen Hypothese: DuckDB war mit `8512,2 ms` schneller als SQLite mit `35904,7 ms`.
+- Zeilenorientierte Speicherung eignet sich gut für den Zugriff auf einzelne Datensätze.
+- Spaltenorientierte Speicherung eignet sich gut für Scans und Aggregationen über viele Zeilen.
+- Beim Insert-Benchmark hatten die Kosten für einzelne Transaktionen und Commits einen starken Einfluss auf das Ergebnis.
 
 ## Block 4 — ETL vs. ELT
 **Data quality report** (from `clean.dq_report`):

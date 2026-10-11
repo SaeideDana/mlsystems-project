@@ -66,3 +66,22 @@ docs/architecture.md first.
 
 At the end report the files changed, observed schema differences, row counts,
 and deviations from D3.
+
+|**Block 3**| Implement Lab 1 Block 3 / design D4 only.
+
+Read AGENTS.md, labs/lab1.md, docs/design/lab1.md and docs/architecture.md first.
+
+Build the SQLite-vs-DuckDB benchmark from D4:
+- use the same taxi data in both systems
+- create a surrogate trip ID with row_number()
+- benchmark 10,000 single-row inserts with one transaction per insert
+- benchmark 1,000 point lookups by ID
+- benchmark the analytical GROUP BY workload from D4
+- use repeated timed runs and report median, min and max
+- DuckDB connections must use memory_limit='3GB' and threads=2
+- do not load the full taxi month into pandas
+- add sanity checks so both engines operate on equivalent data
+- update docs/architecture.md from the actual implementation
+
+Do not implement later blocks.
+Report files changed, benchmark setup, results and deviations from D4.
