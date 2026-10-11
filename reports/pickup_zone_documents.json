@@ -75,13 +75,13 @@
       "trips": 1
     },
     {
-      "dropoff_borough": "Manhattan",
-      "avg_fare": 65.0,
+      "dropoff_borough": "Bronx",
+      "avg_fare": 58.5,
       "trips": 1
     },
     {
-      "dropoff_borough": "Bronx",
-      "avg_fare": 58.5,
+      "dropoff_borough": "Manhattan",
+      "avg_fare": 65.0,
       "trips": 1
     }
   ]
@@ -140,7 +140,7 @@
   "zone": "Alphabet City",
   "service_zone": "Yellow Zone",
   "total_trips": 16613,
-  "avg_fare_amount": 20.152066453981963,
+  "avg_fare_amount": 20.152066453981966,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -166,17 +166,17 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 18.587746710526364,
+      "avg_fare": 18.587746710526293,
       "trips": 14592
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 27.598463356974033,
+      "avg_fare": 27.59846335697405,
       "trips": 1269
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 35.30593478260864,
+      "avg_fare": 35.305934782608645,
       "trips": 460
     },
     {
@@ -186,7 +186,7 @@
     },
     {
       "dropoff_borough": "N/A",
-      "avg_fare": 68.4607142857143,
+      "avg_fare": 68.46071428571429,
       "trips": 28
     },
     {
@@ -255,7 +255,7 @@
     },
     {
       "dropoff_borough": "Staten Island",
-      "avg_fare": 9.985789473684212,
+      "avg_fare": 9.98578947368421,
       "trips": 19
     },
     {
@@ -276,7 +276,7 @@
   "zone": "Astoria",
   "service_zone": "Boro Zone",
   "total_trips": 10044,
-  "avg_fare_amount": 26.690497809637616,
+  "avg_fare_amount": 26.690497809637606,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -302,17 +302,17 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 28.732771877655132,
+      "avg_fare": 28.732771877655125,
       "trips": 4708
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 19.89954883227175,
+      "avg_fare": 19.899548832271762,
       "trips": 3768
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 36.494705882352974,
+      "avg_fare": 36.49470588235295,
       "trips": 1190
     },
     {
@@ -322,7 +322,7 @@
     },
     {
       "dropoff_borough": "N/A",
-      "avg_fare": 77.98882352941176,
+      "avg_fare": 77.98882352941179,
       "trips": 34
     },
     {
@@ -331,13 +331,13 @@
       "trips": 8
     },
     {
-      "dropoff_borough": "EWR",
-      "avg_fare": 127.3,
+      "dropoff_borough": "Staten Island",
+      "avg_fare": 67.54,
       "trips": 1
     },
     {
-      "dropoff_borough": "Staten Island",
-      "avg_fare": 67.54,
+      "dropoff_borough": "EWR",
+      "avg_fare": 127.3,
       "trips": 1
     }
   ]
@@ -370,7 +370,7 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 48.66971428571428,
+      "avg_fare": 48.66971428571427,
       "trips": 35
     },
     {
@@ -380,7 +380,7 @@
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 42.03142857142858,
+      "avg_fare": 42.03142857142857,
       "trips": 7
     }
   ]
@@ -391,7 +391,7 @@
   "zone": "Auburndale",
   "service_zone": "Boro Zone",
   "total_trips": 198,
-  "avg_fare_amount": 31.01994949494949,
+  "avg_fare_amount": 31.019949494949486,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -409,7 +409,7 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 23.00893442622951,
+      "avg_fare": 23.008934426229505,
       "trips": 122
     },
     {
@@ -435,7 +435,7 @@
   "zone": "Baisley Park",
   "service_zone": "Boro Zone",
   "total_trips": 2050,
-  "avg_fare_amount": 49.25434146341466,
+  "avg_fare_amount": 49.25434146341465,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -461,12 +461,12 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 35.541762162162144,
+      "avg_fare": 35.54176216216212,
       "trips": 925
     },
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 68.10930985915493,
+      "avg_fare": 68.1093098591549,
       "trips": 710
     },
     {
@@ -600,7 +600,7 @@
     },
     {
       "dropoff_borough": "N/A",
-      "avg_fare": 102.9025,
+      "avg_fare": 102.90249999999999,
       "trips": 4
     },
     {
@@ -657,12 +657,12 @@
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 28.215568862275468,
+      "avg_fare": 28.21556886227547,
       "trips": 1002
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 60.55558869701727,
+      "avg_fare": 60.555588697017264,
       "trips": 637
     },
     {
@@ -672,17 +672,17 @@
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 50.03804347826086,
+      "avg_fare": 50.03804347826087,
       "trips": 92
     },
     {
       "dropoff_borough": "Unknown",
-      "avg_fare": 25.45890625,
+      "avg_fare": 25.458906250000002,
       "trips": 64
     },
     {
       "dropoff_borough": "N/A",
-      "avg_fare": 75.0448484848485,
+      "avg_fare": 75.04484848484849,
       "trips": 33
     },
     {
@@ -724,12 +724,12 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 26.086223539373428,
+      "avg_fare": 26.08622353937342,
       "trips": 1181
     },
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 46.14869090909089,
+      "avg_fare": 46.14869090909087,
       "trips": 550
     },
     {
@@ -765,7 +765,7 @@
   "zone": "Bay Terrace/Fort Totten",
   "service_zone": "Boro Zone",
   "total_trips": 176,
-  "avg_fare_amount": 35.65267045454545,
+  "avg_fare_amount": 35.65267045454546,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -788,7 +788,7 @@
     },
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 49.653695652173916,
+      "avg_fare": 49.65369565217391,
       "trips": 46
     },
     {
@@ -840,7 +840,7 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 24.33105769230768,
+      "avg_fare": 24.331057692307688,
       "trips": 208
     },
     {
@@ -871,7 +871,7 @@
   "zone": "Bedford",
   "service_zone": "Boro Zone",
   "total_trips": 4122,
-  "avg_fare_amount": 30.519737991266343,
+  "avg_fare_amount": 30.519737991266382,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -897,7 +897,7 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 22.578039309683607,
+      "avg_fare": 22.57803930968362,
       "trips": 2086
     },
     {
@@ -907,12 +907,12 @@
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 37.56252285191955,
+      "avg_fare": 37.56252285191956,
       "trips": 547
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 53.24923076923077,
+      "avg_fare": 53.24923076923076,
       "trips": 130
     },
     {
@@ -938,7 +938,7 @@
   "zone": "Bedford Park",
   "service_zone": "Boro Zone",
   "total_trips": 1046,
-  "avg_fare_amount": 34.14546845124282,
+  "avg_fare_amount": 34.145468451242834,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -960,12 +960,12 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 37.28853813559323,
+      "avg_fare": 37.28853813559321,
       "trips": 472
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 20.25458445040215,
+      "avg_fare": 20.25458445040214,
       "trips": 373
     },
     {
@@ -1106,7 +1106,7 @@
   "zone": "Bensonhurst East",
   "service_zone": "Boro Zone",
   "total_trips": 662,
-  "avg_fare_amount": 31.490075528700917,
+  "avg_fare_amount": 31.490075528700906,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -1128,7 +1128,7 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 22.579665924276163,
+      "avg_fare": 22.579665924276178,
       "trips": 449
     },
     {
@@ -1211,7 +1211,7 @@
   "zone": "Bloomfield/Emerson Hill",
   "service_zone": "Boro Zone",
   "total_trips": 36,
-  "avg_fare_amount": 45.89999999999999,
+  "avg_fare_amount": 45.9,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -1233,7 +1233,7 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Staten Island",
-      "avg_fare": 33.94315789473685,
+      "avg_fare": 33.94315789473684,
       "trips": 19
     },
     {
@@ -1243,7 +1243,7 @@
     },
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 84.08000000000001,
+      "avg_fare": 84.08,
       "trips": 4
     },
     {
@@ -1269,7 +1269,7 @@
   "zone": "Bloomingdale",
   "service_zone": "Yellow Zone",
   "total_trips": 11430,
-  "avg_fare_amount": 19.096443569553795,
+  "avg_fare_amount": 19.096443569553767,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -1295,12 +1295,12 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 17.681723176962326,
+      "avg_fare": 17.681723176962336,
       "trips": 10765
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 45.95266129032255,
+      "avg_fare": 45.952661290322546,
       "trips": 248
     },
     {
@@ -1310,12 +1310,12 @@
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 49.00801242236022,
+      "avg_fare": 49.008012422360224,
       "trips": 161
     },
     {
       "dropoff_borough": "N/A",
-      "avg_fare": 66.26307692307692,
+      "avg_fare": 66.26307692307691,
       "trips": 26
     },
     {
@@ -1325,7 +1325,7 @@
     },
     {
       "dropoff_borough": "EWR",
-      "avg_fare": 91.80250000000001,
+      "avg_fare": 91.8025,
       "trips": 4
     }
   ]
@@ -1336,7 +1336,7 @@
   "zone": "Boerum Hill",
   "service_zone": "Boro Zone",
   "total_trips": 4396,
-  "avg_fare_amount": 30.905611919927175,
+  "avg_fare_amount": 30.905611919927182,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -1367,7 +1367,7 @@
     },
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 34.35689227298367,
+      "avg_fare": 34.35689227298362,
       "trips": 1773
     },
     {
@@ -1377,7 +1377,7 @@
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 53.60948979591837,
+      "avg_fare": 53.609489795918364,
       "trips": 98
     },
     {
@@ -1408,7 +1408,7 @@
   "zone": "Borough Park",
   "service_zone": "Boro Zone",
   "total_trips": 1309,
-  "avg_fare_amount": 27.563391902215418,
+  "avg_fare_amount": 27.56339190221541,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -1470,7 +1470,7 @@
   "zone": "Breezy Point/Fort Tilden/Riis Beach",
   "service_zone": "Boro Zone",
   "total_trips": 11,
-  "avg_fare_amount": 52.051818181818184,
+  "avg_fare_amount": 52.05181818181818,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -1484,7 +1484,7 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 45.08666666666667,
+      "avg_fare": 45.086666666666666,
       "trips": 6
     },
     {
@@ -1505,7 +1505,7 @@
   "zone": "Briarwood/Jamaica Hills",
   "service_zone": "Boro Zone",
   "total_trips": 1337,
-  "avg_fare_amount": 36.07174270755427,
+  "avg_fare_amount": 36.07174270755424,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -1531,7 +1531,7 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 27.927029339853288,
+      "avg_fare": 27.927029339853295,
       "trips": 818
     },
     {
@@ -1659,7 +1659,7 @@
   "zone": "Bronx Park",
   "service_zone": "Boro Zone",
   "total_trips": 87,
-  "avg_fare_amount": 35.33908045977012,
+  "avg_fare_amount": 35.339080459770116,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -1681,17 +1681,17 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 36.63666666666667,
+      "avg_fare": 36.63666666666666,
       "trips": 42
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 26.274642857142858,
+      "avg_fare": 26.27464285714285,
       "trips": 28
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 45.291999999999994,
+      "avg_fare": 45.292,
       "trips": 10
     },
     {
@@ -1739,12 +1739,12 @@
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 21.498893129770984,
+      "avg_fare": 21.498893129770988,
       "trips": 262
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 57.20214285714286,
+      "avg_fare": 57.20214285714285,
       "trips": 70
     },
     {
@@ -1770,7 +1770,7 @@
   "zone": "Brooklyn Heights",
   "service_zone": "Boro Zone",
   "total_trips": 5067,
-  "avg_fare_amount": 32.45340635484511,
+  "avg_fare_amount": 32.4534063548451,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -1796,7 +1796,7 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 34.74143730886851,
+      "avg_fare": 34.741437308868534,
       "trips": 2616
     },
     {
@@ -1811,7 +1811,7 @@
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 52.21202127659575,
+      "avg_fare": 52.212021276595735,
       "trips": 94
     },
     {
@@ -1859,17 +1859,17 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 36.26751677852349,
+      "avg_fare": 36.26751677852348,
       "trips": 298
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 27.41052434456929,
+      "avg_fare": 27.410524344569296,
       "trips": 267
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 44.55887500000001,
+      "avg_fare": 44.558875000000015,
       "trips": 80
     },
     {
@@ -1921,7 +1921,7 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 21.891164079822623,
+      "avg_fare": 21.89116407982262,
       "trips": 1804
     },
     {
@@ -1931,7 +1931,7 @@
     },
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 43.943761904761914,
+      "avg_fare": 43.94376190476191,
       "trips": 420
     },
     {
@@ -1947,7 +1947,7 @@
   "zone": "Bushwick North",
   "service_zone": "Boro Zone",
   "total_trips": 4385,
-  "avg_fare_amount": 29.63120866590652,
+  "avg_fare_amount": 29.631208665906534,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -1969,27 +1969,27 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 23.551757237176254,
+      "avg_fare": 23.551757237176236,
       "trips": 1969
     },
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 36.67054174633525,
+      "avg_fare": 36.67054174633524,
       "trips": 1569
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 28.153543307086633,
+      "avg_fare": 28.15354330708662,
       "trips": 762
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 51.45506666666667,
+      "avg_fare": 51.45506666666668,
       "trips": 75
     },
     {
       "dropoff_borough": "N/A",
-      "avg_fare": 69.26111111111112,
+      "avg_fare": 69.2611111111111,
       "trips": 9
     },
     {
@@ -2005,7 +2005,7 @@
   "zone": "Bushwick South",
   "service_zone": "Boro Zone",
   "total_trips": 7066,
-  "avg_fare_amount": 31.64444806113784,
+  "avg_fare_amount": 31.644448061137815,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -2031,27 +2031,27 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 24.56373865110245,
+      "avg_fare": 24.563738651102458,
       "trips": 3084
     },
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 37.589366995975126,
+      "avg_fare": 37.58936699597517,
       "trips": 2733
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 32.54084452975051,
+      "avg_fare": 32.540844529750515,
       "trips": 1042
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 50.36569892473115,
+      "avg_fare": 50.365698924731156,
       "trips": 186
     },
     {
       "dropoff_borough": "N/A",
-      "avg_fare": 95.04749999999999,
+      "avg_fare": 95.0475,
       "trips": 16
     },
     {
@@ -2134,7 +2134,7 @@
   "zone": "Canarsie",
   "service_zone": "Boro Zone",
   "total_trips": 3318,
-  "avg_fare_amount": 31.32203737191077,
+  "avg_fare_amount": 31.322037371910756,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -2152,7 +2152,7 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 23.305767057800978,
+      "avg_fare": 23.30576705780097,
       "trips": 2301
     },
     {
@@ -2162,7 +2162,7 @@
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 41.06134246575342,
+      "avg_fare": 41.06134246575343,
       "trips": 365
     },
     {
@@ -2188,7 +2188,7 @@
   "zone": "Carroll Gardens",
   "service_zone": "Boro Zone",
   "total_trips": 1642,
-  "avg_fare_amount": 30.55236906211936,
+  "avg_fare_amount": 30.552369062119357,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -2214,7 +2214,7 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 36.588039215686244,
+      "avg_fare": 36.58803921568625,
       "trips": 816
     },
     {
@@ -2224,7 +2224,7 @@
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 43.970958904109594,
+      "avg_fare": 43.9709589041096,
       "trips": 73
     },
     {
@@ -2250,7 +2250,7 @@
   "zone": "Central Harlem",
   "service_zone": "Boro Zone",
   "total_trips": 18530,
-  "avg_fare_amount": 22.31864328116583,
+  "avg_fare_amount": 22.31864328116588,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -2276,27 +2276,27 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 19.914652847782325,
+      "avg_fare": 19.914652847782357,
       "trips": 15872
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 27.812108303249115,
+      "avg_fare": 27.812108303249104,
       "trips": 1385
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 39.49367924528296,
+      "avg_fare": 39.49367924528297,
       "trips": 636
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 50.42773451327431,
+      "avg_fare": 50.42773451327432,
       "trips": 565
     },
     {
       "dropoff_borough": "N/A",
-      "avg_fare": 74.09377049180328,
+      "avg_fare": 74.0937704918033,
       "trips": 61
     },
     {
@@ -2306,7 +2306,7 @@
     },
     {
       "dropoff_borough": "Unknown",
-      "avg_fare": 21.77,
+      "avg_fare": 21.770000000000003,
       "trips": 4
     },
     {
@@ -2322,7 +2322,7 @@
   "zone": "Central Harlem North",
   "service_zone": "Boro Zone",
   "total_trips": 14060,
-  "avg_fare_amount": 25.991764580370035,
+  "avg_fare_amount": 25.99176458037,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -2348,22 +2348,22 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 23.749075667921836,
+      "avg_fare": 23.749075667921826,
       "trips": 11154
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 25.123973299427817,
+      "avg_fare": 25.123973299427824,
       "trips": 1573
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 49.22626112759646,
+      "avg_fare": 49.22626112759644,
       "trips": 674
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 39.95065989847711,
+      "avg_fare": 39.950659898477106,
       "trips": 591
     },
     {
@@ -2389,7 +2389,7 @@
   "zone": "Central Park",
   "service_zone": "Yellow Zone",
   "total_trips": 43205,
-  "avg_fare_amount": 15.420128457354616,
+  "avg_fare_amount": 15.420128457354595,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -2415,7 +2415,7 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 14.494246376120639,
+      "avg_fare": 14.494246376120667,
       "trips": 41944
     },
     {
@@ -2435,7 +2435,7 @@
     },
     {
       "dropoff_borough": "Unknown",
-      "avg_fare": 13.140151515151516,
+      "avg_fare": 13.140151515151517,
       "trips": 66
     },
     {
@@ -2445,7 +2445,7 @@
     },
     {
       "dropoff_borough": "N/A",
-      "avg_fare": 91.20000000000002,
+      "avg_fare": 91.19999999999999,
       "trips": 26
     },
     {
@@ -2508,7 +2508,7 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 22.202735220649423,
+      "avg_fare": 22.20273522064944,
       "trips": 7206
     },
     {
@@ -2518,7 +2518,7 @@
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 39.83707100591712,
+      "avg_fare": 39.83707100591713,
       "trips": 338
     },
     {
@@ -2528,7 +2528,7 @@
     },
     {
       "dropoff_borough": "N/A",
-      "avg_fare": 73.49428571428571,
+      "avg_fare": 73.49428571428572,
       "trips": 21
     },
     {
@@ -2554,7 +2554,7 @@
   "zone": "City Island",
   "service_zone": "Boro Zone",
   "total_trips": 54,
-  "avg_fare_amount": 45.46407407407406,
+  "avg_fare_amount": 45.464074074074084,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -2598,7 +2598,7 @@
   "zone": "Claremont/Bathgate",
   "service_zone": "Boro Zone",
   "total_trips": 878,
-  "avg_fare_amount": 31.476264236902047,
+  "avg_fare_amount": 31.47626423690205,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -2624,12 +2624,12 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 31.473973333333337,
+      "avg_fare": 31.473973333333348,
       "trips": 375
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 20.799811320754714,
+      "avg_fare": 20.799811320754717,
       "trips": 318
     },
     {
@@ -2639,7 +2639,7 @@
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 44.90658823529411,
+      "avg_fare": 44.90658823529412,
       "trips": 85
     },
     {
@@ -2655,7 +2655,7 @@
   "zone": "Clinton East",
   "service_zone": "Yellow Zone",
   "total_trips": 82910,
-  "avg_fare_amount": 17.168011940656402,
+  "avg_fare_amount": 17.168011940656474,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -2681,17 +2681,17 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 15.015533374921542,
+      "avg_fare": 15.015533374921775,
       "trips": 76944
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 45.067155804920155,
+      "avg_fare": 45.06715580492015,
       "trips": 2317
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 40.30110521235529,
+      "avg_fare": 40.30110521235528,
       "trips": 2072
     },
     {
@@ -2711,12 +2711,12 @@
     },
     {
       "dropoff_borough": "Unknown",
-      "avg_fare": 15.0860606060606,
+      "avg_fare": 15.086060606060606,
       "trips": 99
     },
     {
       "dropoff_borough": "Staten Island",
-      "avg_fare": 61.07636363636363,
+      "avg_fare": 61.07636363636364,
       "trips": 11
     }
   ]
@@ -2727,7 +2727,7 @@
   "zone": "Clinton Hill",
   "service_zone": "Boro Zone",
   "total_trips": 3901,
-  "avg_fare_amount": 31.003660599846146,
+  "avg_fare_amount": 31.00366059984612,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -2753,12 +2753,12 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 22.545028376844478,
+      "avg_fare": 22.545028376844492,
       "trips": 1762
     },
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 36.717064676616936,
+      "avg_fare": 36.717064676616914,
       "trips": 1608
     },
     {
@@ -2773,7 +2773,7 @@
     },
     {
       "dropoff_borough": "N/A",
-      "avg_fare": 94.89833333333335,
+      "avg_fare": 94.89833333333333,
       "trips": 6
     },
     {
@@ -2789,7 +2789,7 @@
   "zone": "Clinton West",
   "service_zone": "Yellow Zone",
   "total_trips": 25104,
-  "avg_fare_amount": 19.407773263225224,
+  "avg_fare_amount": 19.407773263225337,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -2815,12 +2815,12 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 17.491684931506978,
+      "avg_fare": 17.491684931507027,
       "trips": 23360
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 42.18747181964569,
+      "avg_fare": 42.187471819645694,
       "trips": 621
     },
     {
@@ -2830,12 +2830,12 @@
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 38.83331081081081,
+      "avg_fare": 38.83331081081079,
       "trips": 444
     },
     {
       "dropoff_borough": "N/A",
-      "avg_fare": 73.76822916666667,
+      "avg_fare": 73.76822916666669,
       "trips": 96
     },
     {
@@ -2861,7 +2861,7 @@
   "zone": "Co-Op City",
   "service_zone": "Boro Zone",
   "total_trips": 1493,
-  "avg_fare_amount": 39.17994641661088,
+  "avg_fare_amount": 39.17994641661089,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -2918,7 +2918,7 @@
   "zone": "Cobble Hill",
   "service_zone": "Boro Zone",
   "total_trips": 1501,
-  "avg_fare_amount": 30.73732844770153,
+  "avg_fare_amount": 30.737328447701515,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -2944,17 +2944,17 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 35.84301542776997,
+      "avg_fare": 35.843015427769984,
       "trips": 713
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 22.38577712609971,
+      "avg_fare": 22.385777126099704,
       "trips": 682
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 50.05670212765958,
+      "avg_fare": 50.056702127659584,
       "trips": 94
     },
     {
@@ -2980,7 +2980,7 @@
   "zone": "College Point",
   "service_zone": "Boro Zone",
   "total_trips": 366,
-  "avg_fare_amount": 31.619262295081967,
+  "avg_fare_amount": 31.61926229508196,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -3006,7 +3006,7 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 27.426639004149376,
+      "avg_fare": 27.426639004149372,
       "trips": 241
     },
     {
@@ -3090,7 +3090,7 @@
   "zone": "Coney Island",
   "service_zone": "Boro Zone",
   "total_trips": 1578,
-  "avg_fare_amount": 39.199347275031705,
+  "avg_fare_amount": 39.1993472750317,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -3152,7 +3152,7 @@
   "zone": "Corona",
   "service_zone": "Boro Zone",
   "total_trips": 1160,
-  "avg_fare_amount": 32.446137931034464,
+  "avg_fare_amount": 32.44613793103447,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -3233,7 +3233,7 @@
     },
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 39.294999999999995,
+      "avg_fare": 39.295,
       "trips": 6
     },
     {
@@ -3298,7 +3298,7 @@
   "zone": "Crotona Park",
   "service_zone": "Boro Zone",
   "total_trips": 36,
-  "avg_fare_amount": 35.80805555555555,
+  "avg_fare_amount": 35.808055555555555,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -3321,7 +3321,7 @@
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 25.298888888888893,
+      "avg_fare": 25.29888888888889,
       "trips": 9
     },
     {
@@ -3364,12 +3364,12 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 33.51383116883117,
+      "avg_fare": 33.51383116883116,
       "trips": 308
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 20.10731448763251,
+      "avg_fare": 20.107314487632507,
       "trips": 283
     },
     {
@@ -3379,7 +3379,7 @@
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 42.39981132075471,
+      "avg_fare": 42.399811320754715,
       "trips": 53
     },
     {
@@ -3395,7 +3395,7 @@
   "zone": "Crown Heights North",
   "service_zone": "Boro Zone",
   "total_trips": 7099,
-  "avg_fare_amount": 31.289563318777233,
+  "avg_fare_amount": 31.289563318777265,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -3421,12 +3421,12 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 23.293990504747587,
+      "avg_fare": 23.293990504747597,
       "trips": 4002
     },
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 41.08469039492933,
+      "avg_fare": 41.08469039492929,
       "trips": 2051
     },
     {
@@ -3462,7 +3462,7 @@
   "zone": "Crown Heights South",
   "service_zone": "Boro Zone",
   "total_trips": 2146,
-  "avg_fare_amount": 30.20594594594596,
+  "avg_fare_amount": 30.205945945945935,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -3488,7 +3488,7 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 22.733986175115213,
+      "avg_fare": 22.73398617511522,
       "trips": 1302
     },
     {
@@ -3529,7 +3529,7 @@
   "zone": "Cypress Hills",
   "service_zone": "Boro Zone",
   "total_trips": 1540,
-  "avg_fare_amount": 29.992967532467542,
+  "avg_fare_amount": 29.99296753246756,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -3551,22 +3551,22 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 25.019755469755452,
+      "avg_fare": 25.01975546975545,
       "trips": 777
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 27.664990439770555,
+      "avg_fare": 27.66499043977055,
       "trips": 523
     },
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 49.47957671957672,
+      "avg_fare": 49.479576719576734,
       "trips": 189
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 57.6112,
+      "avg_fare": 57.61120000000001,
       "trips": 50
     },
     {
@@ -3608,7 +3608,7 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 22.622436974789917,
+      "avg_fare": 22.622436974789913,
       "trips": 119
     },
     {
@@ -3639,7 +3639,7 @@
   "zone": "Downtown Brooklyn/MetroTech",
   "service_zone": "Boro Zone",
   "total_trips": 4485,
-  "avg_fare_amount": 30.613725752508333,
+  "avg_fare_amount": 30.613725752508348,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -3665,27 +3665,27 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 29.863931992337132,
+      "avg_fare": 29.86393199233713,
       "trips": 2088
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 25.77617386489482,
+      "avg_fare": 25.776173864894808,
       "trips": 1806
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 46.23035476718406,
+      "avg_fare": 46.23035476718403,
       "trips": 451
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 52.26159663865545,
+      "avg_fare": 52.261596638655455,
       "trips": 119
     },
     {
       "dropoff_borough": "Staten Island",
-      "avg_fare": 44.68636363636363,
+      "avg_fare": 44.68636363636364,
       "trips": 11
     },
     {
@@ -3711,7 +3711,7 @@
   "zone": "DUMBO/Vinegar Hill",
   "service_zone": "Boro Zone",
   "total_trips": 4600,
-  "avg_fare_amount": 30.60637391304343,
+  "avg_fare_amount": 30.60637391304345,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -3737,12 +3737,12 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 31.44456195462477,
+      "avg_fare": 31.444561954624778,
       "trips": 2865
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 24.492949852507387,
+      "avg_fare": 24.492949852507405,
       "trips": 1356
     },
     {
@@ -3752,7 +3752,7 @@
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 58.81194444444446,
+      "avg_fare": 58.811944444444435,
       "trips": 36
     },
     {
@@ -3778,7 +3778,7 @@
   "zone": "Dyker Heights",
   "service_zone": "Boro Zone",
   "total_trips": 504,
-  "avg_fare_amount": 33.24456349206347,
+  "avg_fare_amount": 33.24456349206348,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -3804,7 +3804,7 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 21.98731292517006,
+      "avg_fare": 21.987312925170063,
       "trips": 294
     },
     {
@@ -3819,7 +3819,7 @@
     },
     {
       "dropoff_borough": "Staten Island",
-      "avg_fare": 5.514000000000001,
+      "avg_fare": 5.514,
       "trips": 5
     },
     {
@@ -3835,7 +3835,7 @@
   "zone": "East Chelsea",
   "service_zone": "Yellow Zone",
   "total_trips": 91085,
-  "avg_fare_amount": 18.67337519898741,
+  "avg_fare_amount": 18.6733751989876,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -3861,12 +3861,12 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 16.80101305532127,
+      "avg_fare": 16.80101305532123,
       "trips": 84793
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 37.98563624468435,
+      "avg_fare": 37.98563624468436,
       "trips": 3057
     },
     {
@@ -3886,7 +3886,7 @@
     },
     {
       "dropoff_borough": "EWR",
-      "avg_fare": 88.16748538011693,
+      "avg_fare": 88.16748538011696,
       "trips": 171
     },
     {
@@ -3896,7 +3896,7 @@
     },
     {
       "dropoff_borough": "Staten Island",
-      "avg_fare": 78.25823529411767,
+      "avg_fare": 78.25823529411765,
       "trips": 17
     }
   ]
@@ -3907,7 +3907,7 @@
   "zone": "East Concourse/Concourse Village",
   "service_zone": "Boro Zone",
   "total_trips": 1837,
-  "avg_fare_amount": 30.220413718018523,
+  "avg_fare_amount": 30.22041371801853,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -3938,7 +3938,7 @@
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 19.560893246187362,
+      "avg_fare": 19.560893246187366,
       "trips": 459
     },
     {
@@ -3964,7 +3964,7 @@
   "zone": "East Elmhurst",
   "service_zone": "Boro Zone",
   "total_trips": 7428,
-  "avg_fare_amount": 39.36504038772213,
+  "avg_fare_amount": 39.365040387722104,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -3990,12 +3990,12 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 42.65944322665503,
+      "avg_fare": 42.65944322665504,
       "trips": 4562
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 23.583494589433474,
+      "avg_fare": 23.58349458943348,
       "trips": 1571
     },
     {
@@ -4010,7 +4010,7 @@
     },
     {
       "dropoff_borough": "N/A",
-      "avg_fare": 93.08558139534881,
+      "avg_fare": 93.08558139534883,
       "trips": 129
     },
     {
@@ -4036,7 +4036,7 @@
   "zone": "East Flatbush/Farragut",
   "service_zone": "Boro Zone",
   "total_trips": 2271,
-  "avg_fare_amount": 31.18057683839718,
+  "avg_fare_amount": 31.18057683839721,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -4062,7 +4062,7 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 22.879150237933402,
+      "avg_fare": 22.87915023793341,
       "trips": 1471
     },
     {
@@ -4103,7 +4103,7 @@
   "zone": "East Flatbush/Remsen Village",
   "service_zone": "Boro Zone",
   "total_trips": 2709,
-  "avg_fare_amount": 29.443499446290176,
+  "avg_fare_amount": 29.443499446290144,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -4129,7 +4129,7 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 22.236670224119525,
+      "avg_fare": 22.236670224119532,
       "trips": 1874
     },
     {
@@ -4170,7 +4170,7 @@
   "zone": "East Flushing",
   "service_zone": "Boro Zone",
   "total_trips": 174,
-  "avg_fare_amount": 29.051609195402296,
+  "avg_fare_amount": 29.051609195402293,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -4188,7 +4188,7 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 22.02908256880734,
+      "avg_fare": 22.029082568807343,
       "trips": 109
     },
     {
@@ -4214,7 +4214,7 @@
   "zone": "East Harlem North",
   "service_zone": "Boro Zone",
   "total_trips": 16448,
-  "avg_fare_amount": 22.70287390564213,
+  "avg_fare_amount": 22.70287390564215,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -4240,12 +4240,12 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 20.289516460905336,
+      "avg_fare": 20.289516460905315,
       "trips": 13608
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 25.959447806354046,
+      "avg_fare": 25.959447806354053,
       "trips": 1322
     },
     {
@@ -4260,12 +4260,12 @@
     },
     {
       "dropoff_borough": "N/A",
-      "avg_fare": 64.93985294117648,
+      "avg_fare": 64.9398529411765,
       "trips": 68
     },
     {
       "dropoff_borough": "Unknown",
-      "avg_fare": 13.773636363636363,
+      "avg_fare": 13.773636363636365,
       "trips": 11
     },
     {
@@ -4281,7 +4281,7 @@
   "zone": "East Harlem South",
   "service_zone": "Boro Zone",
   "total_trips": 31131,
-  "avg_fare_amount": 19.994961292602532,
+  "avg_fare_amount": 19.99496129260258,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -4307,17 +4307,17 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 17.440755841766507,
+      "avg_fare": 17.4407558417665,
       "trips": 27175
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 28.741498655913954,
+      "avg_fare": 28.741498655913947,
       "trips": 1488
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 38.49181551976584,
+      "avg_fare": 38.491815519765844,
       "trips": 1366
     },
     {
@@ -4337,12 +4337,12 @@
     },
     {
       "dropoff_borough": "Staten Island",
-      "avg_fare": 46.55833333333334,
+      "avg_fare": 46.55833333333333,
       "trips": 6
     },
     {
       "dropoff_borough": "EWR",
-      "avg_fare": 101.27833333333331,
+      "avg_fare": 101.27833333333332,
       "trips": 6
     }
   ]
@@ -4353,7 +4353,7 @@
   "zone": "East New York",
   "service_zone": "Boro Zone",
   "total_trips": 5582,
-  "avg_fare_amount": 29.33580078824792,
+  "avg_fare_amount": 29.33580078824795,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -4379,7 +4379,7 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 22.65164716208311,
+      "avg_fare": 22.651647162083115,
       "trips": 3418
     },
     {
@@ -4420,7 +4420,7 @@
   "zone": "East New York/Pennsylvania Avenue",
   "service_zone": "Boro Zone",
   "total_trips": 1425,
-  "avg_fare_amount": 30.669600000000006,
+  "avg_fare_amount": 30.669600000000028,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -4442,7 +4442,7 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 22.361846153846173,
+      "avg_fare": 22.361846153846177,
       "trips": 845
     },
     {
@@ -4499,12 +4499,12 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 33.99544,
+      "avg_fare": 33.995439999999995,
       "trips": 500
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 19.62916442048518,
+      "avg_fare": 19.629164420485175,
       "trips": 371
     },
     {
@@ -4530,7 +4530,7 @@
   "zone": "East Village",
   "service_zone": "Yellow Zone",
   "total_trips": 100998,
-  "avg_fare_amount": 17.423924632166607,
+  "avg_fare_amount": 17.4239246321666,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -4556,12 +4556,12 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 16.13821432068423,
+      "avg_fare": 16.138214320683634,
       "trips": 91909
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 26.627953318513747,
+      "avg_fare": 26.62795331851375,
       "trips": 6298
     },
     {
@@ -4571,7 +4571,7 @@
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 40.76725108225109,
+      "avg_fare": 40.76725108225108,
       "trips": 462
     },
     {
@@ -4581,7 +4581,7 @@
     },
     {
       "dropoff_borough": "Unknown",
-      "avg_fare": 15.24666666666667,
+      "avg_fare": 15.246666666666664,
       "trips": 96
     },
     {
@@ -4602,7 +4602,7 @@
   "zone": "East Williamsburg",
   "service_zone": "Boro Zone",
   "total_trips": 6004,
-  "avg_fare_amount": 29.08543637574945,
+  "avg_fare_amount": 29.085436375749474,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -4628,22 +4628,22 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 32.566225092250924,
+      "avg_fare": 32.56622509225093,
       "trips": 2710
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 23.356946864111492,
+      "avg_fare": 23.35694686411149,
       "trips": 2296
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 30.571227272727306,
+      "avg_fare": 30.571227272727313,
       "trips": 880
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 44.21010101010101,
+      "avg_fare": 44.210101010101006,
       "trips": 99
     },
     {
@@ -4696,7 +4696,7 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 21.196496815286626,
+      "avg_fare": 21.19649681528663,
       "trips": 314
     },
     {
@@ -4722,7 +4722,7 @@
   "zone": "Elmhurst",
   "service_zone": "Boro Zone",
   "total_trips": 2884,
-  "avg_fare_amount": 25.65030859916779,
+  "avg_fare_amount": 25.6503085991678,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -4748,12 +4748,12 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 19.544693564862108,
+      "avg_fare": 19.544693564862115,
       "trips": 1958
     },
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 40.60312,
+      "avg_fare": 40.60312000000002,
       "trips": 500
     },
     {
@@ -4779,7 +4779,7 @@
   "zone": "Elmhurst/Maspeth",
   "service_zone": "Boro Zone",
   "total_trips": 1151,
-  "avg_fare_amount": 28.242467419635087,
+  "avg_fare_amount": 28.24246741963512,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -4805,22 +4805,22 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 23.801603650586685,
+      "avg_fare": 23.8016036505867,
       "trips": 767
     },
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 37.30313901345293,
+      "avg_fare": 37.30313901345291,
       "trips": 223
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 34.71173228346456,
+      "avg_fare": 34.71173228346458,
       "trips": 127
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 43.007878787878795,
+      "avg_fare": 43.00787878787879,
       "trips": 33
     },
     {
@@ -4866,7 +4866,7 @@
   "zone": "Erasmus",
   "service_zone": "Boro Zone",
   "total_trips": 1652,
-  "avg_fare_amount": 31.048492736077495,
+  "avg_fare_amount": 31.048492736077492,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -4892,7 +4892,7 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 23.19688679245283,
+      "avg_fare": 23.196886792452833,
       "trips": 1060
     },
     {
@@ -4923,7 +4923,7 @@
   "zone": "Far Rockaway",
   "service_zone": "Boro Zone",
   "total_trips": 1101,
-  "avg_fare_amount": 47.49970027247958,
+  "avg_fare_amount": 47.49970027247957,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -4960,7 +4960,7 @@
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 65.73054054054055,
+      "avg_fare": 65.73054054054053,
       "trips": 74
     },
     {
@@ -4976,7 +4976,7 @@
   "zone": "Financial District North",
   "service_zone": "Yellow Zone",
   "total_trips": 24766,
-  "avg_fare_amount": 25.183186223048263,
+  "avg_fare_amount": 25.183186223048338,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -5002,22 +5002,22 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 23.658169745428246,
+      "avg_fare": 23.658169745428097,
       "trips": 21762
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 26.427433155080205,
+      "avg_fare": 26.42743315508021,
       "trips": 1870
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 52.08432465923168,
+      "avg_fare": 52.08432465923167,
       "trips": 807
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 45.77121951219509,
+      "avg_fare": 45.771219512195096,
       "trips": 205
     },
     {
@@ -5048,7 +5048,7 @@
   "zone": "Financial District South",
   "service_zone": "Yellow Zone",
   "total_trips": 12577,
-  "avg_fare_amount": 27.28667170231387,
+  "avg_fare_amount": 27.28667170231389,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -5074,17 +5074,17 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 25.902317923316833,
+      "avg_fare": 25.902317923316843,
       "trips": 10902
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 26.450926099158103,
+      "avg_fare": 26.4509260991581,
       "trips": 1069
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 51.2949868766404,
+      "avg_fare": 51.29498687664038,
       "trips": 381
     },
     {
@@ -5094,17 +5094,17 @@
     },
     {
       "dropoff_borough": "N/A",
-      "avg_fare": 95.73562500000001,
+      "avg_fare": 95.735625,
       "trips": 32
     },
     {
       "dropoff_borough": "Staten Island",
-      "avg_fare": 47.86130434782609,
+      "avg_fare": 47.861304347826085,
       "trips": 23
     },
     {
       "dropoff_borough": "EWR",
-      "avg_fare": 87.18521739130433,
+      "avg_fare": 87.18521739130435,
       "trips": 23
     },
     {
@@ -5120,7 +5120,7 @@
   "zone": "Flatbush/Ditmas Park",
   "service_zone": "Boro Zone",
   "total_trips": 4225,
-  "avg_fare_amount": 32.509784615384596,
+  "avg_fare_amount": 32.50978461538459,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -5146,12 +5146,12 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 23.3686075949367,
+      "avg_fare": 23.368607594936712,
       "trips": 2528
     },
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 43.667584223500455,
+      "avg_fare": 43.66758422350044,
       "trips": 1217
     },
     {
@@ -5161,7 +5161,7 @@
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 65.27574468085106,
+      "avg_fare": 65.27574468085109,
       "trips": 94
     },
     {
@@ -5187,7 +5187,7 @@
   "zone": "Flatiron",
   "service_zone": "Yellow Zone",
   "total_trips": 54761,
-  "avg_fare_amount": 16.315017804642526,
+  "avg_fare_amount": 16.31501780464253,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -5213,7 +5213,7 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 14.755283742481105,
+      "avg_fare": 14.755283742481092,
       "trips": 51367
     },
     {
@@ -5223,7 +5223,7 @@
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 43.79853618421058,
+      "avg_fare": 43.79853618421059,
       "trips": 1216
     },
     {
@@ -5238,7 +5238,7 @@
     },
     {
       "dropoff_borough": "EWR",
-      "avg_fare": 84.50910447761193,
+      "avg_fare": 84.50910447761194,
       "trips": 67
     },
     {
@@ -5285,7 +5285,7 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 23.07467873831776,
+      "avg_fare": 23.07467873831777,
       "trips": 1712
     },
     {
@@ -5295,7 +5295,7 @@
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 43.684936708860754,
+      "avg_fare": 43.68493670886076,
       "trips": 237
     },
     {
@@ -5316,7 +5316,7 @@
   "zone": "Flushing",
   "service_zone": "Boro Zone",
   "total_trips": 1292,
-  "avg_fare_amount": 30.696826625386972,
+  "avg_fare_amount": 30.696826625386983,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -5342,7 +5342,7 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 22.60832439678286,
+      "avg_fare": 22.608324396782855,
       "trips": 746
     },
     {
@@ -5352,7 +5352,7 @@
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 45.27473053892214,
+      "avg_fare": 45.27473053892215,
       "trips": 167
     },
     {
@@ -5409,7 +5409,7 @@
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 47.42980000000001,
+      "avg_fare": 47.42979999999999,
       "trips": 50
     },
     {
@@ -5457,7 +5457,7 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 33.26817351598174,
+      "avg_fare": 33.268173515981736,
       "trips": 219
     },
     {
@@ -5472,7 +5472,7 @@
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 47.6071111111111,
+      "avg_fare": 47.60711111111112,
       "trips": 45
     }
   ]
@@ -5483,7 +5483,7 @@
   "zone": "Forest Hills",
   "service_zone": "Boro Zone",
   "total_trips": 2545,
-  "avg_fare_amount": 29.640192534381143,
+  "avg_fare_amount": 29.640192534381164,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -5514,17 +5514,17 @@
     },
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 41.41267135325131,
+      "avg_fare": 41.412671353251305,
       "trips": 569
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 38.156350148367956,
+      "avg_fare": 38.15635014836795,
       "trips": 337
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 41.472571428571435,
+      "avg_fare": 41.47257142857143,
       "trips": 105
     },
     {
@@ -5567,7 +5567,7 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 37.03863636363637,
+      "avg_fare": 37.03863636363636,
       "trips": 44
     },
     {
@@ -5593,7 +5593,7 @@
   "zone": "Fort Greene",
   "service_zone": "Boro Zone",
   "total_trips": 5560,
-  "avg_fare_amount": 30.10856654676258,
+  "avg_fare_amount": 30.108566546762564,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -5619,12 +5619,12 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 22.761610369206625,
+      "avg_fare": 22.76161036920661,
       "trips": 2546
     },
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 33.46130415944538,
+      "avg_fare": 33.4613041594454,
       "trips": 2308
     },
     {
@@ -5639,12 +5639,12 @@
     },
     {
       "dropoff_borough": "N/A",
-      "avg_fare": 80.735,
+      "avg_fare": 80.73500000000001,
       "trips": 28
     },
     {
       "dropoff_borough": "EWR",
-      "avg_fare": 91.15333333333332,
+      "avg_fare": 91.15333333333335,
       "trips": 3
     },
     {
@@ -5687,7 +5687,7 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 28.448828125000002,
+      "avg_fare": 28.448828125000006,
       "trips": 128
     },
     {
@@ -5697,7 +5697,7 @@
     },
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 46.17897959183672,
+      "avg_fare": 46.178979591836736,
       "trips": 49
     },
     {
@@ -5734,7 +5734,7 @@
   "zone": "Garment District",
   "service_zone": "Yellow Zone",
   "total_trips": 46335,
-  "avg_fare_amount": 17.683074134024277,
+  "avg_fare_amount": 17.68307413402425,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -5760,17 +5760,17 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 15.197957794418251,
+      "avg_fare": 15.19795779441828,
       "trips": 42601
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 46.168772928526316,
+      "avg_fare": 46.16877292852633,
       "trips": 1581
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 39.4436192810458,
+      "avg_fare": 39.44361928104579,
       "trips": 1224
     },
     {
@@ -5780,7 +5780,7 @@
     },
     {
       "dropoff_borough": "N/A",
-      "avg_fare": 78.41374999999996,
+      "avg_fare": 78.41374999999998,
       "trips": 168
     },
     {
@@ -5790,7 +5790,7 @@
     },
     {
       "dropoff_borough": "Unknown",
-      "avg_fare": 15.373150684931508,
+      "avg_fare": 15.37315068493151,
       "trips": 73
     },
     {
@@ -5832,12 +5832,12 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 34.13825870646766,
+      "avg_fare": 34.138258706467646,
       "trips": 201
     },
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 51.034000000000006,
+      "avg_fare": 51.034,
       "trips": 50
     },
     {
@@ -5852,7 +5852,7 @@
     },
     {
       "dropoff_borough": "N/A",
-      "avg_fare": 83.50000000000001,
+      "avg_fare": 83.5,
       "trips": 6
     }
   ]
@@ -5894,12 +5894,12 @@
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 28.001032863849762,
+      "avg_fare": 28.001032863849765,
       "trips": 213
     },
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 47.281111111111116,
+      "avg_fare": 47.2811111111111,
       "trips": 90
     },
     {
@@ -5941,7 +5941,7 @@
   "zone": "Gowanus",
   "service_zone": "Boro Zone",
   "total_trips": 1220,
-  "avg_fare_amount": 31.260008196721333,
+  "avg_fare_amount": 31.260008196721316,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -5959,17 +5959,17 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 24.01614627285513,
+      "avg_fare": 24.016146272855128,
       "trips": 711
     },
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 39.07088452088448,
+      "avg_fare": 39.070884520884476,
       "trips": 407
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 48.17746835443039,
+      "avg_fare": 48.177468354430395,
       "trips": 79
     },
     {
@@ -5995,7 +5995,7 @@
   "zone": "Gramercy",
   "service_zone": "Yellow Zone",
   "total_trips": 71411,
-  "avg_fare_amount": 16.403438545881915,
+  "avg_fare_amount": 16.403438545881396,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -6021,22 +6021,22 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 14.922275514047188,
+      "avg_fare": 14.922275514047662,
       "trips": 66385
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 30.316322869955147,
+      "avg_fare": 30.316322869955123,
       "trips": 2453
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 39.65331172339283,
+      "avg_fare": 39.653311723392854,
       "trips": 1851
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 39.26526748971195,
+      "avg_fare": 39.26526748971196,
       "trips": 486
     },
     {
@@ -6067,7 +6067,7 @@
   "zone": "Gravesend",
   "service_zone": "Boro Zone",
   "total_trips": 536,
-  "avg_fare_amount": 36.23736940298507,
+  "avg_fare_amount": 36.237369402985074,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -6120,7 +6120,7 @@
   "zone": "Great Kills",
   "service_zone": "Boro Zone",
   "total_trips": 15,
-  "avg_fare_amount": 66.69533333333334,
+  "avg_fare_amount": 66.69533333333332,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -6138,7 +6138,7 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Staten Island",
-      "avg_fare": 29.105,
+      "avg_fare": 29.105000000000004,
       "trips": 6
     },
     {
@@ -6198,7 +6198,7 @@
   "zone": "Greenpoint",
   "service_zone": "Boro Zone",
   "total_trips": 6216,
-  "avg_fare_amount": 28.078339768339827,
+  "avg_fare_amount": 28.078339768339823,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -6224,17 +6224,17 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 29.938698931489625,
+      "avg_fare": 29.938698931489593,
       "trips": 3182
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 25.122696055684415,
+      "avg_fare": 25.12269605568442,
       "trips": 2155
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 26.860159901599005,
+      "avg_fare": 26.860159901598987,
       "trips": 813
     },
     {
@@ -6265,7 +6265,7 @@
   "zone": "Greenwich Village North",
   "service_zone": "Yellow Zone",
   "total_trips": 49911,
-  "avg_fare_amount": 16.71912504257642,
+  "avg_fare_amount": 16.719125042576447,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -6291,17 +6291,17 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 15.460066176943569,
+      "avg_fare": 15.460066176943592,
       "trips": 46693
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 29.173327014217993,
+      "avg_fare": 29.17332701421799,
       "trips": 2110
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 44.834943538268504,
+      "avg_fare": 44.83494353826852,
       "trips": 797
     },
     {
@@ -6311,12 +6311,12 @@
     },
     {
       "dropoff_borough": "Unknown",
-      "avg_fare": 15.629649122807018,
+      "avg_fare": 15.629649122807017,
       "trips": 57
     },
     {
       "dropoff_borough": "N/A",
-      "avg_fare": 75.43846153846155,
+      "avg_fare": 75.43846153846154,
       "trips": 52
     },
     {
@@ -6337,7 +6337,7 @@
   "zone": "Greenwich Village South",
   "service_zone": "Yellow Zone",
   "total_trips": 52777,
-  "avg_fare_amount": 17.514851734657782,
+  "avg_fare_amount": 17.514851734657416,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -6363,22 +6363,22 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 16.392138368629897,
+      "avg_fare": 16.392138368629908,
       "trips": 49014
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 26.382500945894755,
+      "avg_fare": 26.382500945894744,
       "trips": 2643
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 40.702849604221655,
+      "avg_fare": 40.70284960422168,
       "trips": 758
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 50.367999999999995,
+      "avg_fare": 50.36799999999998,
       "trips": 195
     },
     {
@@ -6454,7 +6454,7 @@
   "zone": "Hamilton Heights",
   "service_zone": "Boro Zone",
   "total_trips": 8706,
-  "avg_fare_amount": 26.67061681598899,
+  "avg_fare_amount": 26.670616815989007,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -6480,12 +6480,12 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 24.878418866407618,
+      "avg_fare": 24.87841886640763,
       "trips": 7463
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 26.370834752981256,
+      "avg_fare": 26.37083475298123,
       "trips": 587
     },
     {
@@ -6495,7 +6495,7 @@
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 53.71060975609751,
+      "avg_fare": 53.710609756097504,
       "trips": 246
     },
     {
@@ -6505,7 +6505,7 @@
     },
     {
       "dropoff_borough": "Staten Island",
-      "avg_fare": 93.43333333333332,
+      "avg_fare": 93.43333333333334,
       "trips": 6
     },
     {
@@ -6545,7 +6545,7 @@
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 27.168996539792396,
+      "avg_fare": 27.16899653979239,
       "trips": 289
     },
     {
@@ -6599,7 +6599,7 @@
     },
     {
       "dropoff_borough": "Staten Island",
-      "avg_fare": 21.48222222222222,
+      "avg_fare": 21.482222222222223,
       "trips": 9
     },
     {
@@ -6615,7 +6615,7 @@
   "zone": "Highbridge",
   "service_zone": "Boro Zone",
   "total_trips": 1003,
-  "avg_fare_amount": 31.644177467597224,
+  "avg_fare_amount": 31.64417746759721,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -6720,7 +6720,7 @@
   "zone": "Hillcrest/Pomonok",
   "service_zone": "Boro Zone",
   "total_trips": 828,
-  "avg_fare_amount": 32.64630434782611,
+  "avg_fare_amount": 32.6463043478261,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -6800,7 +6800,7 @@
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 47.41306122448981,
+      "avg_fare": 47.413061224489795,
       "trips": 98
     },
     {
@@ -6810,7 +6810,7 @@
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 45.708181818181814,
+      "avg_fare": 45.70818181818182,
       "trips": 22
     },
     {
@@ -6852,7 +6852,7 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 21.802204472843464,
+      "avg_fare": 21.80220447284346,
       "trips": 626
     },
     {
@@ -6883,7 +6883,7 @@
   "zone": "Howard Beach",
   "service_zone": "Boro Zone",
   "total_trips": 666,
-  "avg_fare_amount": 34.16087087087089,
+  "avg_fare_amount": 34.160870870870895,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -6909,12 +6909,12 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 28.69586956521741,
+      "avg_fare": 28.695869565217404,
       "trips": 276
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 28.799176029962556,
+      "avg_fare": 28.79917602996255,
       "trips": 267
     },
     {
@@ -6955,7 +6955,7 @@
   "zone": "Hudson Sq",
   "service_zone": "Yellow Zone",
   "total_trips": 17425,
-  "avg_fare_amount": 19.984126829268387,
+  "avg_fare_amount": 19.984126829268348,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -6981,7 +6981,7 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 18.105569477509125,
+      "avg_fare": 18.1055694775091,
       "trips": 15962
     },
     {
@@ -6991,7 +6991,7 @@
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 50.896489898989905,
+      "avg_fare": 50.8964898989899,
       "trips": 396
     },
     {
@@ -7011,7 +7011,7 @@
     },
     {
       "dropoff_borough": "Unknown",
-      "avg_fare": 19.880625000000002,
+      "avg_fare": 19.880625,
       "trips": 16
     },
     {
@@ -7027,7 +7027,7 @@
   "zone": "Hunts Point",
   "service_zone": "Boro Zone",
   "total_trips": 795,
-  "avg_fare_amount": 29.80743396226414,
+  "avg_fare_amount": 29.807433962264145,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -7049,17 +7049,17 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 20.5341348973607,
+      "avg_fare": 20.53413489736071,
       "trips": 341
     },
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 32.64377419354839,
+      "avg_fare": 32.64377419354838,
       "trips": 310
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 53.72602739726027,
+      "avg_fare": 53.726027397260275,
       "trips": 73
     },
     {
@@ -7080,7 +7080,7 @@
   "zone": "Inwood",
   "service_zone": "Boro Zone",
   "total_trips": 2012,
-  "avg_fare_amount": 30.65280318091454,
+  "avg_fare_amount": 30.652803180914546,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -7106,7 +7106,7 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 29.67164698570543,
+      "avg_fare": 29.67164698570541,
       "trips": 1609
     },
     {
@@ -7116,12 +7116,12 @@
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 40.68861386138615,
+      "avg_fare": 40.68861386138614,
       "trips": 101
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 59.11426229508197,
+      "avg_fare": 59.11426229508198,
       "trips": 61
     },
     {
@@ -7142,7 +7142,7 @@
   "zone": "Inwood Hill Park",
   "service_zone": "Boro Zone",
   "total_trips": 209,
-  "avg_fare_amount": 36.89641148325358,
+  "avg_fare_amount": 36.89641148325357,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -7164,7 +7164,7 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 34.49762499999999,
+      "avg_fare": 34.497625,
       "trips": 160
     },
     {
@@ -7195,7 +7195,7 @@
   "zone": "Jackson Heights",
   "service_zone": "Boro Zone",
   "total_trips": 4938,
-  "avg_fare_amount": 29.1317719724585,
+  "avg_fare_amount": 29.13177197245852,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -7221,12 +7221,12 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 25.004637203166244,
+      "avg_fare": 25.004637203166226,
       "trips": 3032
     },
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 34.05936555891243,
+      "avg_fare": 34.05936555891245,
       "trips": 1324
     },
     {
@@ -7236,12 +7236,12 @@
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 34.10119318181817,
+      "avg_fare": 34.10119318181818,
       "trips": 176
     },
     {
       "dropoff_borough": "N/A",
-      "avg_fare": 90.95625000000001,
+      "avg_fare": 90.95625,
       "trips": 16
     },
     {
@@ -7262,7 +7262,7 @@
   "zone": "Jamaica",
   "service_zone": "Boro Zone",
   "total_trips": 4261,
-  "avg_fare_amount": 29.83382304623325,
+  "avg_fare_amount": 29.833823046233253,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -7288,7 +7288,7 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 21.302012239020883,
+      "avg_fare": 21.30201223902088,
       "trips": 2778
     },
     {
@@ -7308,7 +7308,7 @@
     },
     {
       "dropoff_borough": "N/A",
-      "avg_fare": 79.6225,
+      "avg_fare": 79.62249999999999,
       "trips": 20
     },
     {
@@ -7324,7 +7324,7 @@
   "zone": "Jamaica Estates",
   "service_zone": "Boro Zone",
   "total_trips": 761,
-  "avg_fare_amount": 34.632076215505904,
+  "avg_fare_amount": 34.6320762155059,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -7360,7 +7360,7 @@
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 44.692952380952384,
+      "avg_fare": 44.69295238095238,
       "trips": 105
     },
     {
@@ -7381,7 +7381,7 @@
   "zone": "JFK Airport",
   "service_zone": "Airports",
   "total_trips": 152589,
-  "avg_fare_amount": 56.04839149610976,
+  "avg_fare_amount": 56.0483914961096,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -7407,22 +7407,22 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 67.49341199606683,
+      "avg_fare": 67.49341199606678,
       "trips": 68139
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 30.767911479637245,
+      "avg_fare": 30.767911479637203,
       "trips": 44984
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 57.20968768726436,
+      "avg_fare": 57.209687687264385,
       "trips": 28369
     },
     {
       "dropoff_borough": "N/A",
-      "avg_fare": 91.72582448220889,
+      "avg_fare": 91.72582448220888,
       "trips": 7532
     },
     {
@@ -7515,7 +7515,7 @@
   "zone": "Kew Gardens",
   "service_zone": "Boro Zone",
   "total_trips": 1043,
-  "avg_fare_amount": 38.34439117929048,
+  "avg_fare_amount": 38.34439117929049,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -7546,7 +7546,7 @@
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 38.32295597484276,
+      "avg_fare": 38.32295597484277,
       "trips": 159
     },
     {
@@ -7599,7 +7599,7 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 22.71903465346535,
+      "avg_fare": 22.719034653465346,
       "trips": 404
     },
     {
@@ -7609,7 +7609,7 @@
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 46.66014285714286,
+      "avg_fare": 46.66014285714287,
       "trips": 70
     },
     {
@@ -7630,7 +7630,7 @@
   "zone": "Kingsbridge Heights",
   "service_zone": "Boro Zone",
   "total_trips": 685,
-  "avg_fare_amount": 33.243956204379565,
+  "avg_fare_amount": 33.24395620437956,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -7683,7 +7683,7 @@
   "zone": "Kips Bay",
   "service_zone": "Yellow Zone",
   "total_trips": 48731,
-  "avg_fare_amount": 17.38580144056215,
+  "avg_fare_amount": 17.385801440562144,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -7709,12 +7709,12 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 15.254545793001327,
+      "avg_fare": 15.254545793001277,
       "trips": 42976
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 32.48382086548136,
+      "avg_fare": 32.483820865481384,
       "trips": 2981
     },
     {
@@ -7729,12 +7729,12 @@
     },
     {
       "dropoff_borough": "N/A",
-      "avg_fare": 67.50550000000003,
+      "avg_fare": 67.50550000000001,
       "trips": 60
     },
     {
       "dropoff_borough": "Unknown",
-      "avg_fare": 14.905454545454546,
+      "avg_fare": 14.905454545454548,
       "trips": 55
     },
     {
@@ -7755,7 +7755,7 @@
   "zone": "LaGuardia Airport",
   "service_zone": "Airports",
   "total_trips": 85190,
-  "avg_fare_amount": 42.21601561216088,
+  "avg_fare_amount": 42.2160156121609,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -7781,27 +7781,27 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 43.25296638320482,
+      "avg_fare": 43.25296638320479,
       "trips": 60208
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 28.062487664842603,
+      "avg_fare": 28.06248766484259,
       "trips": 11147
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 44.14964048672564,
+      "avg_fare": 44.14964048672569,
       "trips": 10848
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 38.55862834748532,
+      "avg_fare": 38.558628347485325,
       "trips": 1531
     },
     {
       "dropoff_borough": "N/A",
-      "avg_fare": 98.84348091603052,
+      "avg_fare": 98.84348091603054,
       "trips": 1310
     },
     {
@@ -7816,7 +7816,7 @@
     },
     {
       "dropoff_borough": "Staten Island",
-      "avg_fare": 83.38372093023258,
+      "avg_fare": 83.38372093023257,
       "trips": 43
     }
   ]
@@ -7827,7 +7827,7 @@
   "zone": "Laurelton",
   "service_zone": "Boro Zone",
   "total_trips": 580,
-  "avg_fare_amount": 39.4326379310345,
+  "avg_fare_amount": 39.432637931034485,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -7849,7 +7849,7 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 22.455590909090912,
+      "avg_fare": 22.45559090909091,
       "trips": 220
     },
     {
@@ -7885,7 +7885,7 @@
   "zone": "Lenox Hill East",
   "service_zone": "Yellow Zone",
   "total_trips": 77329,
-  "avg_fare_amount": 17.13474737808438,
+  "avg_fare_amount": 17.13474737808448,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -7911,7 +7911,7 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 15.430200914391198,
+      "avg_fare": 15.430200914391296,
       "trips": 71523
     },
     {
@@ -7921,7 +7921,7 @@
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 40.890558206106874,
+      "avg_fare": 40.89055820610688,
       "trips": 2096
     },
     {
@@ -7931,12 +7931,12 @@
     },
     {
       "dropoff_borough": "Unknown",
-      "avg_fare": 15.061404958677691,
+      "avg_fare": 15.061404958677688,
       "trips": 121
     },
     {
       "dropoff_borough": "N/A",
-      "avg_fare": 80.50432692307692,
+      "avg_fare": 80.50432692307689,
       "trips": 104
     },
     {
@@ -7957,7 +7957,7 @@
   "zone": "Lenox Hill West",
   "service_zone": "Yellow Zone",
   "total_trips": 87311,
-  "avg_fare_amount": 14.896845872798215,
+  "avg_fare_amount": 14.896845872798341,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -7983,17 +7983,17 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 13.76254367921765,
+      "avg_fare": 13.762543679217764,
       "trips": 82648
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 33.04000801603205,
+      "avg_fare": 33.04000801603202,
       "trips": 2495
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 38.013159379407604,
+      "avg_fare": 38.01315937940761,
       "trips": 1418
     },
     {
@@ -8003,7 +8003,7 @@
     },
     {
       "dropoff_borough": "Unknown",
-      "avg_fare": 12.178444444444445,
+      "avg_fare": 12.178444444444446,
       "trips": 135
     },
     {
@@ -8029,7 +8029,7 @@
   "zone": "Lincoln Square East",
   "service_zone": "Yellow Zone",
   "total_trips": 110004,
-  "avg_fare_amount": 15.145311897747485,
+  "avg_fare_amount": 15.145311897747472,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -8055,22 +8055,22 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 13.802321069025563,
+      "avg_fare": 13.802321069025552,
       "trips": 105292
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 44.705963740458024,
+      "avg_fare": 44.70596374045802,
       "trips": 2096
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 44.3143365079365,
+      "avg_fare": 44.31433650793649,
       "trips": 1575
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 39.76851913477542,
+      "avg_fare": 39.7685191347754,
       "trips": 601
     },
     {
@@ -8090,7 +8090,7 @@
     },
     {
       "dropoff_borough": "Staten Island",
-      "avg_fare": 91.58750000000002,
+      "avg_fare": 91.58749999999999,
       "trips": 12
     }
   ]
@@ -8101,7 +8101,7 @@
   "zone": "Lincoln Square West",
   "service_zone": "Yellow Zone",
   "total_trips": 44737,
-  "avg_fare_amount": 17.114164338244123,
+  "avg_fare_amount": 17.11416433824411,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -8127,22 +8127,22 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 15.782526565996006,
+      "avg_fare": 15.78252656599601,
       "trips": 42912
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 50.83973829201105,
+      "avg_fare": 50.83973829201107,
       "trips": 726
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 48.341086956521735,
+      "avg_fare": 48.341086956521764,
       "trips": 506
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 38.84167816091953,
+      "avg_fare": 38.841678160919514,
       "trips": 435
     },
     {
@@ -8157,12 +8157,12 @@
     },
     {
       "dropoff_borough": "EWR",
-      "avg_fare": 91.39863636363637,
+      "avg_fare": 91.39863636363636,
       "trips": 44
     },
     {
       "dropoff_borough": "Staten Island",
-      "avg_fare": 75.206,
+      "avg_fare": 75.20599999999999,
       "trips": 5
     }
   ]
@@ -8173,7 +8173,7 @@
   "zone": "Little Italy/NoLiTa",
   "service_zone": "Yellow Zone",
   "total_trips": 39671,
-  "avg_fare_amount": 19.342290085957654,
+  "avg_fare_amount": 19.3422900859577,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -8199,17 +8199,17 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 18.31359231667361,
+      "avg_fare": 18.31359231667363,
       "trips": 35974
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 23.59273633677986,
+      "avg_fare": 23.59273633677987,
       "trips": 2708
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 41.831256906077414,
+      "avg_fare": 41.83125690607742,
       "trips": 724
     },
     {
@@ -8219,12 +8219,12 @@
     },
     {
       "dropoff_borough": "N/A",
-      "avg_fare": 86.34240740740742,
+      "avg_fare": 86.3424074074074,
       "trips": 54
     },
     {
       "dropoff_borough": "Unknown",
-      "avg_fare": 17.525238095238095,
+      "avg_fare": 17.525238095238098,
       "trips": 42
     },
     {
@@ -8234,7 +8234,7 @@
     },
     {
       "dropoff_borough": "Staten Island",
-      "avg_fare": 73.54846153846155,
+      "avg_fare": 73.54846153846154,
       "trips": 13
     }
   ]
@@ -8245,7 +8245,7 @@
   "zone": "Long Island City/Hunters Point",
   "service_zone": "Boro Zone",
   "total_trips": 8499,
-  "avg_fare_amount": 27.184702906224206,
+  "avg_fare_amount": 27.184702906224253,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -8276,12 +8276,12 @@
     },
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 28.119672326482046,
+      "avg_fare": 28.11967232648207,
       "trips": 3357
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 29.765805946791883,
+      "avg_fare": 29.76580594679192,
       "trips": 1278
     },
     {
@@ -8291,7 +8291,7 @@
     },
     {
       "dropoff_borough": "N/A",
-      "avg_fare": 94.76812500000001,
+      "avg_fare": 94.76812500000003,
       "trips": 32
     },
     {
@@ -8317,7 +8317,7 @@
   "zone": "Long Island City/Queens Plaza",
   "service_zone": "Boro Zone",
   "total_trips": 4158,
-  "avg_fare_amount": 24.955468975468968,
+  "avg_fare_amount": 24.95546897546896,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -8353,7 +8353,7 @@
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 33.830793269230746,
+      "avg_fare": 33.830793269230725,
       "trips": 416
     },
     {
@@ -8367,13 +8367,13 @@
       "trips": 11
     },
     {
-      "dropoff_borough": "EWR",
-      "avg_fare": 115.7,
+      "dropoff_borough": "Staten Island",
+      "avg_fare": 87.54,
       "trips": 1
     },
     {
-      "dropoff_borough": "Staten Island",
-      "avg_fare": 87.54,
+      "dropoff_borough": "EWR",
+      "avg_fare": 115.7,
       "trips": 1
     }
   ]
@@ -8384,7 +8384,7 @@
   "zone": "Longwood",
   "service_zone": "Boro Zone",
   "total_trips": 601,
-  "avg_fare_amount": 31.445806988352746,
+  "avg_fare_amount": 31.445806988352757,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -8406,17 +8406,17 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 32.26007352941178,
+      "avg_fare": 32.26007352941177,
       "trips": 272
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 20.110615384615386,
+      "avg_fare": 20.110615384615382,
       "trips": 195
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 49.259285714285724,
+      "avg_fare": 49.25928571428571,
       "trips": 84
     },
     {
@@ -8437,7 +8437,7 @@
   "zone": "Lower East Side",
   "service_zone": "Yellow Zone",
   "total_trips": 47344,
-  "avg_fare_amount": 20.410517911457656,
+  "avg_fare_amount": 20.410517911456836,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -8463,12 +8463,12 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 19.102927994484652,
+      "avg_fare": 19.102927994484716,
       "trips": 40608
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 22.6523710048046,
+      "avg_fare": 22.652371004804632,
       "trips": 4787
     },
     {
@@ -8483,7 +8483,7 @@
     },
     {
       "dropoff_borough": "N/A",
-      "avg_fare": 80.06018867924526,
+      "avg_fare": 80.06018867924527,
       "trips": 106
     },
     {
@@ -8509,7 +8509,7 @@
   "zone": "Madison",
   "service_zone": "Boro Zone",
   "total_trips": 623,
-  "avg_fare_amount": 28.74922953451045,
+  "avg_fare_amount": 28.749229534510444,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -8587,7 +8587,7 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 24.903256880733952,
+      "avg_fare": 24.903256880733945,
       "trips": 218
     },
     {
@@ -8597,7 +8597,7 @@
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 44.831944444444446,
+      "avg_fare": 44.83194444444444,
       "trips": 36
     },
     {
@@ -8618,7 +8618,7 @@
   "zone": "Manhattan Valley",
   "service_zone": "Yellow Zone",
   "total_trips": 31154,
-  "avg_fare_amount": 17.25592989664263,
+  "avg_fare_amount": 17.255929896642705,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -8644,7 +8644,7 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 15.891928735322042,
+      "avg_fare": 15.891928735322058,
       "trips": 29636
     },
     {
@@ -8659,22 +8659,22 @@
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 51.08948805460748,
+      "avg_fare": 51.089488054607465,
       "trips": 293
     },
     {
       "dropoff_borough": "N/A",
-      "avg_fare": 74.2015,
+      "avg_fare": 74.20150000000001,
       "trips": 40
     },
     {
       "dropoff_borough": "Unknown",
-      "avg_fare": 16.475,
+      "avg_fare": 16.474999999999998,
       "trips": 32
     },
     {
       "dropoff_borough": "EWR",
-      "avg_fare": 101.3542857142857,
+      "avg_fare": 101.35428571428572,
       "trips": 21
     },
     {
@@ -8690,7 +8690,7 @@
   "zone": "Manhattanville",
   "service_zone": "Boro Zone",
   "total_trips": 5085,
-  "avg_fare_amount": 24.915392330383487,
+  "avg_fare_amount": 24.915392330383497,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -8716,7 +8716,7 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 22.68737032025259,
+      "avg_fare": 22.687370320252597,
       "trips": 4434
     },
     {
@@ -8726,7 +8726,7 @@
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 44.61886524822693,
+      "avg_fare": 44.618865248226925,
       "trips": 141
     },
     {
@@ -8736,7 +8736,7 @@
     },
     {
       "dropoff_borough": "N/A",
-      "avg_fare": 78.79533333333335,
+      "avg_fare": 78.79533333333333,
       "trips": 30
     },
     {
@@ -8757,7 +8757,7 @@
   "zone": "Marble Hill",
   "service_zone": "Boro Zone",
   "total_trips": 229,
-  "avg_fare_amount": 32.408078602620094,
+  "avg_fare_amount": 32.40807860262009,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -8775,12 +8775,12 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 30.704126984126987,
+      "avg_fare": 30.704126984126983,
       "trips": 126
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 21.550312500000004,
+      "avg_fare": 21.550312499999997,
       "trips": 64
     },
     {
@@ -8794,13 +8794,13 @@
       "trips": 14
     },
     {
-      "dropoff_borough": "N/A",
-      "avg_fare": 30.17,
+      "dropoff_borough": "EWR",
+      "avg_fare": 110.79,
       "trips": 1
     },
     {
-      "dropoff_borough": "EWR",
-      "avg_fare": 110.79,
+      "dropoff_borough": "N/A",
+      "avg_fare": 30.17,
       "trips": 1
     }
   ]
@@ -8842,7 +8842,7 @@
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 31.781250000000004,
+      "avg_fare": 31.78125,
       "trips": 8
     },
     {
@@ -8868,7 +8868,7 @@
   "zone": "Marine Park/Mill Basin",
   "service_zone": "Boro Zone",
   "total_trips": 1128,
-  "avg_fare_amount": 29.936462765957447,
+  "avg_fare_amount": 29.93646276595746,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -8890,7 +8890,7 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 23.99341801385683,
+      "avg_fare": 23.993418013856825,
       "trips": 866
     },
     {
@@ -8905,7 +8905,7 @@
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 65.60153846153845,
+      "avg_fare": 65.60153846153847,
       "trips": 13
     },
     {
@@ -8921,7 +8921,7 @@
   "zone": "Mariners Harbor",
   "service_zone": "Boro Zone",
   "total_trips": 12,
-  "avg_fare_amount": 61.65083333333333,
+  "avg_fare_amount": 61.65083333333334,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -8953,13 +8953,13 @@
       "trips": 1
     },
     {
-      "dropoff_borough": "Manhattan",
-      "avg_fare": 75.1,
+      "dropoff_borough": "Bronx",
+      "avg_fare": 81.5,
       "trips": 1
     },
     {
-      "dropoff_borough": "Bronx",
-      "avg_fare": 81.5,
+      "dropoff_borough": "Manhattan",
+      "avg_fare": 75.1,
       "trips": 1
     }
   ]
@@ -8996,17 +8996,17 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 26.50938738738739,
+      "avg_fare": 26.509387387387385,
       "trips": 555
     },
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 43.36342281879195,
+      "avg_fare": 43.363422818791946,
       "trips": 298
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 28.68371929824562,
+      "avg_fare": 28.683719298245624,
       "trips": 285
     },
     {
@@ -9032,7 +9032,7 @@
   "zone": "Meatpacking/West Village West",
   "service_zone": "Yellow Zone",
   "total_trips": 33052,
-  "avg_fare_amount": 19.83081598693008,
+  "avg_fare_amount": 19.83081598693012,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -9058,22 +9058,22 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 18.438545862732802,
+      "avg_fare": 18.438545862732752,
       "trips": 31180
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 33.25961852861035,
+      "avg_fare": 33.25961852861037,
       "trips": 1101
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 53.88377431906615,
+      "avg_fare": 53.883774319066156,
       "trips": 514
     },
     {
       "dropoff_borough": "EWR",
-      "avg_fare": 81.2825581395349,
+      "avg_fare": 81.28255813953487,
       "trips": 86
     },
     {
@@ -9088,7 +9088,7 @@
     },
     {
       "dropoff_borough": "Unknown",
-      "avg_fare": 20.339999999999996,
+      "avg_fare": 20.34,
       "trips": 20
     },
     {
@@ -9104,7 +9104,7 @@
   "zone": "Melrose South",
   "service_zone": "Boro Zone",
   "total_trips": 1638,
-  "avg_fare_amount": 28.100274725274787,
+  "avg_fare_amount": 28.100274725274772,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -9135,12 +9135,12 @@
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 19.47409615384615,
+      "avg_fare": 19.474096153846155,
       "trips": 520
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 51.421771428571425,
+      "avg_fare": 51.42177142857142,
       "trips": 175
     },
     {
@@ -9161,7 +9161,7 @@
   "zone": "Middle Village",
   "service_zone": "Boro Zone",
   "total_trips": 708,
-  "avg_fare_amount": 30.06776836158192,
+  "avg_fare_amount": 30.067768361581916,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -9187,7 +9187,7 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 25.22683574879227,
+      "avg_fare": 25.22683574879226,
       "trips": 414
     },
     {
@@ -9197,7 +9197,7 @@
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 33.930555555555564,
+      "avg_fare": 33.93055555555556,
       "trips": 126
     },
     {
@@ -9213,7 +9213,7 @@
   "zone": "Midtown Center",
   "service_zone": "Yellow Zone",
   "total_trips": 146641,
-  "avg_fare_amount": 17.44372235595662,
+  "avg_fare_amount": 17.4437223559567,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -9239,22 +9239,22 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 15.513563144890709,
+      "avg_fare": 15.513563144890723,
       "trips": 137620
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 46.84603316062178,
+      "avg_fare": 46.84603316062177,
       "trips": 4825
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 39.813181164629775,
+      "avg_fare": 39.81318116462978,
       "trips": 2782
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 40.30882462686569,
+      "avg_fare": 40.3088246268657,
       "trips": 536
     },
     {
@@ -9264,7 +9264,7 @@
     },
     {
       "dropoff_borough": "Unknown",
-      "avg_fare": 15.824678899082567,
+      "avg_fare": 15.824678899082569,
       "trips": 218
     },
     {
@@ -9274,7 +9274,7 @@
     },
     {
       "dropoff_borough": "Staten Island",
-      "avg_fare": 77.51833333333333,
+      "avg_fare": 77.51833333333335,
       "trips": 18
     }
   ]
@@ -9285,7 +9285,7 @@
   "zone": "Midtown East",
   "service_zone": "Yellow Zone",
   "total_trips": 108703,
-  "avg_fare_amount": 16.533608364073636,
+  "avg_fare_amount": 16.533608364073583,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -9311,12 +9311,12 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 14.78791092592135,
+      "avg_fare": 14.787910925921377,
       "trips": 101758
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 42.21094014680973,
+      "avg_fare": 42.210940146809754,
       "trips": 3542
     },
     {
@@ -9326,12 +9326,12 @@
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 37.2488768898488,
+      "avg_fare": 37.248876889848795,
       "trips": 463
     },
     {
       "dropoff_borough": "EWR",
-      "avg_fare": 96.98990867579909,
+      "avg_fare": 96.98990867579906,
       "trips": 219
     },
     {
@@ -9341,7 +9341,7 @@
     },
     {
       "dropoff_borough": "N/A",
-      "avg_fare": 89.15125925925926,
+      "avg_fare": 89.15125925925925,
       "trips": 135
     },
     {
@@ -9357,7 +9357,7 @@
   "zone": "Midtown North",
   "service_zone": "Yellow Zone",
   "total_trips": 86108,
-  "avg_fare_amount": 16.66794049333262,
+  "avg_fare_amount": 16.667940493332797,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -9383,12 +9383,12 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 14.58555636651488,
+      "avg_fare": 14.58555636651492,
       "trips": 80837
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 46.49447402180885,
+      "avg_fare": 46.49447402180883,
       "trips": 3118
     },
     {
@@ -9403,12 +9403,12 @@
     },
     {
       "dropoff_borough": "EWR",
-      "avg_fare": 97.37800604229605,
+      "avg_fare": 97.37800604229606,
       "trips": 331
     },
     {
       "dropoff_borough": "N/A",
-      "avg_fare": 88.26527272727273,
+      "avg_fare": 88.2652727272727,
       "trips": 110
     },
     {
@@ -9418,7 +9418,7 @@
     },
     {
       "dropoff_borough": "Staten Island",
-      "avg_fare": 79.7,
+      "avg_fare": 79.69999999999999,
       "trips": 4
     }
   ]
@@ -9429,7 +9429,7 @@
   "zone": "Midtown South",
   "service_zone": "Yellow Zone",
   "total_trips": 69939,
-  "avg_fare_amount": 17.638563605426736,
+  "avg_fare_amount": 17.638563605426718,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -9455,7 +9455,7 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 15.439248993979776,
+      "avg_fare": 15.439248993980017,
       "trips": 64114
     },
     {
@@ -9465,12 +9465,12 @@
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 35.0241589648799,
+      "avg_fare": 35.024158964879874,
       "trips": 2164
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 41.4757482185273,
+      "avg_fare": 41.47574821852729,
       "trips": 421
     },
     {
@@ -9485,7 +9485,7 @@
     },
     {
       "dropoff_borough": "Unknown",
-      "avg_fare": 14.509382716049382,
+      "avg_fare": 14.50938271604938,
       "trips": 81
     },
     {
@@ -9501,7 +9501,7 @@
   "zone": "Midwood",
   "service_zone": "Boro Zone",
   "total_trips": 1164,
-  "avg_fare_amount": 29.535532646048093,
+  "avg_fare_amount": 29.53553264604808,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -9528,7 +9528,7 @@
     },
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 44.25582644628098,
+      "avg_fare": 44.25582644628097,
       "trips": 242
     },
     {
@@ -9549,7 +9549,7 @@
   "zone": "Morningside Heights",
   "service_zone": "Boro Zone",
   "total_trips": 21096,
-  "avg_fare_amount": 21.2215363102012,
+  "avg_fare_amount": 21.22153631020122,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -9575,12 +9575,12 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 19.544025755020854,
+      "avg_fare": 19.54402575502084,
       "trips": 19569
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 29.933379310344804,
+      "avg_fare": 29.933379310344797,
       "trips": 580
     },
     {
@@ -9621,7 +9621,7 @@
   "zone": "Morrisania/Melrose",
   "service_zone": "Boro Zone",
   "total_trips": 1274,
-  "avg_fare_amount": 30.00704081632653,
+  "avg_fare_amount": 30.007040816326544,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -9719,7 +9719,7 @@
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 21.2251636747624,
+      "avg_fare": 21.225163674762403,
       "trips": 947
     },
     {
@@ -9755,7 +9755,7 @@
   "zone": "Mount Hope",
   "service_zone": "Boro Zone",
   "total_trips": 1061,
-  "avg_fare_amount": 29.393713477851072,
+  "avg_fare_amount": 29.393713477851083,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -9781,7 +9781,7 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 30.272118126272908,
+      "avg_fare": 30.27211812627291,
       "trips": 491
     },
     {
@@ -9812,7 +9812,7 @@
   "zone": "Murray Hill",
   "service_zone": "Yellow Zone",
   "total_trips": 93056,
-  "avg_fare_amount": 16.8598993079409,
+  "avg_fare_amount": 16.859899307941124,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -9838,12 +9838,12 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 14.985375715814202,
+      "avg_fare": 14.985375715814001,
       "trips": 85916
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 39.71710163513949,
+      "avg_fare": 39.7171016351395,
       "trips": 3119
     },
     {
@@ -9858,7 +9858,7 @@
     },
     {
       "dropoff_borough": "N/A",
-      "avg_fare": 85.68067415730333,
+      "avg_fare": 85.68067415730332,
       "trips": 178
     },
     {
@@ -9873,7 +9873,7 @@
     },
     {
       "dropoff_borough": "Staten Island",
-      "avg_fare": 75.25857142857143,
+      "avg_fare": 75.25857142857144,
       "trips": 21
     }
   ]
@@ -9963,12 +9963,12 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Staten Island",
-      "avg_fare": 28.870909090909095,
+      "avg_fare": 28.87090909090909,
       "trips": 11
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 45.60818181818181,
+      "avg_fare": 45.608181818181826,
       "trips": 11
     },
     {
@@ -9989,7 +9989,7 @@
   "zone": "North Corona",
   "service_zone": "Boro Zone",
   "total_trips": 691,
-  "avg_fare_amount": 25.473907380607816,
+  "avg_fare_amount": 25.473907380607827,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -10015,7 +10015,7 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 20.407043650793657,
+      "avg_fare": 20.407043650793653,
       "trips": 504
     },
     {
@@ -10041,7 +10041,7 @@
   "zone": "Norwood",
   "service_zone": "Boro Zone",
   "total_trips": 906,
-  "avg_fare_amount": 34.542350993377475,
+  "avg_fare_amount": 34.54235099337747,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -10059,7 +10059,7 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 21.087541436464086,
+      "avg_fare": 21.08754143646409,
       "trips": 362
     },
     {
@@ -10116,7 +10116,7 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 28.549144736842095,
+      "avg_fare": 28.549144736842102,
       "trips": 152
     },
     {
@@ -10186,7 +10186,7 @@
   "zone": "Ocean Hill",
   "service_zone": "Boro Zone",
   "total_trips": 2763,
-  "avg_fare_amount": 32.299098805646004,
+  "avg_fare_amount": 32.29909880564602,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -10204,7 +10204,7 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 23.689130714745673,
+      "avg_fare": 23.689130714745684,
       "trips": 1553
     },
     {
@@ -10268,7 +10268,7 @@
     },
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 48.7936231884058,
+      "avg_fare": 48.793623188405796,
       "trips": 69
     },
     {
@@ -10289,7 +10289,7 @@
   "zone": "Old Astoria",
   "service_zone": "Boro Zone",
   "total_trips": 3883,
-  "avg_fare_amount": 28.283103270667013,
+  "avg_fare_amount": 28.283103270667,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -10315,27 +10315,27 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 30.833279022403268,
+      "avg_fare": 30.833279022403275,
       "trips": 1964
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 19.722981132075486,
+      "avg_fare": 19.722981132075493,
       "trips": 1325
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 39.14205741626794,
+      "avg_fare": 39.14205741626792,
       "trips": 418
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 34.12528301886792,
+      "avg_fare": 34.125283018867925,
       "trips": 159
     },
     {
       "dropoff_borough": "N/A",
-      "avg_fare": 79.21642857142858,
+      "avg_fare": 79.21642857142857,
       "trips": 14
     },
     {
@@ -10382,7 +10382,7 @@
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 27.31730994152046,
+      "avg_fare": 27.317309941520463,
       "trips": 171
     },
     {
@@ -10434,7 +10434,7 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 23.788352359208538,
+      "avg_fare": 23.78835235920855,
       "trips": 2628
     },
     {
@@ -10475,7 +10475,7 @@
   "zone": "Parkchester",
   "service_zone": "Boro Zone",
   "total_trips": 1383,
-  "avg_fare_amount": 34.83302964569774,
+  "avg_fare_amount": 34.833029645697735,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -10501,17 +10501,17 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 37.01258241758243,
+      "avg_fare": 37.01258241758242,
       "trips": 728
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 21.84997429305913,
+      "avg_fare": 21.849974293059137,
       "trips": 389
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 51.00032051282051,
+      "avg_fare": 51.000320512820515,
       "trips": 156
     },
     {
@@ -10532,7 +10532,7 @@
   "zone": "Pelham Bay",
   "service_zone": "Boro Zone",
   "total_trips": 278,
-  "avg_fare_amount": 32.88201438848921,
+  "avg_fare_amount": 32.882014388489196,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -10555,7 +10555,7 @@
     },
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 40.810303030303025,
+      "avg_fare": 40.81030303030303,
       "trips": 99
     },
     {
@@ -10599,7 +10599,7 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 44.693999999999996,
+      "avg_fare": 44.694,
       "trips": 10
     },
     {
@@ -10648,12 +10648,12 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 22.527634408602154,
+      "avg_fare": 22.527634408602157,
       "trips": 279
     },
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 38.06199275362319,
+      "avg_fare": 38.06199275362318,
       "trips": 276
     },
     {
@@ -10663,7 +10663,7 @@
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 42.011818181818185,
+      "avg_fare": 42.01181818181819,
       "trips": 55
     },
     {
@@ -10679,7 +10679,7 @@
   "zone": "Penn Station/Madison Sq West",
   "service_zone": "Yellow Zone",
   "total_trips": 110700,
-  "avg_fare_amount": 16.65689927732511,
+  "avg_fare_amount": 16.65689927732515,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -10705,17 +10705,17 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 14.991802794402567,
+      "avg_fare": 14.99180279440257,
       "trips": 103922
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 37.344805471124644,
+      "avg_fare": 37.34480547112465,
       "trips": 3290
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 41.723576372865764,
+      "avg_fare": 41.72357637286577,
       "trips": 2167
     },
     {
@@ -10725,12 +10725,12 @@
     },
     {
       "dropoff_borough": "N/A",
-      "avg_fare": 78.87619047619047,
+      "avg_fare": 78.8761904761905,
       "trips": 294
     },
     {
       "dropoff_borough": "EWR",
-      "avg_fare": 85.79823788546256,
+      "avg_fare": 85.79823788546253,
       "trips": 227
     },
     {
@@ -10740,7 +10740,7 @@
     },
     {
       "dropoff_borough": "Staten Island",
-      "avg_fare": 77.86347826086956,
+      "avg_fare": 77.86347826086957,
       "trips": 23
     }
   ]
@@ -10786,7 +10786,7 @@
   "zone": "Prospect-Lefferts Gardens",
   "service_zone": "Boro Zone",
   "total_trips": 4284,
-  "avg_fare_amount": 30.522103174603163,
+  "avg_fare_amount": 30.522103174603174,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -10808,17 +10808,17 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 22.53524436090226,
+      "avg_fare": 22.53524436090224,
       "trips": 2660
     },
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 42.28021696252467,
+      "avg_fare": 42.28021696252468,
       "trips": 1014
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 42.938595387840664,
+      "avg_fare": 42.93859538784067,
       "trips": 477
     },
     {
@@ -10828,12 +10828,12 @@
     },
     {
       "dropoff_borough": "N/A",
-      "avg_fare": 125.5475,
+      "avg_fare": 125.54750000000001,
       "trips": 4
     },
     {
       "dropoff_borough": "Staten Island",
-      "avg_fare": 51.30333333333334,
+      "avg_fare": 51.303333333333335,
       "trips": 3
     },
     {
@@ -10875,12 +10875,12 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 22.688237082066866,
+      "avg_fare": 22.68823708206686,
       "trips": 987
     },
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 38.47506666666668,
+      "avg_fare": 38.47506666666669,
       "trips": 750
     },
     {
@@ -10916,7 +10916,7 @@
   "zone": "Prospect Park",
   "service_zone": "Boro Zone",
   "total_trips": 303,
-  "avg_fare_amount": 30.39343234323432,
+  "avg_fare_amount": 30.39343234323431,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -10938,7 +10938,7 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 22.74528795811518,
+      "avg_fare": 22.745287958115185,
       "trips": 191
     },
     {
@@ -10948,7 +10948,7 @@
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 47.41851851851852,
+      "avg_fare": 47.418518518518525,
       "trips": 27
     },
     {
@@ -11048,12 +11048,12 @@
     },
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 53.84115384615385,
+      "avg_fare": 53.84115384615386,
       "trips": 52
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 43.17888888888889,
+      "avg_fare": 43.178888888888885,
       "trips": 45
     },
     {
@@ -11074,7 +11074,7 @@
   "zone": "Queensbridge/Ravenswood",
   "service_zone": "Boro Zone",
   "total_trips": 3087,
-  "avg_fare_amount": 19.69803045027534,
+  "avg_fare_amount": 19.698030450275354,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -11105,12 +11105,12 @@
     },
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 27.03310139165008,
+      "avg_fare": 27.033101391650074,
       "trips": 1006
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 36.00273809523807,
+      "avg_fare": 36.00273809523808,
       "trips": 252
     },
     {
@@ -11198,7 +11198,7 @@
   "zone": "Red Hook",
   "service_zone": "Boro Zone",
   "total_trips": 1402,
-  "avg_fare_amount": 37.7942653352354,
+  "avg_fare_amount": 37.794265335235394,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -11224,12 +11224,12 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 27.865336617405575,
+      "avg_fare": 27.86533661740558,
       "trips": 609
     },
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 39.6337785588752,
+      "avg_fare": 39.633778558875186,
       "trips": 569
     },
     {
@@ -11244,12 +11244,12 @@
     },
     {
       "dropoff_borough": "N/A",
-      "avg_fare": 110.5625,
+      "avg_fare": 110.56250000000001,
       "trips": 12
     },
     {
       "dropoff_borough": "EWR",
-      "avg_fare": 115.26666666666665,
+      "avg_fare": 115.26666666666667,
       "trips": 6
     },
     {
@@ -11291,12 +11291,12 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 25.70194444444443,
+      "avg_fare": 25.70194444444444,
       "trips": 648
     },
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 40.624630350194565,
+      "avg_fare": 40.62463035019456,
       "trips": 257
     },
     {
@@ -11322,7 +11322,7 @@
   "zone": "Richmond Hill",
   "service_zone": "Boro Zone",
   "total_trips": 2688,
-  "avg_fare_amount": 37.85289434523807,
+  "avg_fare_amount": 37.8528943452381,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -11348,12 +11348,12 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 36.54323198198194,
+      "avg_fare": 36.54323198198198,
       "trips": 1776
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 36.34937901498932,
+      "avg_fare": 36.3493790149893,
       "trips": 467
     },
     {
@@ -11384,7 +11384,7 @@
   "zone": "Ridgewood",
   "service_zone": "Boro Zone",
   "total_trips": 2136,
-  "avg_fare_amount": 28.164625468164786,
+  "avg_fare_amount": 28.164625468164804,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -11410,22 +11410,22 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 24.569056603773586,
+      "avg_fare": 24.569056603773603,
       "trips": 1007
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 25.39727930535456,
+      "avg_fare": 25.397279305354566,
       "trips": 691
     },
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 40.375499999999995,
+      "avg_fare": 40.37550000000001,
       "trips": 400
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 45.23368421052632,
+      "avg_fare": 45.23368421052631,
       "trips": 38
     }
   ]
@@ -11503,7 +11503,7 @@
     },
     {
       "dropoff_borough": "N/A",
-      "avg_fare": 38.54333333333334,
+      "avg_fare": 38.54333333333333,
       "trips": 3
     }
   ]
@@ -11558,7 +11558,7 @@
   "zone": "Roosevelt Island",
   "service_zone": "Boro Zone",
   "total_trips": 689,
-  "avg_fare_amount": 33.0244702467344,
+  "avg_fare_amount": 33.02447024673441,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -11625,7 +11625,7 @@
   "zone": "Rosedale",
   "service_zone": "Boro Zone",
   "total_trips": 517,
-  "avg_fare_amount": 43.979090909090885,
+  "avg_fare_amount": 43.97909090909088,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -11708,7 +11708,7 @@
   "zone": "Saint Albans",
   "service_zone": "Boro Zone",
   "total_trips": 1456,
-  "avg_fare_amount": 36.435494505494496,
+  "avg_fare_amount": 36.4354945054945,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -11730,7 +11730,7 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 23.842352941176465,
+      "avg_fare": 23.84235294117647,
       "trips": 663
     },
     {
@@ -11775,7 +11775,7 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 59.61727272727273,
+      "avg_fare": 59.617272727272734,
       "trips": 11
     },
     {
@@ -11827,7 +11827,7 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 21.049074074074085,
+      "avg_fare": 21.049074074074078,
       "trips": 162
     },
     {
@@ -11837,7 +11837,7 @@
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 52.13181818181818,
+      "avg_fare": 52.131818181818176,
       "trips": 22
     },
     {
@@ -11853,7 +11853,7 @@
   "zone": "Schuylerville/Edgewater Park",
   "service_zone": "Boro Zone",
   "total_trips": 689,
-  "avg_fare_amount": 34.187619738751806,
+  "avg_fare_amount": 34.1876197387518,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -11911,7 +11911,7 @@
   "zone": "Seaport",
   "service_zone": "Yellow Zone",
   "total_trips": 7518,
-  "avg_fare_amount": 24.591811652035066,
+  "avg_fare_amount": 24.59181165203507,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -11937,12 +11937,12 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 23.036146456692872,
+      "avg_fare": 23.036146456692855,
       "trips": 6350
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 24.502809457579968,
+      "avg_fare": 24.502809457579957,
       "trips": 719
     },
     {
@@ -11952,12 +11952,12 @@
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 43.396275862068954,
+      "avg_fare": 43.39627586206896,
       "trips": 145
     },
     {
       "dropoff_borough": "N/A",
-      "avg_fare": 74.656875,
+      "avg_fare": 74.65687499999999,
       "trips": 16
     },
     {
@@ -11983,7 +11983,7 @@
   "zone": "Sheepshead Bay",
   "service_zone": "Boro Zone",
   "total_trips": 1074,
-  "avg_fare_amount": 34.778128491620116,
+  "avg_fare_amount": 34.77812849162013,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -12005,7 +12005,7 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 23.505858585858608,
+      "avg_fare": 23.505858585858604,
       "trips": 693
     },
     {
@@ -12036,7 +12036,7 @@
   "zone": "SoHo",
   "service_zone": "Yellow Zone",
   "total_trips": 28319,
-  "avg_fare_amount": 19.544502277623053,
+  "avg_fare_amount": 19.544502277623113,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -12062,22 +12062,22 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 18.39100736163581,
+      "avg_fare": 18.391007361635758,
       "trips": 26217
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 26.466315422191254,
+      "avg_fare": 26.466315422191226,
       "trips": 1433
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 48.33608786610881,
+      "avg_fare": 48.3360878661088,
       "trips": 478
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 49.244533333333344,
+      "avg_fare": 49.24453333333334,
       "trips": 75
     },
     {
@@ -12092,7 +12092,7 @@
     },
     {
       "dropoff_borough": "Unknown",
-      "avg_fare": 18.924,
+      "avg_fare": 18.923999999999996,
       "trips": 35
     },
     {
@@ -12108,7 +12108,7 @@
   "zone": "Soundview/Bruckner",
   "service_zone": "Boro Zone",
   "total_trips": 869,
-  "avg_fare_amount": 31.594441887226697,
+  "avg_fare_amount": 31.59444188722669,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -12130,17 +12130,17 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 34.72345646437995,
+      "avg_fare": 34.72345646437994,
       "trips": 379
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 20.044786585365845,
+      "avg_fare": 20.04478658536585,
       "trips": 328
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 41.84063157894737,
+      "avg_fare": 41.840631578947374,
       "trips": 95
     },
     {
@@ -12161,7 +12161,7 @@
   "zone": "Soundview/Castle Hill",
   "service_zone": "Boro Zone",
   "total_trips": 1566,
-  "avg_fare_amount": 32.08245849297572,
+  "avg_fare_amount": 32.08245849297574,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -12192,12 +12192,12 @@
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 20.824371482176367,
+      "avg_fare": 20.824371482176364,
       "trips": 533
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 40.266413793103446,
+      "avg_fare": 40.26641379310344,
       "trips": 145
     },
     {
@@ -12249,7 +12249,7 @@
     },
     {
       "dropoff_borough": "Staten Island",
-      "avg_fare": 16.865882352941174,
+      "avg_fare": 16.865882352941178,
       "trips": 17
     },
     {
@@ -12270,7 +12270,7 @@
   "zone": "South Jamaica",
   "service_zone": "Boro Zone",
   "total_trips": 1559,
-  "avg_fare_amount": 37.47475304682489,
+  "avg_fare_amount": 37.47475304682488,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -12296,12 +12296,12 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 23.0757469717362,
+      "avg_fare": 23.075746971736198,
       "trips": 743
     },
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 57.38127450980394,
+      "avg_fare": 57.38127450980392,
       "trips": 408
     },
     {
@@ -12332,7 +12332,7 @@
   "zone": "South Ozone Park",
   "service_zone": "Boro Zone",
   "total_trips": 3476,
-  "avg_fare_amount": 46.88308975834299,
+  "avg_fare_amount": 46.88308975834297,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -12358,7 +12358,7 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 47.19025316455701,
+      "avg_fare": 47.190253164556985,
       "trips": 2528
     },
     {
@@ -12404,7 +12404,7 @@
   "zone": "South Williamsburg",
   "service_zone": "Boro Zone",
   "total_trips": 829,
-  "avg_fare_amount": 30.055247285886605,
+  "avg_fare_amount": 30.055247285886598,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -12430,12 +12430,12 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 25.232714932126697,
+      "avg_fare": 25.232714932126708,
       "trips": 442
     },
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 33.11430232558138,
+      "avg_fare": 33.11430232558137,
       "trips": 258
     },
     {
@@ -12466,7 +12466,7 @@
   "zone": "Springfield Gardens North",
   "service_zone": "Boro Zone",
   "total_trips": 1112,
-  "avg_fare_amount": 38.01594424460433,
+  "avg_fare_amount": 38.015944244604356,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -12541,7 +12541,7 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 32.321917211328966,
+      "avg_fare": 32.32191721132897,
       "trips": 459
     },
     {
@@ -12551,7 +12551,7 @@
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 42.22866972477063,
+      "avg_fare": 42.22866972477065,
       "trips": 218
     },
     {
@@ -12609,7 +12609,7 @@
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 22.928664122137402,
+      "avg_fare": 22.9286641221374,
       "trips": 262
     },
     {
@@ -12640,7 +12640,7 @@
   "zone": "Stapleton",
   "service_zone": "Boro Zone",
   "total_trips": 73,
-  "avg_fare_amount": 42.61191780821918,
+  "avg_fare_amount": 42.61191780821919,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -12716,7 +12716,7 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 27.1205043478261,
+      "avg_fare": 27.120504347826095,
       "trips": 575
     },
     {
@@ -12747,7 +12747,7 @@
   "zone": "Steinway",
   "service_zone": "Boro Zone",
   "total_trips": 3416,
-  "avg_fare_amount": 32.06208430913354,
+  "avg_fare_amount": 32.062084309133525,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -12773,17 +12773,17 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 23.747408660351855,
+      "avg_fare": 23.74740866035185,
       "trips": 1478
     },
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 36.96816171389087,
+      "avg_fare": 36.96816171389089,
       "trips": 1447
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 40.541460674157285,
+      "avg_fare": 40.54146067415727,
       "trips": 356
     },
     {
@@ -12840,12 +12840,12 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 18.06748931864173,
+      "avg_fare": 18.067489318641734,
       "trips": 8894
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 30.134498933901884,
+      "avg_fare": 30.134498933901867,
       "trips": 469
     },
     {
@@ -12912,12 +12912,12 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 24.11762291577597,
+      "avg_fare": 24.11762291577598,
       "trips": 2339
     },
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 40.789520153550896,
+      "avg_fare": 40.78952015355089,
       "trips": 1563
     },
     {
@@ -12953,7 +12953,7 @@
   "zone": "Sunnyside",
   "service_zone": "Boro Zone",
   "total_trips": 7884,
-  "avg_fare_amount": 31.137681380010125,
+  "avg_fare_amount": 31.137681380010154,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -12979,22 +12979,22 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 30.64505039193727,
+      "avg_fare": 30.645050391937232,
       "trips": 3572
     },
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 30.588161405792405,
+      "avg_fare": 30.588161405792395,
       "trips": 3073
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 31.540480392156887,
+      "avg_fare": 31.540480392156876,
       "trips": 1020
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 39.70973404255319,
+      "avg_fare": 39.709734042553194,
       "trips": 188
     },
     {
@@ -13020,7 +13020,7 @@
   "zone": "Sunset Park East",
   "service_zone": "Boro Zone",
   "total_trips": 870,
-  "avg_fare_amount": 30.754689655172417,
+  "avg_fare_amount": 30.75468965517242,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -13042,7 +13042,7 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 23.31966777408638,
+      "avg_fare": 23.319667774086383,
       "trips": 602
     },
     {
@@ -13057,17 +13057,17 @@
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 60.07740740740741,
+      "avg_fare": 60.077407407407414,
       "trips": 27
-    },
-    {
-      "dropoff_borough": "Staten Island",
-      "avg_fare": 0.01,
-      "trips": 1
     },
     {
       "dropoff_borough": "N/A",
       "avg_fare": 107.45,
+      "trips": 1
+    },
+    {
+      "dropoff_borough": "Staten Island",
+      "avg_fare": 0.01,
       "trips": 1
     }
   ]
@@ -13104,7 +13104,7 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 25.412976190476183,
+      "avg_fare": 25.41297619047619,
       "trips": 1260
     },
     {
@@ -13140,7 +13140,7 @@
   "zone": "Sutton Place/Turtle Bay North",
   "service_zone": "Yellow Zone",
   "total_trips": 60609,
-  "avg_fare_amount": 15.880266957053118,
+  "avg_fare_amount": 15.880266957052681,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -13166,7 +13166,7 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 14.597296497808378,
+      "avg_fare": 14.59729649780839,
       "trips": 56793
     },
     {
@@ -13176,32 +13176,32 @@
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 35.71858843537417,
+      "avg_fare": 35.718588435374166,
       "trips": 1176
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 33.68476658476655,
+      "avg_fare": 33.68476658476656,
       "trips": 407
     },
     {
       "dropoff_borough": "Unknown",
-      "avg_fare": 11.376530612244897,
+      "avg_fare": 11.376530612244899,
       "trips": 98
     },
     {
       "dropoff_borough": "N/A",
-      "avg_fare": 85.32727272727273,
+      "avg_fare": 85.32727272727274,
       "trips": 33
     },
     {
       "dropoff_borough": "EWR",
-      "avg_fare": 100.68966666666667,
+      "avg_fare": 100.68966666666665,
       "trips": 30
     },
     {
       "dropoff_borough": "Staten Island",
-      "avg_fare": 63.596666666666664,
+      "avg_fare": 63.59666666666667,
       "trips": 3
     }
   ]
@@ -13212,7 +13212,7 @@
   "zone": "Times Sq/Theatre District",
   "service_zone": "Yellow Zone",
   "total_trips": 106114,
-  "avg_fare_amount": 19.624779199727193,
+  "avg_fare_amount": 19.62477919972714,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -13238,27 +13238,27 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 15.98747066083598,
+      "avg_fare": 15.987470660835957,
       "trips": 95606
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 51.92314909206759,
+      "avg_fare": 51.92314909206758,
       "trips": 6278
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 40.794168877100006,
+      "avg_fare": 40.7941688771,
       "trips": 2262
     },
     {
       "dropoff_borough": "EWR",
-      "avg_fare": 93.03533727810652,
+      "avg_fare": 93.03533727810654,
       "trips": 845
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 39.7799364069953,
+      "avg_fare": 39.779936406995304,
       "trips": 629
     },
     {
@@ -13268,7 +13268,7 @@
     },
     {
       "dropoff_borough": "Unknown",
-      "avg_fare": 19.44193277310924,
+      "avg_fare": 19.441932773109244,
       "trips": 119
     },
     {
@@ -13284,7 +13284,7 @@
   "zone": "TriBeCa/Civic Center",
   "service_zone": "Yellow Zone",
   "total_trips": 49747,
-  "avg_fare_amount": 21.513188734999684,
+  "avg_fare_amount": 21.513188734998792,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -13310,12 +13310,12 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 19.991791224741192,
+      "avg_fare": 19.9917912247412,
       "trips": 44785
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 26.06693558474039,
+      "avg_fare": 26.0669355847404,
       "trips": 3198
     },
     {
@@ -13330,7 +13330,7 @@
     },
     {
       "dropoff_borough": "N/A",
-      "avg_fare": 71.45388888888888,
+      "avg_fare": 71.4538888888889,
       "trips": 90
     },
     {
@@ -13356,7 +13356,7 @@
   "zone": "Two Bridges/Seward Park",
   "service_zone": "Yellow Zone",
   "total_trips": 12218,
-  "avg_fare_amount": 23.600595023735487,
+  "avg_fare_amount": 23.6005950237355,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -13382,12 +13382,12 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 22.063877835256612,
+      "avg_fare": 22.063877835256605,
       "trips": 10052
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 25.75545649072756,
+      "avg_fare": 25.75545649072757,
       "trips": 1402
     },
     {
@@ -13428,7 +13428,7 @@
   "zone": "UN/Turtle Bay South",
   "service_zone": "Yellow Zone",
   "total_trips": 39194,
-  "avg_fare_amount": 18.15276011634485,
+  "avg_fare_amount": 18.152760116344798,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -13454,7 +13454,7 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 15.733729658201838,
+      "avg_fare": 15.733729658201792,
       "trips": 35518
     },
     {
@@ -13464,17 +13464,17 @@
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 33.83184012066369,
+      "avg_fare": 33.831840120663685,
       "trips": 1326
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 37.36522900763355,
+      "avg_fare": 37.36522900763354,
       "trips": 262
     },
     {
       "dropoff_borough": "EWR",
-      "avg_fare": 90.17314960629919,
+      "avg_fare": 90.1731496062992,
       "trips": 127
     },
     {
@@ -13484,7 +13484,7 @@
     },
     {
       "dropoff_borough": "Unknown",
-      "avg_fare": 14.92970588235294,
+      "avg_fare": 14.929705882352938,
       "trips": 34
     },
     {
@@ -13500,7 +13500,7 @@
   "zone": "Union Sq",
   "service_zone": "Yellow Zone",
   "total_trips": 94995,
-  "avg_fare_amount": 16.5751240591587,
+  "avg_fare_amount": 16.57512405915876,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -13526,22 +13526,22 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 15.282193136257293,
+      "avg_fare": 15.282193136257085,
       "trips": 89543
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 32.93753663642706,
+      "avg_fare": 32.93753663642705,
       "trips": 2866
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 41.14128874388263,
+      "avg_fare": 41.14128874388262,
       "trips": 1839
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 41.87006896551723,
+      "avg_fare": 41.87006896551721,
       "trips": 435
     },
     {
@@ -13551,12 +13551,12 @@
     },
     {
       "dropoff_borough": "EWR",
-      "avg_fare": 86.91109999999999,
+      "avg_fare": 86.9111,
       "trips": 100
     },
     {
       "dropoff_borough": "N/A",
-      "avg_fare": 71.02236559139784,
+      "avg_fare": 71.02236559139786,
       "trips": 93
     },
     {
@@ -13572,7 +13572,7 @@
   "zone": "University Heights/Morris Heights",
   "service_zone": "Boro Zone",
   "total_trips": 1303,
-  "avg_fare_amount": 31.993161933998472,
+  "avg_fare_amount": 31.99316193399846,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -13598,7 +13598,7 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 29.705260930888564,
+      "avg_fare": 29.705260930888574,
       "trips": 709
     },
     {
@@ -13624,7 +13624,7 @@
   "zone": "Upper East Side North",
   "service_zone": "Yellow Zone",
   "total_trips": 153640,
-  "avg_fare_amount": 14.789507810464494,
+  "avg_fare_amount": 14.789507810464318,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -13650,12 +13650,12 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 13.889884698549475,
+      "avg_fare": 13.889884698549569,
       "trips": 148914
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 42.63465895492617,
+      "avg_fare": 42.634658954926174,
       "trips": 2507
     },
     {
@@ -13665,7 +13665,7 @@
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 34.31224919093853,
+      "avg_fare": 34.312249190938516,
       "trips": 618
     },
     {
@@ -13675,7 +13675,7 @@
     },
     {
       "dropoff_borough": "N/A",
-      "avg_fare": 102.14430232558139,
+      "avg_fare": 102.14430232558138,
       "trips": 86
     },
     {
@@ -13696,7 +13696,7 @@
   "zone": "Upper East Side South",
   "service_zone": "Yellow Zone",
   "total_trips": 160343,
-  "avg_fare_amount": 13.68955620139195,
+  "avg_fare_amount": 13.689556201391804,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -13722,7 +13722,7 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 12.7393767800507,
+      "avg_fare": 12.739376780050684,
       "trips": 154841
     },
     {
@@ -13732,7 +13732,7 @@
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 41.834499121265374,
+      "avg_fare": 41.83449912126535,
       "trips": 1707
     },
     {
@@ -13742,12 +13742,12 @@
     },
     {
       "dropoff_borough": "Unknown",
-      "avg_fare": 12.351278195488723,
+      "avg_fare": 12.351278195488721,
       "trips": 266
     },
     {
       "dropoff_borough": "EWR",
-      "avg_fare": 99.81732673267328,
+      "avg_fare": 99.81732673267327,
       "trips": 101
     },
     {
@@ -13768,7 +13768,7 @@
   "zone": "Upper West Side North",
   "service_zone": "Yellow Zone",
   "total_trips": 72340,
-  "avg_fare_amount": 16.28648451755553,
+  "avg_fare_amount": 16.286484517555245,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -13794,12 +13794,12 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 14.998415518857886,
+      "avg_fare": 14.998415518858211,
       "trips": 69335
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 49.592055513878506,
+      "avg_fare": 49.5920555138785,
       "trips": 1333
     },
     {
@@ -13819,12 +13819,12 @@
     },
     {
       "dropoff_borough": "Unknown",
-      "avg_fare": 12.164805194805194,
+      "avg_fare": 12.164805194805195,
       "trips": 77
     },
     {
       "dropoff_borough": "EWR",
-      "avg_fare": 98.19094594594594,
+      "avg_fare": 98.19094594594593,
       "trips": 74
     },
     {
@@ -13840,7 +13840,7 @@
   "zone": "Upper West Side South",
   "service_zone": "Yellow Zone",
   "total_trips": 97465,
-  "avg_fare_amount": 15.654144359511875,
+  "avg_fare_amount": 15.654144359511923,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -13866,22 +13866,22 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 14.441851702255434,
+      "avg_fare": 14.441851702255354,
       "trips": 94081
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 50.814622356495455,
+      "avg_fare": 50.81462235649544,
       "trips": 1655
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 49.87690614136733,
+      "avg_fare": 49.876906141367336,
       "trips": 863
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 35.42182795698926,
+      "avg_fare": 35.42182795698927,
       "trips": 558
     },
     {
@@ -13939,7 +13939,7 @@
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 25.153666666666666,
+      "avg_fare": 25.153666666666663,
       "trips": 60
     },
     {
@@ -13965,7 +13965,7 @@
   "zone": "Van Cortlandt Village",
   "service_zone": "Boro Zone",
   "total_trips": 986,
-  "avg_fare_amount": 33.292890466531446,
+  "avg_fare_amount": 33.29289046653143,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -13996,7 +13996,7 @@
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 22.10799307958478,
+      "avg_fare": 22.107993079584773,
       "trips": 289
     },
     {
@@ -14022,7 +14022,7 @@
   "zone": "Van Nest/Morris Park",
   "service_zone": "Boro Zone",
   "total_trips": 863,
-  "avg_fare_amount": 34.84929316338354,
+  "avg_fare_amount": 34.849293163383564,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -14049,12 +14049,12 @@
     },
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 38.442335766423355,
+      "avg_fare": 38.44233576642335,
       "trips": 274
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 44.00828571428571,
+      "avg_fare": 44.008285714285705,
       "trips": 105
     },
     {
@@ -14075,7 +14075,7 @@
   "zone": "Washington Heights North",
   "service_zone": "Boro Zone",
   "total_trips": 4487,
-  "avg_fare_amount": 31.23002897258742,
+  "avg_fare_amount": 31.230028972587444,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -14101,7 +14101,7 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 29.61579919678712,
+      "avg_fare": 29.615799196787105,
       "trips": 3735
     },
     {
@@ -14121,7 +14121,7 @@
     },
     {
       "dropoff_borough": "N/A",
-      "avg_fare": 64.09032258064516,
+      "avg_fare": 64.09032258064515,
       "trips": 31
     },
     {
@@ -14137,7 +14137,7 @@
   "zone": "Washington Heights South",
   "service_zone": "Boro Zone",
   "total_trips": 9934,
-  "avg_fare_amount": 28.87807026374068,
+  "avg_fare_amount": 28.87807026374071,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -14173,7 +14173,7 @@
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 42.806024096385485,
+      "avg_fare": 42.80602409638548,
       "trips": 498
     },
     {
@@ -14234,7 +14234,7 @@
   "zone": "West Chelsea/Hudson Yards",
   "service_zone": "Yellow Zone",
   "total_trips": 64501,
-  "avg_fare_amount": 19.131210988976104,
+  "avg_fare_amount": 19.131210988975866,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -14260,22 +14260,22 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 17.630115407281195,
+      "avg_fare": 17.630115407281615,
       "trips": 61088
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 38.27848859934855,
+      "avg_fare": 38.27848859934854,
       "trips": 1535
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 49.36506410256418,
+      "avg_fare": 49.36506410256414,
       "trips": 1092
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 42.74802816901406,
+      "avg_fare": 42.748028169014056,
       "trips": 355
     },
     {
@@ -14306,7 +14306,7 @@
   "zone": "West Concourse",
   "service_zone": "Boro Zone",
   "total_trips": 1598,
-  "avg_fare_amount": 27.87063204005005,
+  "avg_fare_amount": 27.870632040050054,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -14332,12 +14332,12 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 26.929647058823544,
+      "avg_fare": 26.929647058823537,
       "trips": 850
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 20.261830708661417,
+      "avg_fare": 20.26183070866142,
       "trips": 508
     },
     {
@@ -14386,17 +14386,17 @@
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 20.958553054662374,
+      "avg_fare": 20.95855305466238,
       "trips": 311
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 37.32295081967213,
+      "avg_fare": 37.32295081967214,
       "trips": 61
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 53.17574074074074,
+      "avg_fare": 53.175740740740736,
       "trips": 54
     }
   ]
@@ -14407,7 +14407,7 @@
   "zone": "West Village",
   "service_zone": "Yellow Zone",
   "total_trips": 79431,
-  "avg_fare_amount": 17.218491017359202,
+  "avg_fare_amount": 17.21849101735945,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -14433,27 +14433,27 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 16.09585060292605,
+      "avg_fare": 16.095850602926383,
       "trips": 74553
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 29.468046525499513,
+      "avg_fare": 29.468046525499492,
       "trips": 3353
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 42.79022312373226,
+      "avg_fare": 42.790223123732254,
       "trips": 986
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 47.54590909090907,
+      "avg_fare": 47.545909090909056,
       "trips": 264
     },
     {
       "dropoff_borough": "N/A",
-      "avg_fare": 66.29793893129771,
+      "avg_fare": 66.2979389312977,
       "trips": 131
     },
     {
@@ -14479,7 +14479,7 @@
   "zone": "Westchester Village/Unionport",
   "service_zone": "Boro Zone",
   "total_trips": 883,
-  "avg_fare_amount": 31.52408833522084,
+  "avg_fare_amount": 31.524088335220835,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -14510,7 +14510,7 @@
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 19.27191304347826,
+      "avg_fare": 19.271913043478257,
       "trips": 345
     },
     {
@@ -14555,7 +14555,7 @@
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 30.244285714285713,
+      "avg_fare": 30.24428571428572,
       "trips": 7
     },
     {
@@ -14576,7 +14576,7 @@
   "zone": "Whitestone",
   "service_zone": "Boro Zone",
   "total_trips": 343,
-  "avg_fare_amount": 33.811137026239074,
+  "avg_fare_amount": 33.81113702623908,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -14603,7 +14603,7 @@
     },
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 47.52790322580646,
+      "avg_fare": 47.527903225806455,
       "trips": 62
     },
     {
@@ -14613,7 +14613,7 @@
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 30.04421052631579,
+      "avg_fare": 30.044210526315783,
       "trips": 38
     },
     {
@@ -14647,12 +14647,12 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 35.62923076923077,
+      "avg_fare": 35.629230769230766,
       "trips": 13
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 48.145,
+      "avg_fare": 48.144999999999996,
       "trips": 4
     },
     {
@@ -14700,7 +14700,7 @@
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 21.458809073724012,
+      "avg_fare": 21.458809073724016,
       "trips": 529
     },
     {
@@ -14726,7 +14726,7 @@
   "zone": "Williamsburg (North Side)",
   "service_zone": "Boro Zone",
   "total_trips": 9175,
-  "avg_fare_amount": 28.452324795640315,
+  "avg_fare_amount": 28.452324795640372,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -14752,7 +14752,7 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 31.06885379858657,
+      "avg_fare": 31.068853798586538,
       "trips": 4528
     },
     {
@@ -14762,17 +14762,17 @@
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 29.547075471698108,
+      "avg_fare": 29.547075471698122,
       "trips": 1060
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 52.73258823529411,
+      "avg_fare": 52.73258823529412,
       "trips": 85
     },
     {
       "dropoff_borough": "N/A",
-      "avg_fare": 77.22000000000001,
+      "avg_fare": 77.22,
       "trips": 12
     },
     {
@@ -14798,7 +14798,7 @@
   "zone": "Williamsburg (South Side)",
   "service_zone": "Boro Zone",
   "total_trips": 7121,
-  "avg_fare_amount": 28.965975284370167,
+  "avg_fare_amount": 28.965975284370188,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -14824,22 +14824,22 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 31.27650974025971,
+      "avg_fare": 31.276509740259712,
       "trips": 3696
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 23.090658207771575,
+      "avg_fare": 23.090658207771586,
       "trips": 2522
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 33.47315270935963,
+      "avg_fare": 33.47315270935962,
       "trips": 812
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 52.40375,
+      "avg_fare": 52.40375000000001,
       "trips": 72
     },
     {
@@ -14860,7 +14860,7 @@
   "zone": "Windsor Terrace",
   "service_zone": "Boro Zone",
   "total_trips": 713,
-  "avg_fare_amount": 34.26695652173911,
+  "avg_fare_amount": 34.26695652173912,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -14892,7 +14892,7 @@
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 52.87025641025641,
+      "avg_fare": 52.8702564102564,
       "trips": 39
     },
     {
@@ -14908,7 +14908,7 @@
   "zone": "Woodhaven",
   "service_zone": "Boro Zone",
   "total_trips": 1223,
-  "avg_fare_amount": 30.48928863450534,
+  "avg_fare_amount": 30.489288634505336,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -14934,12 +14934,12 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 24.425510534846044,
+      "avg_fare": 24.425510534846037,
       "trips": 617
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 29.514985994397755,
+      "avg_fare": 29.51498599439776,
       "trips": 357
     },
     {
@@ -14987,12 +14987,12 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 42.90336956521739,
+      "avg_fare": 42.90336956521738,
       "trips": 368
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 25.694196078431375,
+      "avg_fare": 25.694196078431368,
       "trips": 255
     },
     {
@@ -15018,7 +15018,7 @@
   "zone": "Woodside",
   "service_zone": "Boro Zone",
   "total_trips": 3035,
-  "avg_fare_amount": 26.602741350906104,
+  "avg_fare_amount": 26.602741350906108,
   "trips_per_payment_type": [
     {
       "payment_type": "Flex Fare trip",
@@ -15044,17 +15044,17 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 20.423442088091388,
+      "avg_fare": 20.42344208809138,
       "trips": 1839
     },
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 36.01193704600486,
+      "avg_fare": 36.01193704600487,
       "trips": 826
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 36.35829268292683,
+      "avg_fare": 36.35829268292682,
       "trips": 287
     },
     {
@@ -15080,7 +15080,7 @@
   "zone": "World Trade Center",
   "service_zone": "Yellow Zone",
   "total_trips": 15382,
-  "avg_fare_amount": 25.28458132882603,
+  "avg_fare_amount": 25.284581328826032,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -15106,7 +15106,7 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 23.061246284185476,
+      "avg_fare": 23.06124628418557,
       "trips": 13456
     },
     {
@@ -15152,7 +15152,7 @@
   "zone": "Yorkville East",
   "service_zone": "Yellow Zone",
   "total_trips": 54941,
-  "avg_fare_amount": 17.183826832420863,
+  "avg_fare_amount": 17.18382683242064,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -15183,12 +15183,12 @@
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 41.070390275112,
+      "avg_fare": 41.070390275112004,
       "trips": 1563
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 39.93180124223605,
+      "avg_fare": 39.93180124223604,
       "trips": 805
     },
     {
@@ -15208,12 +15208,12 @@
     },
     {
       "dropoff_borough": "EWR",
-      "avg_fare": 106.7874193548387,
+      "avg_fare": 106.78741935483872,
       "trips": 31
     },
     {
       "dropoff_borough": "Staten Island",
-      "avg_fare": 76.42999999999999,
+      "avg_fare": 76.43,
       "trips": 4
     }
   ]
@@ -15224,7 +15224,7 @@
   "zone": "Yorkville West",
   "service_zone": "Yellow Zone",
   "total_trips": 74053,
-  "avg_fare_amount": 15.693438483248128,
+  "avg_fare_amount": 15.693438483247789,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -15250,32 +15250,32 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 14.465804757623948,
+      "avg_fare": 14.465804757624305,
       "trips": 70077
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 36.46559313478044,
+      "avg_fare": 36.46559313478045,
       "trips": 1981
     },
     {
       "dropoff_borough": "Brooklyn",
-      "avg_fare": 40.96400000000005,
+      "avg_fare": 40.964000000000034,
       "trips": 1175
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 29.61145242070115,
+      "avg_fare": 29.611452420701152,
       "trips": 599
     },
     {
       "dropoff_borough": "Unknown",
-      "avg_fare": 12.480733944954126,
+      "avg_fare": 12.480733944954125,
       "trips": 109
     },
     {
       "dropoff_borough": "N/A",
-      "avg_fare": 73.78051282051283,
+      "avg_fare": 73.78051282051284,
       "trips": 78
     },
     {
@@ -15296,7 +15296,7 @@
   "zone": "N/A",
   "service_zone": "N/A",
   "total_trips": 4391,
-  "avg_fare_amount": 20.784709633340928,
+  "avg_fare_amount": 20.78470963334093,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -15322,12 +15322,12 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "Manhattan",
-      "avg_fare": 18.80035189309575,
+      "avg_fare": 18.80035189309577,
       "trips": 2245
     },
     {
       "dropoff_borough": "Unknown",
-      "avg_fare": 19.6508203125,
+      "avg_fare": 19.650820312500002,
       "trips": 1792
     },
     {
@@ -15347,12 +15347,12 @@
     },
     {
       "dropoff_borough": "Bronx",
-      "avg_fare": 50.309090909090905,
+      "avg_fare": 50.30909090909092,
       "trips": 11
     },
     {
       "dropoff_borough": "EWR",
-      "avg_fare": 91.25999999999999,
+      "avg_fare": 91.26,
       "trips": 5
     },
     {
@@ -15368,7 +15368,7 @@
   "zone": "Outside of NYC",
   "service_zone": "N/A",
   "total_trips": 1539,
-  "avg_fare_amount": 87.74134502923977,
+  "avg_fare_amount": 87.74134502923974,
   "trips_per_payment_type": [
     {
       "payment_type": "Credit card",
@@ -15394,7 +15394,7 @@
   "avg_fare_per_dropoff_borough": [
     {
       "dropoff_borough": "N/A",
-      "avg_fare": 95.26851596203625,
+      "avg_fare": 95.26851596203623,
       "trips": 1159
     },
     {
@@ -15409,7 +15409,7 @@
     },
     {
       "dropoff_borough": "Queens",
-      "avg_fare": 45.88567901234568,
+      "avg_fare": 45.885679012345676,
       "trips": 81
     },
     {

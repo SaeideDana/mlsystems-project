@@ -85,9 +85,62 @@ in one JSON document.
 
 **Results:**
 
+The star schema was built successfully with 3,724,889 trips, 265 zones, 4 vendors, 7 rate codes, and 7 payment types. A document model with 262 pickup-zone JSON documents was also created. The document aggregates matched the relational model.
+
+The same payment-type aggregation was implemented in SQL and pandas.
+Both produced identical results for all 3,724,889 trips.
+
 **Interpretation:**
 
+Consider why the relational model is flexible for different analytical queries, while the document model keeps pickup-zone-specific aggregates together in one document.
+
+SQL and pandas have the same results.
+
 **Deviations from design:**
+
+No major deviation from the D2 star-schema or document-model structure was found.
+Additional sanity checks were implemented for foreign-key coverage and document consistency.
+However, the current Block 2 implementation reads the source files directly into the final
+tables instead of first landing them in the project's `raw` schema.
+
+
+**Questions**
+
+- What is the *grain* of the trips table? What are the keys, and what are the cardinalities in the ER diagram?
+
+The grain is one row per taxi trip.
+- Dimantion_Keys:
+
+ZONES.LocationID
+VENDOR.vendor_id
+RATE_CODE.rate_code_id
+PAYMENT_TYPE.payment_type_id
+
+- FK_Keys:
+
+PULocationID
+DOLocationID
+VendorID
+RatecodeID
+payment_type
+
+- Cardinality
+
+one ZONE ← many TRIPS
+one VENDOR ← many TRIPS
+
+- Why normalize the code tables instead of storing `"Credit card"` in every trip row?
+
+To avoid repeating values like "Credit card" in millions of trip rows, reduce redundancy, and keep labels consistent in one place.
+
+- For which access pattern is the JSON document better, and for which is it worse?
+
+It is better for reading all precomputed information for one pickup zone. It is worse for flexible ad-hoc queries across many dimensions, where the relational model is easier to query.
+
+- Declarative vs. imperative: who decides *how* the SQL query is executed?
+
+SQL    = declarative → DuckDB decide
+pandas = more imperative → You decide
 
 ## Block 2b — Harmonizing yellow and green
 **Mapping decisions:**
