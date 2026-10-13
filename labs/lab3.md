@@ -45,8 +45,25 @@ Draw your target design in `docs/design/lab3.md` before the first prompt, as one
 - the three splits and where they are defined,
 - run 1: what it reads, what it computes, and where it writes its record.
 
+A skeleton to start from (replace the `...` nodes, add the rest; label every edge with the file that will do the step):
+
+```mermaid
+flowchart LR
+    subgraph WH["warehouse.duckdb"]
+        STG["staging.trips"]
+    end
+    subgraph LAKE["DuckLake: data/lake"]
+        CT["clean.trips"]
+    end
+    STG -->|"sql/...: rules"| CT
+    CT --> M["..."]
+```
+
 Below the diagram, a table: one row per row of your Lab 2 decision table, with the `exclusion_reason` value you will use and
-the number of rows you expect (from Lab 2).
+the number of rows you expect (from Lab 2). Fill in the expected rows **before** the first prompt:
+
+| Decision table # | `exclusion_reason` | Condition | Label quality or scope? | Rows expected |
+|---|---|---|---|---|
 
 Two decisions to make and justify in the design:
 
