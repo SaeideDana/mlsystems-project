@@ -54,6 +54,28 @@ If `docs/team-rules.md` exists, read it and follow it: it holds the pair's own p
 - Answer one question at a time. If a prompt asks you to "do the whole lab" or a whole section of `labs/`, ask which question
   from `docs/design/labN.md` to start with.
 
+## Training data (from Lab 3 on)
+- **Versioned lake:** the clean layer lives in DuckLake. Create `data/lake/` first (DuckLake does not create it), then attach in every connection that needs it:
+  `INSTALL ducklake; LOAD ducklake; ATTACH 'ducklake:data/lake/catalog.ducklake' AS lake (DATA_PATH 'data/lake/files/');`
+  (`raw` and `staging` stay in `warehouse.duckdb`; attach both in the same connection.)
+- **Every write to the lake is one transaction with a commit message** that says what changed and why. The message only
+  sticks inside an explicit transaction:
+  `BEGIN; CALL lake.set_commit_message('<who>', '<what and why>'); CREATE OR REPLACE TABLE lake.clean.trips AS ...; COMMIT;`
+  Rebuilding with `CREATE OR REPLACE` is fine: the previous version stays readable as an older snapshot.
+- **Never destroy history:** no `ducklake_expire_snapshots`, no `ducklake_cleanup_old_files`, no deleting files under
+  `data/lake/`. Unlike the rest of `data/`, the lake's history cannot be re-created from the source files.
+- **Flag, don't delete:** cleaning rules never `DELETE` rows or filter them out of `clean.trips`; they write an
+  `exclusion_reason`. Models read `clean.trips_model`. `count(clean.trips)` must equal `count(staging.trips)`.
+- **Splits by time, defined once:** train, validation and test are the pickup-time ranges in `labs/lab3.md`, defined in exactly
+  one SQL file and used everywhere. Never split randomly unless the students ask for it explicitly. Never compute metrics on the
+  test split unless the students ask for it explicitly.
+- **Fit on train only:** every statistic a model uses (medians, means, encodings) is computed on the train split.
+- **Runs record their lineage:** read the current snapshot ID first (`FROM lake.current_snapshot()`), then read all data with
+  `AT (VERSION => <that id>)`, and write a run record to the lake with the snapshot ID, the git commit (`git rev-parse HEAD`,
+  plus whether the working tree was dirty), the split definition, row counts, and the metrics per slice.
+- **Samples:** a development sample is `USING SAMPLE reservoir(n ROWS) REPEATABLE (42)` on the train split, never `LIMIT`.
+  Results that go into `reports/` are computed on the full splits, not on the sample.
+
 ## Documentation duty (most important rule)
 After **every** change that adds or modifies a pipeline step, table, view, benchmark or script:
 
@@ -66,7 +88,8 @@ After **every** change that adds or modifies a pipeline step, table, view, bench
      It must render in GitLab and in the VS Code Markdown preview.
 2. **Below each diagram, write 3–5 bullets** on design decisions and assumptions, using the vocabulary of
    *Designing ML Systems*, chapter 3: row-major vs. column-major, text vs. binary format, relational vs. document model,
-   schema-on-read vs. schema-on-write, OLTP vs. OLAP, ETL vs. ELT, batch vs. stream.
+   schema-on-read vs. schema-on-write, OLTP vs. OLAP, ETL vs. ELT, batch vs. stream;
+   from Lab 3 on also chapter 4: sampling, selection bias, label quality, data lineage, splits, versioning.
 3. **Never drop, filter, deduplicate or cast data silently.** Every filter is listed in `docs/architecture.md`
    with the number of affected rows (computed, not guessed).
 4. **Benchmarks state their setup** next to the results: data size (rows, bytes), cold vs. warm cache, number of repetitions,
