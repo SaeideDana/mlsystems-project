@@ -113,25 +113,31 @@ tables instead of first landing them in the project's `raw` schema.
 - What is the *grain* of the trips table? What are the keys, and what are the cardinalities in the ER diagram?
 
 The grain is one row per taxi trip.
-- Dimantion_Keys:
-
+ 
+**Dimantion_Keys:**
 ZONES.LocationID
 VENDOR.vendor_id
 RATE_CODE.rate_code_id
 PAYMENT_TYPE.payment_type_id
 
-- FK_Keys:
-
+**FK_Keys:**
 PULocationID
 DOLocationID
 VendorID
 RatecodeID
 payment_type
 
-- Cardinality
+ **Cardinality**
 
-one ZONE ← many TRIPS
-one VENDOR ← many TRIPS
+  |Ein Vendor kann viele Trips haben → vendor 1:N trips|
+
+  |Ein Rate Code kann viele Trips haben → rate_code 1:N trips|
+
+  |Ein Payment Type kann viele Trips haben → payment_type 1:N trips|
+
+  |Eine Zone kann Pickup-Zone für viele Trips sein → zones 1:N trips|
+
+  |Eine Zone kann Dropoff-Zone für viele Trips sein → zones 1:N trips|
 
 - Why normalize the code tables instead of storing `"Credit card"` in every trip row?
 

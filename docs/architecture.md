@@ -15,6 +15,7 @@ Implemented in `src/D1_B1_benchmark_formats.py`.
 No warehouse is built in this block; the benchmark operates directly on files in `data/`.
 
 ### Datenfluss
+### Datenfluss
 
 ```mermaid
 flowchart LR
@@ -25,47 +26,43 @@ flowchart LR
     parquet["data/trips.parquet"]
     shuffled["data/trips_shuffled.parquet"]
 
-    q1["Q1: SELECT * LIMIT 100000"]
-    q2["Q2: AVG(fare_amount)"]
-    q3["Q3: pickup filter for one day"]
-    size["Dateigröße auf Disk"]
+    benchmark["Q1-Q3 Benchmark
+    Q1: SELECT * LIMIT 100000
+    Q2: AVG(fare_amount)
+    Q3: Filter auf einen Pickup-Tag"]
+
+    shuffled_q3["Q3 auf shuffled Parquet"]
+
+    size["Dateigrößen"]
 
     report["reports/D1_B1_benchmark_block1.md"]
 
-    source -->|"src/D1_B1_benchmark_formats.py: export_formats() CSV"| csv
-    source -->|"src/D1_B1_benchmark_formats.py: export_formats() JSON"| json
-    source -->|"src/D1_B1_benchmark_formats.py: export_formats() Parquet"| parquet
-    source -->|"src/D1_B1_benchmark_formats.py: make_shuffled_copy()"| shuffled
+    source -->|"export_formats() CSV"| csv
+    source -->|"export_formats() JSON"| json
+    source -->|"export_formats() Parquet"| parquet
+    source -->|"make_shuffled_copy()"| shuffled
 
-    csv -->|"src/D1_B1_benchmark_formats.py: timed_median() Q1"| q1
-    json -->|"src/D1_B1_benchmark_formats.py: timed_median() Q1"| q1
-    parquet -->|"src/D1_B1_benchmark_formats.py: timed_median() Q1"| q1
+    csv -->|"timed_median()"| benchmark
+    json -->|"timed_median()"| benchmark
+    parquet -->|"timed_median()"| benchmark
 
-    csv -->|"src/D1_B1_benchmark_formats.py: timed_median() Q2"| q2
-    json -->|"src/D1_B1_benchmark_formats.py: timed_median() Q2"| q2
-    parquet -->|"src/D1_B1_benchmark_formats.py: timed_median() Q2"| q2
+    shuffled -->|"timed_median() Q3"| shuffled_q3
 
-    csv -->|"src/D1_B1_benchmark_formats.py: timed_median() Q3"| q3
-    json -->|"src/D1_B1_benchmark_formats.py: timed_median() Q3"| q3
-    parquet -->|"src/D1_B1_benchmark_formats.py: timed_median() Q3"| q3
-    shuffled -->|"src/D1_B1_benchmark_formats.py: timed_median() Q3"| q3
+    csv -->|"file size"| size
+    json -->|"file size"| size
+    parquet -->|"file size"| size
+    shuffled -->|"file size"| size
 
-    csv -->|"src/D1_B1_benchmark_formats.py: file size"| size
-    json -->|"src/D1_B1_benchmark_formats.py: file size"| size
-    parquet -->|"src/D1_B1_benchmark_formats.py: file size"| size
-    shuffled -->|"src/D1_B1_benchmark_formats.py: file size"| size
-
-    q1 -->|"src/D1_B1_benchmark_formats.py"| report
-    q2 -->|"src/D1_B1_benchmark_formats.py"| report
-    q3 -->|"src/D1_B1_benchmark_formats.py"| report
+    benchmark -->|"src/D1_B1_benchmark_formats.py"| report
+    shuffled_q3 -->|"src/D1_B1_benchmark_formats.py"| report
     size -->|"src/D1_B1_benchmark_formats.py"| report
 ```
 
-- CSV und JSON sind textbasierte Formate; Parquet ist ein binäres, spaltenorientiertes Format.
-- Q1 misst das Lesen vieler vollständiger Zeilen, Q2 eine Aggregation auf nur einer Spalte und Q3 einen selektiven Zeitfilter.
-- Für die Zeitmessung wird zuerst ein nicht gemessener Warm-up ausgeführt; danach werden sieben Läufe gemessen und Median sowie Minimum und Maximum berichtet.
-- `trips_shuffled.parquet` wird nur für Q3 verwendet, um den Einfluss der physischen Datenordnung auf Row-Group-Pruning zu untersuchen.
-- Block 1 arbeitet direkt mit Dateien und gehört noch nicht zur späteren ELT-Pipeline mit `raw`, `staging` und `clean`.
+- `src/D1_B1_benchmark_formats.py` exportiert dieselben logischen Daten als CSV, JSON und Parquet.
+- Q1, Q2 und Q3 werden auf CSV, JSON und Parquet mit derselben Benchmark-Logik ausgeführt.
+- `trips_shuffled.parquet` wird zusätzlich nur mit Q3 getestet, um den Einfluss der Datenordnung auf Row-Group-Pruning zu untersuchen.
+- Vor den gemessenen Läufen gibt es einen nicht gemessenen Warm-up; berichtet werden Median sowie Minimum und Maximum.
+- Block 1 arbeitet direkt auf Dateien in `data/` und verwendet noch nicht die spätere `raw`-`staging`-`clean`-Pipeline.
 
 
 ### Benchmark-Setup
