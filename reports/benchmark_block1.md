@@ -30,3 +30,7 @@
 | json | 491.8 (min 453.6, max 503.5) | 2834.9 (min 2829.0, max 2931.4) | 3224.7 (min 3206.3, max 3350.5) |
 | parquet | 209.1 (min 205.2, max 217.0) | 12.2 (min 10.1, max 14.3) | 6.0 (min 5.5, max 6.2) |
 | parquet (shuffled) | – | – | 22.9 (min 21.5, max 46.5) |
+
+
+
+

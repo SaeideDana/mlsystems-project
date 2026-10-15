@@ -9,31 +9,64 @@ Implemented in `src/D1_B1_benchmark_formats.py`. No warehouse build yet; the ben
 
 ### Datenfluss
 
+## Block 1 — File-format benchmark (D1)
+
+Implemented in `src/D1_B1_benchmark_formats.py`.  
+No warehouse is built in this block; the benchmark operates directly on files in `data/`.
+
+### Datenfluss
+
 ```mermaid
 flowchart LR
-    src["yellow_tripdata_2026-01.parquet"]
+    source["data/yellow_tripdata_2026-01.parquet"]
+
     csv["data/trips.csv"]
     json["data/trips.json"]
-    pq["data/trips.parquet"]
-    sh["data/trips_shuffled.parquet"]
-    result["reports/D1_B1_benchmark_block1.md"]
+    parquet["data/trips.parquet"]
+    shuffled["data/trips_shuffled.parquet"]
 
-    src -->|"src/benchmark_formats.py: export_formats() CSV"| csv
-    src -->|"src/benchmark_formats.py: export_formats() JSON"| json
-    src -->|"src/benchmark_formats.py: export_formats() Parquet"| pq
-    src -->|"src/benchmark_formats.py: make_shuffled_copy()"| sh
+    q1["Q1: SELECT * LIMIT 100000"]
+    q2["Q2: AVG(fare_amount)"]
+    q3["Q3: pickup filter for one day"]
+    size["Dateigröße auf Disk"]
 
-    csv -->|"src/benchmark_formats.py: timed_median()"| result
-    json -->|"src/benchmark_formats.py: timed_median()"| result
-    pq -->|"src/benchmark_formats.py: timed_median()"| result
-    sh -->|"src/benchmark_formats.py: timed_median() Q3"| result
+    report["reports/D1_B1_benchmark_block1.md"]
+
+    source -->|"src/D1_B1_benchmark_formats.py: export_formats() CSV"| csv
+    source -->|"src/D1_B1_benchmark_formats.py: export_formats() JSON"| json
+    source -->|"src/D1_B1_benchmark_formats.py: export_formats() Parquet"| parquet
+    source -->|"src/D1_B1_benchmark_formats.py: make_shuffled_copy()"| shuffled
+
+    csv -->|"src/D1_B1_benchmark_formats.py: timed_median() Q1"| q1
+    json -->|"src/D1_B1_benchmark_formats.py: timed_median() Q1"| q1
+    parquet -->|"src/D1_B1_benchmark_formats.py: timed_median() Q1"| q1
+
+    csv -->|"src/D1_B1_benchmark_formats.py: timed_median() Q2"| q2
+    json -->|"src/D1_B1_benchmark_formats.py: timed_median() Q2"| q2
+    parquet -->|"src/D1_B1_benchmark_formats.py: timed_median() Q2"| q2
+
+    csv -->|"src/D1_B1_benchmark_formats.py: timed_median() Q3"| q3
+    json -->|"src/D1_B1_benchmark_formats.py: timed_median() Q3"| q3
+    parquet -->|"src/D1_B1_benchmark_formats.py: timed_median() Q3"| q3
+    shuffled -->|"src/D1_B1_benchmark_formats.py: timed_median() Q3"| q3
+
+    csv -->|"src/D1_B1_benchmark_formats.py: file size"| size
+    json -->|"src/D1_B1_benchmark_formats.py: file size"| size
+    parquet -->|"src/D1_B1_benchmark_formats.py: file size"| size
+    shuffled -->|"src/D1_B1_benchmark_formats.py: file size"| size
+
+    q1 -->|"src/D1_B1_benchmark_formats.py"| report
+    q2 -->|"src/D1_B1_benchmark_formats.py"| report
+    q3 -->|"src/D1_B1_benchmark_formats.py"| report
+    size -->|"src/D1_B1_benchmark_formats.py"| report
 ```
 
-- CSV und JSON sind textbasierte, zeilenorientierte Formate; Parquet ist binär und spaltenorientiert.
-- Alle Formate enthalten 3.724.889 logische Zeilen; dies wird mit `row_counts()` geprüft.
-- Der Benchmark arbeitet direkt auf Dateien und baut noch keinen Warehouse-ELT-Pfad auf.
-- Parquet kann bei Q2 Column Pruning und bei Q3 zusätzlich Row-Group-Statistiken verwenden.
-- Die Verarbeitung erfolgt als Batch, nicht als Stream.
+- CSV und JSON sind textbasierte Formate; Parquet ist ein binäres, spaltenorientiertes Format.
+- Q1 misst das Lesen vieler vollständiger Zeilen, Q2 eine Aggregation auf nur einer Spalte und Q3 einen selektiven Zeitfilter.
+- Für die Zeitmessung wird zuerst ein nicht gemessener Warm-up ausgeführt; danach werden sieben Läufe gemessen und Median sowie Minimum und Maximum berichtet.
+- `trips_shuffled.parquet` wird nur für Q3 verwendet, um den Einfluss der physischen Datenordnung auf Row-Group-Pruning zu untersuchen.
+- Block 1 arbeitet direkt mit Dateien und gehört noch nicht zur späteren ELT-Pipeline mit `raw`, `staging` und `clean`.
+
 
 ### Benchmark-Setup
 

@@ -3,6 +3,10 @@
 Fill in per block. Instructions: [labs/lab1.md](../labs/lab1.md) · design: [docs/design/lab1.md](../docs/design/lab1.md)
 
 ## Block 1 — Data formats
+**Ziel**
+
+Wenn wir dieselben Daten in verschiedenen Formaten (Parquet, CSV, JSON) speichern, wirkt sich das auf die Abfragegeschwindigkeit(Query) und die Dateigröße aus?
+
 **Hypothesis:**
 
 Ich erwarte, dass Parquet hat kleinste File Size, weil das column-oriented storage, encoding und compression hat. 

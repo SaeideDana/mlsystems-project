@@ -107,3 +107,9 @@ Do not silently drop or modify rows.
 Every DuckDB connection must set memory_limit='3GB' and threads=2.
 Update docs/architecture.md from the actual implementation.
 Do not implement later blocks. |
+
+| **Labor2** | Start the Lab 2 setup. First inspect the repository instructions, git status, COURSE.md, project-brief.md, AGENTS.md, and the existing Lab 1 files. Follow the repository instructions. If the working tree is clean, run the Lab 2 merge required by COURSE.md; if it is not clean or the merge has conflicts, stop and report that first.
+
+Create notebooks/lab2_eda.ipynb for exploratory analysis only. Do not clean data or train a model. Connect to warehouse.duckdb read-only, using the resource settings in AGENTS.md. Add a helper to save figures in reports/figures/ with a title, axis labels and units, N, and filters. Begin by showing the row count in staging.trips for each service_type, then check that the notebook runs from top to bottom and report the results.
+
+Use DuckDB for aggregations; do not load a full month into pandas or treat LIMIT 100000 as a sample. Do not choose my analysis questions or write my hypotheses, findings, or decisions. Leave those for me.
