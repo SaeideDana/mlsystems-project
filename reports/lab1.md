@@ -225,6 +225,16 @@ The Parquet files already contain their column names and data types in their met
 - Spaltenorientierte Speicherung eignet sich gut für Scans und Aggregationen über viele Zeilen.
 - Beim Insert-Benchmark hatten die Kosten für einzelne Transaktionen und Commits einen starken Einfluss auf das Ergebnis.
 
+**Quations**
+
+- Why the ranking reverses between workloads, using the storage layout, not "DuckDB is newer".
+
+SQLite was faster for point lookups (28.4 ms) because its row-oriented storage is efficient for accessing individual records. DuckDB was faster for GROUP BY (19.4 ms) because its column-oriented storage is optimized for scanning and aggregating large datasets.
+
+- Which workload your ML system has during *training data preparation*, and which one an app that books taxi rides has.
+
+Our ML system uses OLAP during training data preparation because it processes and analyzes large datasets. A taxi booking app mainly uses OLTP because it handles individual bookings and transactions.
+
 ## Block 4 — ETL vs. ELT
 **Data quality report** (from `clean.dq_report`):
 
@@ -243,7 +253,7 @@ Zeilen aus `clean.trips` entfernt.
 
 | | ELT (D5) | ETL (D6) |
 |---|---|---|
-| Files changed | Keine Änderung der Transformationsregel nötig | `src/D1_B4_etl_variant.py` |
+| Files changed | Keine Änderung der Transformationsregel nötig | `src/D6_B4_ETL_variant.py` |
 | Needed to re-download? | Nein | Nein; die lokale Parquet-Datei wurde erneut gelesen |
 | Effort | Sehr gering: `passenger_count = 0` wurde bereits behalten | Höher: pandas-Filter entfernen und ETL-Pipeline erneut ausführen |
 
