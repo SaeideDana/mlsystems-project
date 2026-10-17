@@ -187,7 +187,7 @@ Green row:
 tpep_pickup_datetime = NULL
 lpep_pickup_datetime = value
 
-- Every mapping or drop decision in your architecture diagram.
+- Every mapping or drop decision in architecture diagram.
 
 1. Yellow `tpep_pickup_datetime` and green `lpep_pickup_datetime` are mapped to `pickup_datetime`.
 2. Yellow `tpep_dropoff_datetime` and green `lpep_dropoff_datetime` are mapped to `dropoff_datetime`.
@@ -217,8 +217,6 @@ The Parquet files already contain their column names and data types in their met
 | DuckDB | 8512.2 ms | 328.4 ms | 19.4 ms |
 
 **Interpretation:**
-
-Für deine eigene **Interpretation** kannst du dich an diesen Punkten orientieren:
 
 - SQLite war bei den **Point Lookups** schneller: `28,4 ms` gegenüber `328,4 ms` bei DuckDB.
 - DuckDB war beim analytischen **GROUP BY** deutlich schneller: `19,4 ms` gegenüber `2143,7 ms` bei SQLite.
