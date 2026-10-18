@@ -67,6 +67,12 @@ docs/architecture.md first.
 At the end report the files changed, observed schema differences, row counts,
 and deviations from D3.
 
+In `notebooks/lab2_eda.ipynb`, run `SUMMARIZE` on `staging.trips` separately for yellow and green taxis.
+
+Show the column name, NULL percentage, minimum and maximum values for each service type.
+
+Use the existing read-only `q()` helper. Do not clean, filter out, or modify any records. Return only the small aggregated results.
+
 |**Block 3**| Implement Lab 1 Block 3 / design D4 only.
 
 Read AGENTS.md, labs/lab1.md, docs/design/lab1.md and docs/architecture.md first.
