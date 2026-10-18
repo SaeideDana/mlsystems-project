@@ -1,4 +1,4 @@
-"""Extract TLC source files and load them unchanged into the raw schema."""
+""" Diese Datei steuert die ELT-Pipeline: Quelldaten herunterladen, unverändert in DuckDB laden, mit SQL transformieren und die Datenqualität prüfen."""
 import argparse
 import urllib.request
 from pathlib import Path

@@ -38,6 +38,10 @@ duckdb warehouse.duckdb                                 # explore
 ## ML problem (chapter 2)
 
 - Task: predict the **trip duration** (regression) when a trip starts
-- Business objective:
-- ML objective and metric:
-- Inputs available at prediction time:
+- **Business objective:** QuteCab aims to offer Flex Fare and estimated arrival times for yellow and green taxi rides in NYC.
+- **ML objective and metric:** Predict the duration of a taxi trip in minutes at bokking time. This is regression problem. 
+The target variable is calculaded as: trip_duration = dropoff_time - pickup_time(in minutes).
+- **Metric:** We propose Mean Absolute Error (MAE) as the primary metric because it measures the average prediction error in minutes and is easy to interpret.
+An error of one minute corresponds to approximately $0.70 in slow-traffic meter charges.
+RMSE can additionally be used to examine the impact of large prediction errors.
+- **Inputs available at prediction time:** Pickup zone, dropoff zone, Booking date and time, Taxi type(yellow, green), Weather forcast. 

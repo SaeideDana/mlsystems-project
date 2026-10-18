@@ -8,6 +8,7 @@ Figures go into `reports/figures/` and are embedded here: `![caption](figures/na
 Every figure states N and the filters applied.
 
 ## ML problem: what changed since Lab 1
+In Lab 1 lag der Fokus der README.md auf der Ausführung der Datenpipeline. In Lab 2 wurde das ML-Problem anhand der Anforderungen von QuoteCab zum ersten Mal genauer beschrieben.
 
 ## Questions
 
