@@ -37,11 +37,16 @@ duckdb warehouse.duckdb                                 # explore
 
 ## ML problem (chapter 2)
 
-- Task: predict the **trip duration** (regression) when a trip starts
-- **Business objective:** QuteCab aims to offer Flex Fare and estimated arrival times for yellow and green taxi rides in NYC.
-- **ML objective and metric:** Predict the duration of a taxi trip in minutes at bokking time. This is regression problem. 
-The target variable is calculaded as: trip_duration = dropoff_time - pickup_time(in minutes).
-- **Metric:** We propose Mean Absolute Error (MAE) as the primary metric because it measures the average prediction error in minutes and is easy to interpret.
-An error of one minute corresponds to approximately $0.70 in slow-traffic meter charges.
-RMSE can additionally be used to examine the impact of large prediction errors.
-- **Inputs available at prediction time:** Pickup zone, dropoff zone, Booking date and time, Taxi type(yellow, green), Weather forcast. 
+- **Task:** at booking time, predict the **trip duration in minutes** (regression).
+  Label: `trip_duration = dropoff_time - pickup_time` (in minutes).
+- **Business objective:** QuoteCab (fictional e-hail app, partner of yellow and green taxi fleets in NYC) shows riders
+  a **binding upfront fare** ("Flex Fare", `payment_type = 0`) and an **arrival time** before the ride.
+  Both depend on the predicted duration: the pricing team turns duration + route distance into the fare.
+  A model only ships if it **beats the current rule (R2)**: the median duration of past trips between the same two zones, on future trips.
+- **ML objective:** predict the duration of future trips as accurately as possible, without systematic over- or
+  undercharging in any borough or for either taxi type (R3).
+- **Metric:** We propose **Mean Absolute Error (MAE)** as the primary metric because it measures the average prediction
+  error in minutes and is easy to interpret. An error of one minute corresponds to approximately **$0.70** in slow-traffic
+  meter charges. RMSE can additionally be used to examine the impact of large prediction errors.
+- **Inputs available at booking time (R1):** pickup zone, dropoff zone, booking date and time, taxi type (yellow, green),
+  later the weather forecast. Nothing measured during or after the trip (e.g. `trip_distance`, `fare_amount`, `tip_amount`) = leakage.
