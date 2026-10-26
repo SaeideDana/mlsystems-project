@@ -9,14 +9,6 @@ Implemented in `src/D1_B1_benchmark_formats.py`. No warehouse build yet; the ben
 
 ### Datenfluss
 
-## Block 1 — File-format benchmark (D1)
-
-Implemented in `src/D1_B1_benchmark_formats.py`.  
-No warehouse is built in this block; the benchmark operates directly on files in `data/`.
-
-### Datenfluss
-### Datenfluss
-
 ```mermaid
 flowchart LR
     source["data/yellow_tripdata_2026-01.parquet"]
