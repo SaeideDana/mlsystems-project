@@ -26,12 +26,133 @@ In Lab 1 lag der Fokus der README.md auf der Ausführung der Datenpipeline. In L
 
 ## Questions
 
-Copy this block once per question from your plan.
+Eine Frage pro Kette aus [docs/design/lab2.md](../docs/design/lab2.md). Evidence = vom Agenten übertragene Zahlen/Abbildungen aus `notebooks/lab2_eda.ipynb` (volle Daten, `staging.trips`, N = 7,202,400).
+Hypothesis, Follow-ups, Finding und Decision schreibt ihr selbst.
 
-### Q1 — _question_
-- **Theme:** A / B / C / D
+### Q1 — Which columns are NULL together? For which vendors and payment types?
+- **Theme:** A
 - **Hypothesis** (written before the first prompt):
-- **Evidence:** figure or table (agent may transfer)
+- **Evidence:** Notebook-Tabelle „Theme A – Which columns are NULL together?“ (NULL-Muster je `service_type`, `vendor_id`, `payment_type`).
+  - Alle 2,111,375 Flex-Fare-Fahrten (`payment_type = 0`, nur yellow) haben `rate_code_id` = NULL; `passenger_count` ist bei ebenfalls 2,111,375 yellow-Fahrten NULL.
+  - Green: je 10,801 Fahrten mit `payment_type`, `rate_code_id` bzw. `passenger_count` = NULL.
+  - Jede der 7,202,400 Zeilen hat mindestens eine NULL-Spalte (u. a. `ehail_fee`).
+- **Follow-ups** (what surprised you, what you asked next):
+- **Finding:**
+- **Decision:** row # in the decision table
+
+### Q2 — Are there pickups outside the requested months?
+- **Theme:** A
+- **Hypothesis** (written before the first prompt):
+- **Evidence:** Notebook-Tabelle „Theme A – Pickups outside January and February 2026“: 17 Fahrten (green 7, yellow 10), alle `vendor_id = 2`; Pickups zwischen 2025-12-27 und 2025-12-31 bzw. am 2026-03-01.
+- **Follow-ups** (what surprised you, what you asked next):
+- **Finding:**
+- **Decision:** row # in the decision table
+
+### Q3 — How many trips have durations ≤ 0, over 3 hours or over 24 hours, and from which vendors?
+- **Theme:** B
+- **Hypothesis** (written before the first prompt):
+- **Evidence:** Notebook B1 und B2.
+
+  | service_type | N | min | p0.1 | p1 | p50 | p99 | p99.9 | max |
+  |---|---|---|---|---|---|---|---|---|
+  | alle | 7,202,400 | −11.70 | 0.00 | 0.00 | 13.67 | 72.07 | 126.42 | 9,265.15 |
+  | green | 77,645 | −10.18 | 0.02 | 0.07 | 13.08 | 82.71 | 1,408.25 | 1,439.80 |
+  | yellow | 7,124,755 | −11.70 | 0.00 | 0.00 | 13.68 | 71.98 | 125.38 | 9,265.15 |
+
+  *Dauer in Minuten (dropoff − pickup), alle Zeilen, keine Filter.*
+
+  | service_type | vendor | n_trips | ≤ 0 min | > 3 h | > 24 h |
+  |---|---|---|---|---|---|
+  | green | 1 Creative Mobile | 7,428 | 17 | 0 | 0 |
+  | green | 2 Curb Mobility | 62,698 | 36 | 266 | 0 |
+  | green | 6 Myle | 7,519 | 1 | 5 | 0 |
+  | yellow | 1 Creative Mobile | 1,348,034 | 651 | 1,818 | 16 |
+  | yellow | 2 Curb Mobility | 5,682,159 | 71 | 1,458 | 55 |
+  | yellow | 6 Myle | 9,616 | 0 | 7 | 1 |
+  | yellow | 7 Helix | 84,946 | 84,946 (100 %) | 0 | 0 |
+
+  *„> 3 h“ enthält „> 24 h“. Summe: ≤ 0 min 85,722; > 3 h 3,554; > 24 h 72.*
+
+  ![Verteilung der Fahrtdauer (log-x), N = 7,116,678; Filter: duration_min > 0, Anteil je service_type normiert](figures/lab2_B1_duration_hist.png)
+- **Follow-ups** (what surprised you, what you asked next):
+- **Finding:**
+- **Decision:** row # in the decision table
+
+### Q4 — Which implied speeds (distance / duration) are impossible in New York?
+- **Theme:** B
+- **Hypothesis** (written before the first prompt):
+- **Evidence:** Notebook B3 (nur Dauer > 0, N = 7,116,678). `trip_distance` nur als Plausibilitätscheck, nicht als Feature (R1).
+
+  | service_type | N | p0.1 | p1 | p50 | p99 | p99.9 | max |
+  |---|---|---|---|---|---|---|---|
+  | alle | 7,116,678 | 0.0 | 0.0 | 9.03 | 34.68 | 46.76 | 4,816,614.80 |
+  | green | 77,591 | 0.0 | 0.0 | 9.46 | 34.11 | 817.95 | 980,895.93 |
+  | yellow | 7,039,087 | 0.0 | 0.0 | 9.02 | 34.68 | 46.48 | 4,816,614.80 |
+
+  *Geschwindigkeit in mph.* `trip_distance = 0` bei Dauer > 0: 249,561 Fahrten (yellow vendor 2: 228,317). Geschwindigkeit > 80 mph (vorläufige Grenze `MAX_SPEED`): 1,931 Fahrten.
+
+  ![Implizite Geschwindigkeit (log-x), N = 6,867,117; Filter: duration_min > 0, speed_mph > 0, Anteil je service_type normiert](figures/lab2_B3_speed_hist.png)
+- **Follow-ups** (what surprised you, what you asked next):
+- **Finding:**
+- **Decision:** row # in the decision table
+
+### Q5 — How do Flex Fare trips differ from metered trips in share, pickup borough and median duration?
+- **Theme:** C
+- **Hypothesis** (written before the first prompt):
+- **Evidence:** Notebook C1.
+
+  | service_type | Fahrtart | n | % des service_type | Median-Dauer (min) |
+  |---|---|---|---|---|
+  | green | Taxameter | 66,844 | 86.09 | 12.17 |
+  | green | unbekannt (`payment_type` NULL) | 10,801 | 13.91 | 26.12 |
+  | yellow | Flex Fare | 2,111,375 | 29.63 | 16.22 |
+  | yellow | Taxameter | 5,013,380 | 70.37 | 12.62 |
+
+  | Pickup-Borough | Flex Fare: % | Flex Fare: Median (min) | Taxameter: % | Taxameter: Median (min) |
+  |---|---|---|---|---|
+  | Manhattan | 82.04 | 15.50 | 86.61 | 11.43 |
+  | Brooklyn | 9.91 | 21.55 | 2.06 | 34.38 |
+  | Queens | 6.28 | 19.37 | 10.40 | 31.65 |
+  | Bronx | 1.72 | 17.97 | 0.71 | 46.06 |
+  | Staten Island | 0.03 | 23.78 | 0.00 | 14.47 |
+
+  ![Pickup-Borough: Flex Fare vs. Taxameter, N = 7,202,400; Filter: alle Zeilen von staging.trips](figures/lab2_C1_flex_vs_meter_borough.png)
+- **Follow-ups** (what surprised you, what you asked next):
+- **Finding:**
+- **Decision:** row # in the decision table
+
+### Q6 — How many airport and negotiated-fare trips are there, and what do their durations look like?
+- **Theme:** C
+- **Hypothesis** (written before the first prompt):
+- **Evidence:** Notebook C2 (Quantile nur über Dauer > 0).
+
+  | rate_code_id | Bedeutung | service_type | n | % | p10 (min) | Median (min) | p90 (min) |
+  |---|---|---|---|---|---|---|---|
+  | 1 | Standard rate | green | 63,252 | 81.46 | 5.28 | 12.28 | 25.53 |
+  | 1 | Standard rate | yellow | 4,553,135 | 63.91 | 4.62 | 11.78 | 26.98 |
+  | 2 | JFK | green | 178 | 0.23 | 0.10 | 35.93 | 62.60 |
+  | 2 | JFK | yellow | 153,679 | 2.16 | 29.13 | 46.12 | 69.53 |
+  | 3 | Newark | green | 38 | 0.05 | 0.09 | 39.17 | 55.61 |
+  | 3 | Newark | yellow | 21,415 | 0.30 | 3.32 | 30.92 | 54.61 |
+  | 4 | Nassau or Westchester | green | 71 | 0.09 | 22.82 | 33.17 | 52.50 |
+  | 4 | Nassau or Westchester | yellow | 15,494 | 0.22 | 18.52 | 36.05 | 68.04 |
+  | 5 | Negotiated fare | green | 3,303 | 4.25 | 0.05 | 2.17 | 29.20 |
+  | 5 | Negotiated fare | yellow | 57,891 | 0.81 | 0.07 | 1.63 | 43.34 |
+  | 6 | Group ride | yellow | 7 | 0.00 | 0.13 | 0.23 | 2.72 |
+  | 99 | Null/unknown | green | 2 | 0.00 | – | – | – |
+  | 99 | Null/unknown | yellow | 211,759 | 2.97 | 20.50 | 46.52 | 91.07 |
+  | NULL | – | green | 10,801 | 13.91 | siehe Notebook | | |
+  | NULL | – | yellow | 2,111,375 | 29.63 | siehe Notebook | | |
+
+  *Die 2,111,375 yellow-Fahrten mit `rate_code_id` NULL sind genau die Flex-Fare-Fahrten (siehe Q1).*
+- **Follow-ups** (what surprised you, what you asked next):
+- **Finding:**
+- **Decision:** row # in the decision table
+
+### Q7 — How good is the current rule (R2), and where is it worst?
+- **Theme:** D
+- **Hypothesis** (written before the first prompt):
+- **Evidence:** Notebook D1–D3, Tabellen in „The rule to beat“ unten, Abbildung `lab2_D2_rule_mae_by_borough.png`.
 - **Follow-ups** (what surprised you, what you asked next):
 - **Finding:**
 - **Decision:** row # in the decision table
@@ -40,15 +161,37 @@ Copy this block once per question from your plan.
 
 Medians from January, applied to February, with your label definition from theme B. The agent may fill in the numbers.
 
+*Label (vorläufig, im Notebook `LABEL_MIN`/`LABEL_MAX`): 1 ≤ Dauer ≤ 180 min. Median pro (pickup_location_id, dropoff_location_id) aus Januar 2026, getestet auf Februar 2026 (N = 3,360,785). Unbekannte Zonenpaare → globaler Januar-Median: 7,898 Fahrten (0.24 %).*
+
 | Predictor | MAE (min) | MAE ($ at $0.70/min) |
 |---|---|---|
-| global median | | |
-| zone-pair median | | |
+| global median | 9.20 | 6.44 |
+| zone-pair median | 5.06 | 3.54 |
 
-| Slice | MAE zone-pair rule (min) | N trips |
-|---|---|---|
-| Manhattan | | |
-| ... | | |
+| Slice | MAE zone-pair rule (min) | MAE ($) | Mean signed error (min) | N trips |
+|---|---|---|---|---|
+| Manhattan | 4.37 | 3.06 | −1.85 | 2,871,632 |
+| Brooklyn | 8.65 | 6.06 | −3.08 | 153,447 |
+| Queens | 8.93 | 6.25 | −3.81 | 296,107 |
+| Unknown | 9.26 | 6.48 | −4.53 | 3,564 |
+| Bronx | 12.72 | 8.90 | −2.74 | 35,075 |
+| N/A | 13.01 | 9.11 | −4.55 | 515 |
+| EWR | 13.73 | 9.61 | −10.52 | 31 |
+| Staten Island | 13.74 | 9.61 | −9.14 | 414 |
+| **yellow** | 5.06 | 3.54 | −2.09 | 3,324,719 |
+| **green** | 5.27 | 3.69 | −2.35 | 36,066 |
+
+*Slice = Pickup-Borough bzw. Taxi-Typ. Mean signed error = Vorhersage − Ist (negativ = Regel unterschätzt die Dauer).*
+
+![Zonenpaar-Regel: MAE pro Pickup-Borough (Feb.), N = 3,360,785; Filter: Label 1–180 min, Medians aus Jan. 2026, getestet auf Feb. 2026](figures/lab2_D2_rule_mae_by_borough.png)
+
+Label-Definition vs. MAE (Notebook D3):
+
+| Label-Definition | N (Feb.) | MAE global median (min) | MAE zone-pair (min) | MAE zone-pair ($) |
+|---|---|---|---|---|
+| 1–180 min | 3,360,785 | 9.20 | 5.06 | 3.54 |
+| 1–1440 min | 3,362,411 | 9.57 | 5.44 | 3.81 |
+| alles > 0 min | 3,396,609 | 9.64 | 5.46 | 3.82 |
 
 **Interpretation:**
 
@@ -59,3 +202,26 @@ One row per decision. The next lab turns each row into a cleaning rule in the pi
 | # | Finding | Evidence (figure or table) | Decision (exclude / flag / fix / keep) | Rows affected | Business reason |
 |---|---|---|---|---|---|
 | 1 | | | | | |
+
+### Zeilenzahlen als Grundlage (vom Agenten übertragen, alle Zeilen von `staging.trips`, N = 7,202,400)
+
+Nur Zählungen pro Filter – keine Entscheidung. Übernehmt die passende Zahl in „Rows affected“.
+
+| Filter | Evidence | green | yellow | gesamt |
+|---|---|---|---|---|
+| mindestens eine Spalte NULL (`DROP rows WITH NULL`) | Q1 | 77,645 | 7,124,755 | 7,202,400 |
+| `payment_type` IS NULL | Q1, Q5 | 10,801 | 0 | 10,801 |
+| `rate_code_id` IS NULL | Q1, Q6 | 10,801 | 2,111,375 | 2,122,176 |
+| Pickup außerhalb Jan.–Feb. 2026 | Q2 | 7 | 10 | 17 |
+| Dauer ≤ 0 min | Q3 | 54 | 85,668 | 85,722 |
+| davon vendor 7 (Helix) | Q3 | 0 | 84,946 | 84,946 |
+| 0 < Dauer < 1 min | Q3 | 2,355 | 71,684 | 74,039 |
+| Dauer > 180 min | Q3 | 271 | 3,283 | 3,554 |
+| Dauer > 1440 min | Q3 | 0 | 72 | 72 |
+| außerhalb Label 1–180 min | Q3, D | 2,680 | 160,635 | 163,315 |
+| `trip_distance` = 0 bei Dauer > 0 | Q4 | 2,633 | 246,928 | 249,561 |
+| Geschwindigkeit > 80 mph | Q4 | 295 | 1,636 | 1,931 |
+| Flex Fare (`payment_type` = 0) | Q5 | 0 | 2,111,375 | 2,111,375 |
+| Flughafen (`rate_code_id` 2, 3) | Q6 | 216 | 175,094 | 175,310 |
+| Negotiated fare (`rate_code_id` 5) | Q6 | 3,303 | 57,891 | 61,194 |
+| `rate_code_id` = 99 | Q6 | 2 | 211,759 | 211,761 |
