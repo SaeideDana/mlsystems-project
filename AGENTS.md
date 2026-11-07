@@ -12,7 +12,8 @@ in `sql/` (schemas `staging`, `clean`). The intended design for each lab is in `
 
 The business problem is in `labs/project-brief.md`: QuoteCab (fictional) shows taxi riders a binding upfront fare and an arrival
 time, so the ML task is to **predict trip duration at booking time**. Only use information that exists when the rider books;
-flag any column that is measured during or after the trip (e.g. `trip_distance`, `fare_amount`, `tip_amount`) as leakage.
+flag any column that is measured during or after the trip (e.g. `fare_amount`, `tip_amount`) as leakage
+(`trip_distance`: see *Features* below).
 
 ## Environment and resource limits
 - The container has **2 CPUs and 8 GiB RAM**, shared with the editor and the Jupyter kernel. Every DuckDB connection must run
@@ -21,7 +22,8 @@ flag any column that is measured during or after the trip (e.g. `trip_distance`,
   If you must use pandas, select only the needed columns.
 - Python packages: use `uv add <package>` (updates `pyproject.toml` and `uv.lock`). **Never** `pip install` into the system Python.
   Run code with `uv run python ...`.
-- Data downloads: at most **2 months** of trip data (default `2026-01`, `2026-02`) without asking. Base URL:
+- Data downloads: at most **3 months** of trip data (`2026-01`, `2026-02`, and from Lab 4 on `2025-12` as history)
+  without asking. Base URL:
   `https://d37ci6vzurychx.cloudfront.net/trip-data/{yellow|green}_tripdata_YYYY-MM.parquet`,
   zones: `https://d37ci6vzurychx.cloudfront.net/misc/taxi_zone_lookup.csv`.
 - Downloaded and generated data lives in `data/` (git-ignored). Never commit `data/`, `*.duckdb`, or other large files.
@@ -69,27 +71,65 @@ If `docs/team-rules.md` exists, read it and follow it: it holds the pair's own p
 - **Splits by time, defined once:** train, validation and test are the pickup-time ranges in `labs/lab3.md`, defined in exactly
   one SQL file and used everywhere. Never split randomly unless the students ask for it explicitly. Never compute metrics on the
   test split unless the students ask for it explicitly.
-- **Fit on train only:** every statistic a model uses (medians, means, encodings) is computed on the train split.
+- **Fit on train only:** every statistic a model uses (medians, means, encodings) is computed on the train split
+  (from Lab 4 on, statistics over other trips follow the stricter rule in *Features*: the month before).
 - **Runs record their lineage:** read the current snapshot ID first (`FROM lake.current_snapshot()`), then read all data with
   `AT (VERSION => <that id>)`, and write a run record to the lake with the snapshot ID, the git commit (`git rev-parse HEAD`,
   plus whether the working tree was dirty), the split definition, row counts, and the metrics per slice.
 - **Samples:** a development sample is `USING SAMPLE reservoir(n ROWS) REPEATABLE (42)` on the train split, never `LIMIT`.
   Results that go into `reports/` are computed on the full splits, not on the sample.
 
+## Features (from Lab 4 on)
+- **Booking time only.** The feature table is built with an **explicit column list**: exactly the features in the students'
+  `docs/design/lab4.md`, plus label, split and slice columns. Never `SELECT *` into features or into a model's input.
+  Columns measured during or after the trip (`fare_amount`, `extra`, `tip_amount`, `tolls_amount`, `total_amount`,
+  `congestion_surcharge`, `cbd_congestion_fee`, `store_and_fwd_flag`, the dropoff time) are never features. They appear
+  only in a separate, clearly named leakage view, and only when the students ask for a leakage run. **One exception:**
+  `trip_distance` is a feature, as the stand-in for the route distance QuoteCab's map service plans at booking (an
+  assumption the students state in their design; document it next to the feature).
+- **Pickup time stands in for booking time.** A feature computed from *other* trips may only use trips whose dropoff is
+  before the pickup time of the row (their duration was not known before).
+- **Statistics from the past only.** A statistic over other trips (medians, counts, their fallbacks) for a trip comes from the
+  **calendar month before its pickup month**: December 2025 for January trips, January for February trips. December is
+  loaded as history: through the Lab 3 rules into `clean.trips`, but in no split. Never use the trip's own month (it contains
+  the trip and the trips after it), except in the run the students build to measure exactly that leak. Fill values,
+  encoders and scalers are fitted on train and applied to validation and test. With scikit-learn's `TargetEncoder`, use `fit_transform` on train (it cross-fits) and `transform`
+  on the other splits.
+- **Weather is ETL.** The Python script flattens Open-Meteo's JSON and lands it in `raw`. TLC timestamps are New York local
+  times without a zone. Request GMT (`timeformat=unixtime`, no `timezone` parameter: Open-Meteo's `timezone` ignores daylight
+  saving time) and convert in SQL with `AT TIME ZONE 'America/New_York'`; the GMT range must cover the whole local range.
+  Observed (archive API) and forecast (historical forecast API) weather live in separate tables. Features use the **forecast** unless the students ask for the observed-weather run.
+- **Model:** scikit-learn `RandomForestRegressor` with the fixed settings in `labs/lab4.md`; no other model and no
+  hyperparameter tuning in Lab 4. Never fit it with default settings on the full train split (full-depth trees do not fit
+  into memory).
+  Load only the feature columns from DuckDB, as numeric arrays; use at most 2 jobs/threads.
+- **Runs record their features:** in addition to the Lab 3 lineage fields, a run record holds the model name, its settings and
+  the list of feature columns.
+- **Document every feature** in `docs/architecture.md`: a table with feature, source columns, *available at* and *computed on
+  which rows*, generated from the current SQL.
+
 ## Documentation duty (most important rule)
 After **every** change that adds or modifies a pipeline step, table, view, benchmark or script:
 
-1. **Update `docs/architecture.md`** with Mermaid diagrams generated from the **current code** (not from the design):
-   - `flowchart LR` for data flow: sources → raw → staging → clean → outputs.
-     Label every edge with the file or function that performs the step, e.g. `A -->|src/ingest.py: load_raw()| B`.
-   - `erDiagram` for table schemas: keys, the most important columns, and cardinalities.
-   - `sequenceDiagram` only when the order of operations matters (ingestion runs, benchmarks).
-   - Keep Mermaid syntax simple: no styling, no `classDef`, no HTML in labels, quote labels that contain special characters.
-     It must render in GitLab and in the VS Code Markdown preview.
+1. **Update `docs/architecture.md`** with diagrams of the **current code** (not of the design), as **SVG files**
+   (from Lab 4 on; Mermaid diagrams of earlier labs may stay until that part changes):
+   - Draw them with a script in `src/` (e.g. `src/figures_lab4.py`), with matplotlib or as plain SVG written from Python;
+     no tools outside the project's Python environment. Regenerate after every change, never edit an SVG by hand. Save to
+     `docs/figures/<name>.svg` and embed with `![caption](figures/<name>.svg)`.
+   - Data flow: sources → raw → staging → clean → features → outputs. Label every arrow with the file or function that
+     performs the step, e.g. `src/ingest.py: load_raw()`. Where it helps, read row counts from the warehouse or the lake
+     and say which snapshot they come from.
+   - Table schemas: keys, the most important columns, and cardinalities.
+   - The order of operations only when it matters (ingestion runs, benchmarks).
+   - Legible in GitLab and in the VS Code Markdown preview: one standalone `.svg` per diagram, text as SVG text in a common
+     sans-serif font, an explicit background (readable in light and dark mode), no text cut off or overlapping (look at
+     the rendered file).
 2. **Below each diagram, write 3–5 bullets** on design decisions and assumptions, using the vocabulary of
    *Designing ML Systems*, chapter 3: row-major vs. column-major, text vs. binary format, relational vs. document model,
    schema-on-read vs. schema-on-write, OLTP vs. OLAP, ETL vs. ELT, batch vs. stream;
-   from Lab 3 on also chapter 4: sampling, selection bias, label quality, data lineage, splits, versioning.
+   from Lab 3 on also chapter 4: sampling, selection bias, label quality, data lineage, splits, versioning;
+   from Lab 4 on also chapter 5: booking-time features, encoding, feature crossing, data leakage, point-in-time correctness,
+   statistics from the past only, feature importance, generalization.
 3. **Never drop, filter, deduplicate or cast data silently.** Every filter is listed in `docs/architecture.md`
    with the number of affected rows (computed, not guessed).
 4. **Benchmarks state their setup** next to the results: data size (rows, bytes), cold vs. warm cache, number of repetitions,
