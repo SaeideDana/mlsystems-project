@@ -73,11 +73,26 @@ Hypothesis, Follow-ups, Finding und Decision schreibt ihr selbst.
 
 ### Q2 — Are there pickups outside the requested months?
 - **Theme:** A
-- **Hypothesis** (written before the first prompt):
+- **Hypothesis** (written before the first prompt): Ja, aber sehr wenige. Zum Beispiel Fahrten, die am letzten Tag im Dezember
+  (31. Dezember) beginnen und deshalb in der Januar-Datei landen.
 - **Evidence:** Notebook-Tabelle „Theme A – Pickups outside January and February 2026“: 17 Fahrten (green 7, yellow 10), alle `vendor_id = 2`; Pickups zwischen 2025-12-27 und 2025-12-31 bzw. am 2026-03-01.
-- **Follow-ups** (what surprised you, what you asked next):
-- **Finding:**
-- **Decision:** row # in the decision table
+
+  | Pickup | Fahrten | Details |
+  |---|---|---|
+  | 2025-12-27 | 2 (green) | Dauer 12.5 und 5.9 min |
+  | 2025-12-29 | 1 (green) | Dauer 0.1 min, Distanz 0 |
+  | 2025-12-31 22:00 | 1 (green) | Dauer 0.1 min, Distanz 0 |
+  | 2025-12-31 23:57–23:59 | 6 (yellow) | 4 enden am 2026-01-01; 2 sind ein Paar mit `total_amount` −71.50 / +71.50 |
+  | 2026-03-01 00:00–10:01 | 7 (4 yellow, 3 green) | Dauer 0.0 bis 53.2 min |
+- **Follow-ups** (what surprised you, what you asked next): Überrascht haben uns die Fahrten am 1. März.
+  Danach gefragt: alle 17 Fahrten mit Pickup, Dropoff und Dauer anzeigen.
+- **Finding:** Die Hypothese stimmt nur teilweise: 6 der 17 Fahrten beginnen am 31. Dezember zwischen 23:57 und 23:59,
+  4 davon enden am 1. Januar. Die 7 Fahrten am 1. März zwischen 00:00 und 10:01 und die Fahrten am 27. und 29. Dezember
+  passen nicht zu unserer Erklärung. Wir vermuten einen Systemfehler bei Datum oder Uhrzeit (alle 17 Fahrten kommen von vendor 2).
+  Weil es nur 17 von 7,202,400 Fahrten sind, haben sie vermutlich kaum Einfluss auf die Ergebnisse.
+- **Decision:** Zeile 2 in der Decision table: **flag**. Die 17 Fahrten werden nicht gelöscht, sondern markiert.
+  So fließen sie nicht in die Mediane und das Modell ein, bleiben aber in den Daten sichtbar und zählbar.
+  Das hilft später beim Audit (R5).
 
 ### Q3 — How many trips have durations ≤ 0, over 3 hours or over 24 hours, and from which vendors?
 - **Theme:** B
@@ -233,6 +248,7 @@ One row per decision. The next lab turns each row into a cleaning rule in the pi
 | # | Finding | Evidence (figure or table) | Decision (exclude / flag / fix / keep) | Rows affected | Business reason |
 |---|---|---|---|---|---|
 | 1 | NULLs sind strukturell: Spalten fehlen je nach Taxi-Typ; Flex-Fare-/App-Fahrten haben mehrere Spalten gleichzeitig NULL | Q1, NULL-Tabelle | keep | 7,202,400 Zeilen mit mind. einer NULL; davon Flex Fare yellow 2,111,375, App-Gruppe green 10,801; keine Zeile entfernt | Löschen würde alle Flex-Fare-Fahrten entfernen, also genau die Fahrten, die QuoteCab verkauft; die Spalten sind keine Modell-Inputs (R1) |
+| 2 | 17 Fahrten mit Pickup außerhalb Jan.–Feb. 2026 (27.–31.12.2025 und 01.03.2026), alle vendor 2; vermutlich Fehler bei Datum/Uhrzeit | Q2, Tabelle der 17 Fahrten | flag | 17 (green 7, yellow 10) | Fahrten außerhalb der angefragten Monate sollen nicht in Mediane oder Modell einfließen; markieren statt löschen, damit sie beim Audit (R5) nachvollziehbar bleiben |
 
 ### Zeilenzahlen als Grundlage (vom Agenten übertragen, alle Zeilen von `staging.trips`, N = 7,202,400)
 
