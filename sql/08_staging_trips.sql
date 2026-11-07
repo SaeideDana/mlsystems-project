@@ -24,7 +24,7 @@ SELECT
     total_amount,
     congestion_surcharge,
     Airport_fee AS airport_fee,
-    CAST(NULL AS BIGINT) AS trip_type,
+    CAST(NULL AS BIGINT) AS trip_type, 
     cbd_congestion_fee
 FROM raw.yellow_trips
 

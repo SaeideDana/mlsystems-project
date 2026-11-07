@@ -31,7 +31,7 @@ Hypothesis, Follow-ups, Finding und Decision schreibt ihr selbst.
 
 ### Q1 — Which columns are NULL together? For which vendors and payment types?
 - **Theme:** A
-- **Hypothesis** (written before the first prompt):
+- **Hypothesis** tpep_pickup_datetime in green and lpep_pickup_datetime in yellow, aber die hälfte davon.
 - **Evidence:** Notebook-Tabelle „Theme A – Which columns are NULL together?“ (NULL-Muster je `service_type`, `vendor_id`, `payment_type`).
   - Alle 2,111,375 Flex-Fare-Fahrten (`payment_type = 0`, nur yellow) haben `rate_code_id` = NULL; `passenger_count` ist bei ebenfalls 2,111,375 yellow-Fahrten NULL.
   - Green: je 10,801 Fahrten mit `payment_type`, `rate_code_id` bzw. `passenger_count` = NULL.
