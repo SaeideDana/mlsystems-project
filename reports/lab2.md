@@ -96,7 +96,10 @@ Hypothesis, Follow-ups, Finding und Decision schreibt ihr selbst.
 
 ### Q3 — How many trips have durations ≤ 0, over 3 hours or over 24 hours, and from which vendors?
 - **Theme:** B
-- **Hypothesis** (written before the first prompt):
+- **Hypothesis** (written before the first prompt): Eine typische Taxifahrt in New York dauert etwa 10 bis 20 Minuten.
+  Fahrten mit Dauer ≤ 0 gibt es, aber nicht viele. Sehr lange Fahrten (über 3 bzw. 24 Stunden) kann es geben, z. B. wenn das Gerät
+  defekt ist oder bei Fahrten über Mitternacht (Einstieg 23:59, Ausstieg 00:15), die das Gerät falsch berechnet.
+  Die auffälligen Dauern kommen vermutlich von verschiedenen Vendors.
 - **Evidence:** Notebook B1 und B2.
 
   | service_type | N | min | p0.1 | p1 | p50 | p99 | p99.9 | max |
@@ -120,9 +123,30 @@ Hypothesis, Follow-ups, Finding und Decision schreibt ihr selbst.
   *„> 3 h“ enthält „> 24 h“. Summe: ≤ 0 min 85,722; > 3 h 3,554; > 24 h 72.*
 
   ![Verteilung der Fahrtdauer (log-x), N = 7,116,678; Filter: duration_min > 0, Anteil je service_type normiert](figures/lab2_B1_duration_hist.png)
-- **Follow-ups** (what surprised you, what you asked next):
-- **Finding:**
-- **Decision:** row # in the decision table
+
+  Anteil der Fahrten, deren Dropoff-Datum vom Pickup-Datum abweicht (über Mitternacht), alle Zeilen von `staging.trips`:
+
+  | Dauer | Fahrten | über Mitternacht |
+  |---|---|---|
+  | ≤ 0 min | 85,722 | 0.0 % |
+  | > 0 bis 180 min | 7,113,124 | 1.0 % |
+  | > 180 bis 1440 min | 3,482 | 42.1 % |
+  | > 1440 min | 72 | 100 % |
+- **Follow-ups** (what surprised you, what you asked next): Überrascht hat uns, dass alle Fahrten von vendor 7 (Helix) eine Dauer ≤ 0 haben.
+  Danach gefragt: Wie viele der auffälligen Fahrten gehen über Mitternacht?
+- **Finding:** Der Median von 13.67 min liegt in unserem erwarteten Bereich von 10 bis 20 Minuten. Die Verteilung hat einen langen
+  Ausläufer: 99 % der Fahrten dauern höchstens 72 min, die längste 9,265 min (ca. 6.4 Tage).
+  Dauern ≤ 0 kommen fast nur von einem Vendor: 84,946 der 85,722 Fahrten stammen von vendor 7 (Helix), und das sind 100 % seiner
+  Fahrten. Hier war unsere Hypothese falsch. Fahrten über 3 Stunden (3,554) und über 24 Stunden (72) kommen dagegen von
+  verschiedenen Vendors (vor allem 1 und 2); hier stimmte die Hypothese. 42.1 % der Fahrten zwischen 3 und 24 Stunden gehen
+  über Mitternacht (normale Fahrten: 1.0 %); das ist ein Hinweis auf unsere Mitternachts-Vermutung, aber kein Beweis,
+  weil lange Fahrten ohnehin öfter über Mitternacht gehen.
+- **Decision:** Zeilen 3–5 in der Decision table.
+  - **Helix (vendor 7): flag** (Label-Qualität). Das Gerät von Helix misst die Dauer bei 100 % der Fahrten falsch (≤ 0 min),
+    deshalb vertrauen wir diesem Label nicht. Wir markieren statt zu löschen, damit die Fahrten beim Audit (R5) nachvollziehbar bleiben.
+  - **Gültiges Label: 1 bis 180 Minuten.** Fahrten unter 1 Minute sind vermutlich storniert oder das Gerät war defekt.
+    Fahrten über 180 Minuten liegen über dem 99.9-%-Quantil (126.42 min) und sind Ausreißer, die die Auswertung verzerren:
+    mit Label 1–1440 min steigt die MAE der Zonenpaar-Regel von 5.06 auf 5.44 min. Beide Gruppen werden markiert, nicht gelöscht.
 
 ### Q4 — Which implied speeds (distance / duration) are impossible in New York?
 - **Theme:** B
@@ -249,6 +273,9 @@ One row per decision. The next lab turns each row into a cleaning rule in the pi
 |---|---|---|---|---|---|
 | 1 | NULLs sind strukturell: Spalten fehlen je nach Taxi-Typ; Flex-Fare-/App-Fahrten haben mehrere Spalten gleichzeitig NULL | Q1, NULL-Tabelle | keep | 7,202,400 Zeilen mit mind. einer NULL; davon Flex Fare yellow 2,111,375, App-Gruppe green 10,801; keine Zeile entfernt | Löschen würde alle Flex-Fare-Fahrten entfernen, also genau die Fahrten, die QuoteCab verkauft; die Spalten sind keine Modell-Inputs (R1) |
 | 2 | 17 Fahrten mit Pickup außerhalb Jan.–Feb. 2026 (27.–31.12.2025 und 01.03.2026), alle vendor 2; vermutlich Fehler bei Datum/Uhrzeit | Q2, Tabelle der 17 Fahrten | flag | 17 (green 7, yellow 10) | Fahrten außerhalb der angefragten Monate sollen nicht in Mediane oder Modell einfließen; markieren statt löschen, damit sie beim Audit (R5) nachvollziehbar bleiben |
+| 3 | Alle Fahrten von vendor 7 (Helix) haben Dauer ≤ 0 min | Q3, Tabelle nach Vendor | flag (Label-Qualität) | 84,946 (alle yellow) | Defektes Gerät: das Label ist nicht vertrauenswürdig; markieren statt löschen für das Audit (R5) |
+| 4 | Dauer unter 1 min (ohne Helix) | Q3, Quantile; Zeilenzahlen unten | flag (Label-Qualität) | 74,815 (Dauer ≤ 0: 776; 0 bis < 1 min: 74,039) | Vermutlich stornierte Fahrten oder defekte Geräte, kein echtes Label für eine Fahrtdauer |
+| 5 | Dauer über 180 min | Q3, Quantile und Vendor-Tabelle | flag (Label-Qualität) | 3,554 (green 271, yellow 3,283) | Über dem 99.9-%-Quantil (126.42 min); Ausreißer verzerren die Auswertung (MAE 5.06 → 5.44 min bei Label 1–1440 min) |
 
 ### Zeilenzahlen als Grundlage (vom Agenten übertragen, alle Zeilen von `staging.trips`, N = 7,202,400)
 
