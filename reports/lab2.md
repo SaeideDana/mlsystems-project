@@ -150,7 +150,9 @@ Hypothesis, Follow-ups, Finding und Decision schreibt ihr selbst.
 
 ### Q4 — Which implied speeds (distance / duration) are impossible in New York?
 - **Theme:** B
-- **Hypothesis** (written before the first prompt):
+- **Hypothesis** (written before the first prompt): Eine normale Taxifahrt in New York hat etwa 20 bis 30 km/h (ca. 12 bis 19 mph).
+  Ab etwa 60 km/h (ca. 37 mph) halten wir die Geschwindigkeit für unmöglich. Fahrten mit Distanz 0, aber Dauer > 0 kann es geben,
+  z. B. wenn das Gerät defekt ist.
 - **Evidence:** Notebook B3 (nur Dauer > 0, N = 7,116,678). `trip_distance` nur als Plausibilitätscheck, nicht als Feature (R1).
 
   | service_type | N | p0.1 | p1 | p50 | p99 | p99.9 | max |
@@ -162,9 +164,30 @@ Hypothesis, Follow-ups, Finding und Decision schreibt ihr selbst.
   *Geschwindigkeit in mph.* `trip_distance = 0` bei Dauer > 0: 249,561 Fahrten (yellow vendor 2: 228,317). Geschwindigkeit > 80 mph (vorläufige Grenze `MAX_SPEED`): 1,931 Fahrten.
 
   ![Implizite Geschwindigkeit (log-x), N = 6,867,117; Filter: duration_min > 0, speed_mph > 0, Anteil je service_type normiert](figures/lab2_B3_speed_hist.png)
-- **Follow-ups** (what surprised you, what you asked next):
-- **Finding:**
-- **Decision:** row # in the decision table
+
+  Fahrten über verschiedenen Geschwindigkeitsgrenzen (Dauer > 0): > 60 km/h (37.28 mph): 44,262; > 80 km/h: 4,724;
+  > 100 km/h: 2,486; > 80 mph (≈ 129 km/h): 1,931.
+
+  `trip_distance = 0` bei Dauer > 0, nach Vendor:
+
+  | service_type | vendor | Fahrten | Median-Dauer (min) | davon im Label 1–180 min |
+  |---|---|---|---|---|
+  | yellow | 2 Curb Mobility | 228,317 | 14.4 | 191,105 |
+  | yellow | 1 Creative Mobile | 18,611 | 0.5 | 7,225 |
+  | green | 2 Curb Mobility | 2,063 | 0.2 | 704 |
+  | green | 1 Creative Mobile | 570 | 9.1 | 490 |
+- **Follow-ups** (what surprised you, what you asked next): Überrascht hat uns, dass die Fahrten mit Distanz 0 je nach Vendor
+  sehr unterschiedlich lang sind. Danach gefragt: Median-Dauer der Fahrten mit Distanz 0 nach Vendor; Anzahl Fahrten über 60, 80 und 100 km/h.
+- **Finding:** Die typische Geschwindigkeit ist niedriger als erwartet: Median ca. 14.5 km/h (9.03 mph) statt 20 bis 30 km/h.
+  Unsere Grenze von 60 km/h ist zu streng: 44,262 Fahrten sind schneller, und das 99-%-Quantil liegt schon bei ca. 56 km/h.
+  Auf Highways (z. B. zum Flughafen) sind höhere Geschwindigkeiten möglich. Unmöglich sind dagegen Werte wie das Maximum von
+  4.8 Mio. mph. Bei Distanz 0 gibt es zwei Arten von Fahrten: bei yellow vendor 1 (Median 0.5 min) sehen sie aus wie stornierte
+  Fahrten, bei yellow vendor 2 (Median 14.4 min) wie echte Fahrten, bei denen nur die Distanz nicht gespeichert wurde.
+- **Decision:** Zeilen 6 und 7 in der Decision table.
+  - **Geschwindigkeit > 80 mph (≈ 129 km/h): flag** (Label-Qualität). Diese Grenze ist ganz sicher unmöglich;
+    sie wurde auch im Notebook vorläufig verwendet.
+  - **Distanz 0: keep.** Die Distanz ist kein Modell-Input (das wäre Leakage), eine fehlende Distanz schadet dem Label also nicht.
+    Die kurzen Fahrten mit Distanz 0 (z. B. yellow vendor 1, Median 0.5 min) werden ohnehin von der Regel „unter 1 min“ (Zeile 4) markiert.
 
 ### Q5 — How do Flex Fare trips differ from metered trips in share, pickup borough and median duration?
 - **Theme:** C
@@ -276,6 +299,8 @@ One row per decision. The next lab turns each row into a cleaning rule in the pi
 | 3 | Alle Fahrten von vendor 7 (Helix) haben Dauer ≤ 0 min | Q3, Tabelle nach Vendor | flag (Label-Qualität) | 84,946 (alle yellow) | Defektes Gerät: das Label ist nicht vertrauenswürdig; markieren statt löschen für das Audit (R5) |
 | 4 | Dauer unter 1 min (ohne Helix) | Q3, Quantile; Zeilenzahlen unten | flag (Label-Qualität) | 74,815 (Dauer ≤ 0: 776; 0 bis < 1 min: 74,039) | Vermutlich stornierte Fahrten oder defekte Geräte, kein echtes Label für eine Fahrtdauer |
 | 5 | Dauer über 180 min | Q3, Quantile und Vendor-Tabelle | flag (Label-Qualität) | 3,554 (green 271, yellow 3,283) | Über dem 99.9-%-Quantil (126.42 min); Ausreißer verzerren die Auswertung (MAE 5.06 → 5.44 min bei Label 1–1440 min) |
+| 6 | Implizite Geschwindigkeit über 80 mph (≈ 129 km/h) | Q4, Geschwindigkeits-Quantile | flag (Label-Qualität) | 1,931 (green 295, yellow 1,636); davon nicht schon durch Zeilen 3–5 markiert: 992 | Ganz sicher unmögliche Geschwindigkeit: Distanz oder Zeit ist falsch, dem Label vertrauen wir nicht |
+| 7 | `trip_distance = 0` bei Dauer > 0 | Q4, Tabelle Distanz 0 nach Vendor | keep | 249,561; davon im Label 1–180 min: 199,524 | Distanz ist kein Modell-Input (Leakage); kurze Fahrten mit Distanz 0 werden schon durch Zeile 4 markiert |
 
 ### Zeilenzahlen als Grundlage (vom Agenten übertragen, alle Zeilen von `staging.trips`, N = 7,202,400)
 
