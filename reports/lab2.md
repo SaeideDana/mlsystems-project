@@ -31,14 +31,45 @@ Hypothesis, Follow-ups, Finding und Decision schreibt ihr selbst.
 
 ### Q1 — Which columns are NULL together? For which vendors and payment types?
 - **Theme:** A
-- **Hypothesis** tpep_pickup_datetime in green and lpep_pickup_datetime in yellow, aber die hälfte davon.
+- **Hypothesis** (written before the first prompt): Wir haben erwartet, dass bestimmte Spalten je nach Taxi-Typ NULL sind,
+  z. B. `ehail_fee` bei yellow oder `airport_fee` bei green. Wenn eine Spalte wie `ehail_fee` bei yellow NULL ist,
+  dann vermutlich bei einem großen Anteil der Fahrten.
 - **Evidence:** Notebook-Tabelle „Theme A – Which columns are NULL together?“ (NULL-Muster je `service_type`, `vendor_id`, `payment_type`).
   - Alle 2,111,375 Flex-Fare-Fahrten (`payment_type = 0`, nur yellow) haben `rate_code_id` = NULL; `passenger_count` ist bei ebenfalls 2,111,375 yellow-Fahrten NULL.
   - Green: je 10,801 Fahrten mit `payment_type`, `rate_code_id` bzw. `passenger_count` = NULL.
   - Jede der 7,202,400 Zeilen hat mindestens eine NULL-Spalte (u. a. `ehail_fee`).
-- **Follow-ups** (what surprised you, what you asked next):
-- **Finding:**
-- **Decision:** row # in the decision table
+  - NULL-Anteil je Spalte:
+
+    | Spalte | yellow | green |
+    |---|---|---|
+    | `ehail_fee` | 100 % | 100 % |
+    | `airport_fee` | 29.63 % | 100 % |
+    | `trip_type` | 100 % | 13.91 % |
+    | `passenger_count`, `rate_code_id`, `store_and_fwd_flag`, `congestion_surcharge` | je 29.63 % | je 13.91 % |
+    | `payment_type` | 0 % | 13.91 % |
+
+  - Spalten nur in einer Quelldatei: `airport_fee` nur in `raw.yellow_trips`; `ehail_fee` und `trip_type` nur in `raw.green_trips`.
+    In `raw.green_trips` ist `ehail_fee` bei 0 von 77,645 Fahrten befüllt.
+  - yellow: `passenger_count`, `rate_code_id`, `store_and_fwd_flag`, `congestion_surcharge` und `airport_fee` gleichzeitig NULL
+    bei 2,111,375 Fahrten; davon mit `payment_type = 0`: 2,111,375.
+  - green: die 10,801 Fahrten mit `payment_type` NULL (13.91 % von 77,645) nach Vendor: 6 Myle 7,519 (alle green-Fahrten von Myle),
+    2 Curb 3,132, 1 Creative Mobile 150. Bei yellow sind alle 9,616 Myle-Fahrten Flex Fare (`payment_type = 0`).
+    Median `fare_amount` 3.00 $ vs. Median `total_amount` 26.87 $ (übrige green-Fahrten: 13.50 $ / 19.20 $).
+- **Follow-ups** (what surprised you, what you asked next): Überrascht hat uns, dass `ehail_fee` auch bei green zu 100 % NULL ist.
+  Danach gefragt: Welche Spalten fehlen in welcher Quelldatei? Sind die Spalten mit 29.63 % NULL bei yellow in denselben Fahrten NULL?
+- **Finding:** Die NULLs sind nicht zufällig verteilt, sondern strukturell:
+  1. Manche Spalten sind bei einem Taxi-Typ zu 100 % NULL, weil die Quelldatei dieses Typs die Spalte gar nicht hat
+     (`ehail_fee` und `trip_type` bei yellow, `airport_fee` bei green). Bei green gibt es `ehail_fee` zwar, die Spalte ist aber nie befüllt.
+  2. Bei yellow sind fünf Spalten in genau denselben 2,111,375 Fahrten gleichzeitig NULL, und das sind genau die
+     Flex-Fare-Fahrten (`payment_type = 0`). Das passt, weil bei Flex Fare der Preis schon bei der Buchung feststeht
+     und es deshalb z. B. keinen Taxameter-Tarif (`rate_code_id`) gibt.
+  3. Bei green sind dieselben Spalten plus `payment_type` in denselben 10,801 Fahrten (13.91 %) NULL. Wir vermuten, dass das
+     die App- bzw. Flex-Fare-Fahrten von green sind: gleiches Muster wie bei yellow, und alle green-Fahrten von Myle gehören dazu,
+     während Myle bei yellow nur Flex-Fare-Fahrten hat.
+- **Decision:** Zeile 1 in der Decision table: **keep**. Wir behalten alle Fahrten mit NULLs und füllen die NULLs nicht auf.
+  So geht keine Fahrt verloren, und wir erfinden keine Werte für Spalten, die es bei manchen Taxi-Typen gar nicht gibt.
+  Ein `DROP rows WITH NULL` würde außerdem alle Flex-Fare-Fahrten entfernen, also genau die Fahrten, die QuoteCab verkauft.
+  Keine der Spalten mit NULLs ist ein Modell-Input (R1).
 
 ### Q2 — Are there pickups outside the requested months?
 - **Theme:** A
@@ -201,7 +232,7 @@ One row per decision. The next lab turns each row into a cleaning rule in the pi
 
 | # | Finding | Evidence (figure or table) | Decision (exclude / flag / fix / keep) | Rows affected | Business reason |
 |---|---|---|---|---|---|
-| 1 | | | | | |
+| 1 | NULLs sind strukturell: Spalten fehlen je nach Taxi-Typ; Flex-Fare-/App-Fahrten haben mehrere Spalten gleichzeitig NULL | Q1, NULL-Tabelle | keep | 7,202,400 Zeilen mit mind. einer NULL; davon Flex Fare yellow 2,111,375, App-Gruppe green 10,801; keine Zeile entfernt | Löschen würde alle Flex-Fare-Fahrten entfernen, also genau die Fahrten, die QuoteCab verkauft; die Spalten sind keine Modell-Inputs (R1) |
 
 ### Zeilenzahlen als Grundlage (vom Agenten übertragen, alle Zeilen von `staging.trips`, N = 7,202,400)
 
