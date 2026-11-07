@@ -165,7 +165,7 @@ Hypothesis, Follow-ups, Finding und Decision schreibt ihr selbst.
 
   ![Implizite Geschwindigkeit (log-x), N = 6,867,117; Filter: duration_min > 0, speed_mph > 0, Anteil je service_type normiert](figures/lab2_B3_speed_hist.png)
 
-  Fahrten über verschiedenen Geschwindigkeitsgrenzen (Dauer > 0): > 60 km/h (37.28 mph): 44,262; > 80 km/h: 4,724;
+  Fahrten über verschiedenen Geschwindigkeitsgrenzen (Dauer > 0): > 60 km/h (37.28 mph): 44,245; > 80 km/h: 4,724;
   > 100 km/h: 2,486; > 80 mph (≈ 129 km/h): 1,931.
 
   `trip_distance = 0` bei Dauer > 0, nach Vendor:
@@ -179,7 +179,7 @@ Hypothesis, Follow-ups, Finding und Decision schreibt ihr selbst.
 - **Follow-ups** (what surprised you, what you asked next): Überrascht hat uns, dass die Fahrten mit Distanz 0 je nach Vendor
   sehr unterschiedlich lang sind. Danach gefragt: Median-Dauer der Fahrten mit Distanz 0 nach Vendor; Anzahl Fahrten über 60, 80 und 100 km/h.
 - **Finding:** Die typische Geschwindigkeit ist niedriger als erwartet: Median ca. 14.5 km/h (9.03 mph) statt 20 bis 30 km/h.
-  Unsere Grenze von 60 km/h ist zu streng: 44,262 Fahrten sind schneller, und das 99-%-Quantil liegt schon bei ca. 56 km/h.
+  Unsere Grenze von 60 km/h ist zu streng: 44,245 Fahrten sind schneller, und das 99-%-Quantil liegt schon bei ca. 56 km/h.
   Auf Highways (z. B. zum Flughafen) sind höhere Geschwindigkeiten möglich. Unmöglich sind dagegen Werte wie das Maximum von
   4.8 Mio. mph. Bei Distanz 0 gibt es zwei Arten von Fahrten: bei yellow vendor 1 (Median 0.5 min) sehen sie aus wie stornierte
   Fahrten, bei yellow vendor 2 (Median 14.4 min) wie echte Fahrten, bei denen nur die Distanz nicht gespeichert wurde.
