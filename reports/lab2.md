@@ -290,11 +290,52 @@ Hypothesis, Follow-ups, Finding und Decision schreibt ihr selbst.
 
 ### Q7 — How good is the current rule (R2), and where is it worst?
 - **Theme:** D
-- **Hypothesis** (written before the first prompt):
+- **Hypothesis** (written before the first prompt): Die MAE der Regel liegt bei etwa 2.5 Minuten. Der Zonenpaar-Median ist
+  vermutlich besser als ein einziger globaler Median. Am schlechtesten ist die Regel bei Negotiated fare, weil dort die Zeit
+  nicht festgelegt ist (zu den Boroughs hatten wir keine Erwartung). Die Regel funktioniert nicht immer gut, weil sich die
+  Dauern mit der Jahreszeit ändern: z. B. im Dezember vor Neujahr volle Straßen und mehr Verkehr, ähnlich im Sommer,
+  im Oktober und November eher kürzere Dauern. Ein Median aus dem Vormonat kann deshalb danebenliegen.
 - **Evidence:** Notebook D1–D3, Tabellen in „The rule to beat“ unten, Abbildung `lab2_D2_rule_mae_by_borough.png`.
-- **Follow-ups** (what surprised you, what you asked next):
-- **Finding:**
-- **Decision:** row # in the decision table
+
+  Zonenpaar-Regel nach Rate-Code-Gruppe und Fahrtart (Notebook D2b; Februar, Label 1–180 min):
+
+  | Slice | Fahrten (Feb.) | MAE Zonenpaar (min) | MAE ($) | mittlerer Fehler (min) | MAE globaler Median (min) |
+  |---|---|---|---|---|---|
+  | 99 unbekannt | 99,914 | 18.16 | 12.71 | −13.09 | 37.29 |
+  | 4 Nassau/Westchester | 7,091 | 15.22 | 10.66 | −6.93 | 26.62 |
+  | 2/3 Flughafen (JFK, Newark) | 75,473 | 11.58 | 8.10 | −5.36 | 35.51 |
+  | 5 Negotiated fare | 13,620 | 9.28 | 6.49 | −2.06 | 18.38 |
+  | leer (Flex Fare, green App-Fahrten) | 1,025,989 | 4.71 | 3.30 | −1.39 | 8.05 |
+  | 1 Standard | 2,138,698 | 4.33 | 3.03 | −1.79 | 7.39 |
+  | **Flex Fare** | 1,020,617 | 4.68 | 3.28 | −1.37 | 7.99 |
+  | **übrige Fahrten** | 2,340,168 | 5.23 | 3.66 | −2.41 | 9.72 |
+
+  Januar vs. Februar (Notebook D2c; Label 1–180 min):
+
+  | Pickup-Monat | Fahrten | Median Dauer (min) | Mittelwert Dauer (min) |
+  |---|---|---|---|
+  | 2026-01 | 3,678,288 | 13.62 | 17.20 |
+  | 2026-02 | 3,360,785 | 14.28 | 17.86 |
+
+  Auf denselben Zonenpaaren (7,250 Paare mit je mind. 30 Fahrten pro Monat): Februar-Median minus Januar-Median,
+  gewichtet mit den Februar-Fahrten: +0.84 min; in 80.91 % der Zonenpaare dauert der Februar länger.
+- **Follow-ups** (what surprised you, what you asked next): Danach gefragt: Wie gut ist die Regel bei Negotiated fare und den
+  anderen Rate Codes? Dauern die Fahrten im Februar länger als im Januar?
+- **Finding:** Die Regel ist schlechter als erwartet: Die MAE des Zonenpaar-Medians liegt bei 5.06 min (3.54 $), nicht bei 2.5 min.
+  Sie ist aber deutlich besser als ein einziger globaler Median (9.20 min). Negotiated fare ist nicht der schlechteste Slice
+  (MAE 9.28 min); am schlechtesten ist Rate Code 99 „unbekannt“ (18.16 min). Bei den Boroughs ist Staten Island am schlechtesten
+  (13.74 min), aber mit nur 414 Fahrten; die Bronx (12.72 min, 35,075 Fahrten) ist das verlässlichere Beispiel. Manhattan ist am
+  besten (4.37 min). Unsere Vermutung, dass sich die Dauern mit der Zeit ändern, stimmt: Auf denselben Zonenpaaren dauern
+  Februar-Fahrten im Mittel 0.84 min länger als Januar-Fahrten. Deshalb schätzt die Regel mit dem Januar-Median die Dauer im
+  Februar zu kurz (mittlerer Fehler in allen Boroughs negativ). Für QuoteCab heißt das: zu niedrige Preise, und Fahrer lehnen ab.
+- **Decision:** Zeilen 12–14 in der Decision table.
+  - **Baseline:** Jedes spätere Modell muss die Zonenpaar-Regel schlagen: MAE 5.06 min (3.54 $) auf Februar, Label 1–180 min.
+  - **Pflicht-Slices:** Jedes Modell wird zusätzlich nach Pickup-Borough, nach Taxi-Typ und nach Flex Fare / übrige Fahrten
+    ausgewertet. Borough: R3 verlangt, dass in keinem Borough systematisch zu viel oder zu wenig berechnet wird, und die Bronx ist
+    fast dreimal so schlecht wie Manhattan. Taxi-Typ: R3 verlangt guten Service für yellow und green, und green hat viel weniger Fahrten.
+    Flex Fare: das sind genau die Fahrten, die QuoteCab verkauft (Q5).
+  - **Label-Definition:** Wir bleiben bei 1–180 min und schreiben die Definition neben jede MAE, weil sich die MAE mit der
+    Definition ändert (5.06 / 5.44 / 5.46 min).
 
 ## The rule to beat (theme D)
 
@@ -332,7 +373,10 @@ Label-Definition vs. MAE (Notebook D3):
 | 1–1440 min | 3,362,411 | 9.57 | 5.44 | 3.81 |
 | alles > 0 min | 3,396,609 | 9.64 | 5.46 | 3.82 |
 
-**Interpretation:**
+**Interpretation:** Die Zonenpaar-Regel halbiert den Fehler gegenüber dem globalen Median (5.06 statt 9.20 min), ist aber
+in den Außenbezirken viel schlechter als in Manhattan (Bronx 12.72 vs. 4.37 min) und schätzt überall zu kurz, weil Februar-Fahrten
+länger dauern als Januar-Fahrten. Die Zahl hängt von der Label-Definition ab; deshalb gilt für alle Vergleiche Label 1–180 min
+(Details: Q7, Finding und Decision).
 
 ## Decision table
 
@@ -351,6 +395,9 @@ One row per decision. The next lab turns each row into a cleaning rule in the pi
 | 9 | Negotiated fare (Rate Code 5): Median 1.6 min, zwei Arten von Fahrten (sehr kurz und lang) | Q6, Rate-Code-Tabellen | flag (Scope) | 61,194 (green 3,303, yellow 57,891); davon nicht schon durch Zeilen 3–5 markiert: 30,895 | Der Preis wird nicht nach der Zeit berechnet; QuoteCab braucht aber die Zeit für seinen Preis |
 | 10 | Flughafenfahrten (JFK, Newark) dauern deutlich länger (Median JFK 46.1 min) | Q6, Rate-Code-Tabellen | keep | 175,310 (green 216, yellow 175,094) | QuoteCab zeigt auch die Ankunftszeit, dafür braucht man die Dauer auch bei Flughafenfahrten |
 | 11 | Rate Code 99 („unbekannt“) sieht aus wie JFK (Median 46.5 min) | Q6, Rate-Code-Tabellen | keep | 211,761 (green 2, yellow 211,759) | Die Dauern sehen normal aus; `rate_code_id` ist kein Modell-Input |
+| 12 | Zonenpaar-Regel (R2): MAE 5.06 min, globaler Median 9.20 min | Q7, D1 | Baseline festlegen: 5.06 min (3.54 $), Label 1–180 min | 3,360,785 Februar-Fahrten in der Auswertung; keine Zeile entfernt | Ein Modell wird nur eingesetzt, wenn es die aktuelle Regel auf zukünftigen Fahrten schlägt (R2) |
+| 13 | MAE je Borough sehr unterschiedlich (Manhattan 4.37, Bronx 12.72 min); Flex Fare 4.68 vs. übrige 5.23 min | Q7, D2 und D2b | Pflicht-Slices: Pickup-Borough, Taxi-Typ, Flex Fare / übrige | alle ausgewerteten Fahrten; keine Zeile entfernt | R3: kein Borough und kein Taxi-Typ darf systematisch zu teuer oder zu billig sein; Flex Fare sind die Fahrten, die QuoteCab verkauft |
+| 14 | MAE hängt von der Label-Definition ab (5.06 / 5.44 / 5.46 min) | Q7, D3 | Label 1–180 min festlegen und neben jeder MAE angeben | Fahrten außerhalb des Labels: siehe Zeilen 3–5 | Ergebnisse sind nur vergleichbar, wenn alle Modelle dasselbe Label verwenden |
 
 ### Zeilenzahlen als Grundlage (vom Agenten übertragen, alle Zeilen von `staging.trips`, N = 7,202,400)
 
