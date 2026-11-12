@@ -100,17 +100,24 @@ Hypothesis, Follow-ups, Finding und Decision schreibt ihr selbst.
   Fahrten mit Dauer ≤ 0 gibt es, aber nicht viele. Sehr lange Fahrten (über 3 bzw. 24 Stunden) kann es geben, z. B. wenn das Gerät
   defekt ist oder bei Fahrten über Mitternacht (Einstieg 23:59, Ausstieg 00:15), die das Gerät falsch berechnet.
   Die auffälligen Dauern kommen vermutlich von verschiedenen Vendors.
-- **Evidence:** Notebook B1 und B2.
+- **Evidence:** Notebook B1, B2 und B2b. Dauer = Dropoff-Zeit − Pickup-Zeit, in Minuten.
 
-  | service_type | N | min | p0.1 | p1 | p50 | p99 | p99.9 | max |
+  **Tabelle 1 – Wie lange dauern die Fahrten?** (Notebook B1; alle 7,202,400 Zeilen, keine Filter)
+
+  | Taxi-Typ | Fahrten | Minimum (min) | 0.1-%-Quantil (min) | 1-%-Quantil (min) | Median (min) | 99-%-Quantil (min) | 99.9-%-Quantil (min) | Maximum (min) |
   |---|---|---|---|---|---|---|---|---|
   | alle | 7,202,400 | −11.70 | 0.00 | 0.00 | 13.67 | 72.07 | 126.42 | 9,265.15 |
   | green | 77,645 | −10.18 | 0.02 | 0.07 | 13.08 | 82.71 | 1,408.25 | 1,439.80 |
   | yellow | 7,124,755 | −11.70 | 0.00 | 0.00 | 13.68 | 71.98 | 125.38 | 9,265.15 |
 
-  *Dauer in Minuten (dropoff − pickup), alle Zeilen, keine Filter.*
+  *So liest man die Tabelle:* **Minimum** = kürzeste Fahrt, **Maximum** = längste Fahrt. **x-%-Quantil** = x % der Fahrten
+  dauern höchstens so lange. Beispiel: 99-%-Quantil = 72.07 min heißt, 99 % der Fahrten dauern höchstens 72.07 min.
+  Das **50-%-Quantil ist der Median**: die Hälfte der Fahrten ist kürzer, die Hälfte länger.
+  Ein negatives Minimum heißt: der Dropoff liegt vor dem Pickup. Das Maximum 9,265.15 min sind etwa 6.4 Tage.
 
-  | service_type | vendor | n_trips | ≤ 0 min | > 3 h | > 24 h |
+  **Tabelle 2 – Auffällige Dauern je Vendor** (Notebook B2; Anzahl Fahrten, alle Zeilen)
+
+  | Taxi-Typ | Vendor | Fahrten gesamt | Dauer ≤ 0 min | Dauer > 180 min (3 h) | Dauer > 1440 min (24 h) |
   |---|---|---|---|---|---|
   | green | 1 Creative Mobile | 7,428 | 17 | 0 | 0 |
   | green | 2 Curb Mobility | 62,698 | 36 | 266 | 0 |
@@ -120,18 +127,28 @@ Hypothesis, Follow-ups, Finding und Decision schreibt ihr selbst.
   | yellow | 6 Myle | 9,616 | 0 | 7 | 1 |
   | yellow | 7 Helix | 84,946 | 84,946 (100 %) | 0 | 0 |
 
-  *„> 3 h“ enthält „> 24 h“. Summe: ≤ 0 min 85,722; > 3 h 3,554; > 24 h 72.*
+  *„Dauer > 180 min“ enthält auch die Fahrten mit „Dauer > 1440 min“. Summen über alle Vendors: ≤ 0 min: 85,722;
+  > 180 min: 3,554; > 1440 min: 72.*
+
+  **Abbildung – Verteilung der Dauer** (Notebook B1):
 
   ![Verteilung der Fahrtdauer (log-x), N = 7,116,678; Filter: duration_min > 0, Anteil je service_type normiert](figures/lab2_B1_duration_hist.png)
 
-  Anteil der Fahrten, deren Dropoff-Datum vom Pickup-Datum abweicht (über Mitternacht), alle Zeilen von `staging.trips`:
+  *So liest man die Abbildung:* x-Achse = Dauer in Minuten auf einer log-Skala: jeder beschriftete Strich ist 10-mal so viel
+  wie der vorige (0.1, 1, 10, 100, 1000 min). y-Achse = Anteil der Fahrten in jedem schmalen Balken, für green und yellow
+  getrennt (jede Linie summiert sich zu 1). Die gestrichelten Linien markieren 1 min, 3 h und 24 h. Nur Fahrten mit Dauer > 0,
+  weil eine log-Skala 0 und negative Werte nicht zeigen kann.
 
-  | Dauer | Fahrten | über Mitternacht |
+  **Tabelle 3 – Wie viele Fahrten gehen über Mitternacht?** (Notebook B2b; alle Zeilen)
+
+  | Dauer | Fahrten | davon über Mitternacht (%) |
   |---|---|---|
-  | ≤ 0 min | 85,722 | 0.0 % |
-  | > 0 bis 180 min | 7,113,124 | 1.0 % |
-  | > 180 bis 1440 min | 3,482 | 42.1 % |
-  | > 1440 min | 72 | 100 % |
+  | ≤ 0 min | 85,722 | 0.0 |
+  | > 0 bis 180 min | 7,113,124 | 1.0 |
+  | > 180 bis 1440 min | 3,482 | 42.1 |
+  | > 1440 min | 72 | 100.0 |
+
+  *„Über Mitternacht“ = das Dropoff-Datum ist ein anderer Tag als das Pickup-Datum.*
 - **Follow-ups** (what surprised you, what you asked next): Überrascht hat uns, dass alle Fahrten von vendor 7 (Helix) eine Dauer ≤ 0 haben.
   Danach gefragt: Wie viele der auffälligen Fahrten gehen über Mitternacht?
 - **Finding:** Der Median von 13.67 min liegt in unserem erwarteten Bereich von 10 bis 20 Minuten. Die Verteilung hat einen langen
@@ -153,29 +170,59 @@ Hypothesis, Follow-ups, Finding und Decision schreibt ihr selbst.
 - **Hypothesis** (written before the first prompt): Eine normale Taxifahrt in New York hat etwa 20 bis 30 km/h (ca. 12 bis 19 mph).
   Ab etwa 60 km/h (ca. 37 mph) halten wir die Geschwindigkeit für unmöglich. Fahrten mit Distanz 0, aber Dauer > 0 kann es geben,
   z. B. wenn das Gerät defekt ist.
-- **Evidence:** Notebook B3 (nur Dauer > 0, N = 7,116,678). `trip_distance` nur als Plausibilitätscheck, nicht als Feature (R1).
+- **Evidence:** Notebook B3 bis B3e. Nur Fahrten mit Dauer > 0 (N = 7,116,678).
+  Geschwindigkeit = `trip_distance` (Meilen) ÷ Dauer (Stunden), in mph (Meilen pro Stunde); 1 mph = 1.609 km/h.
+  `trip_distance` dient hier nur als Plausibilitätscheck für das Label, nicht als Modell-Input (R1).
 
-  | service_type | N | p0.1 | p1 | p50 | p99 | p99.9 | max |
+  **Tabelle 1 – Wie schnell sind die Fahrten?** (Notebook B3; alle Werte in mph)
+
+  | Taxi-Typ | Fahrten | 0.1-%-Quantil | 1-%-Quantil | Median | 99-%-Quantil | 99.9-%-Quantil | Maximum |
   |---|---|---|---|---|---|---|---|
-  | alle | 7,116,678 | 0.0 | 0.0 | 9.03 | 34.68 | 46.76 | 4,816,614.80 |
-  | green | 77,591 | 0.0 | 0.0 | 9.46 | 34.11 | 817.95 | 980,895.93 |
-  | yellow | 7,039,087 | 0.0 | 0.0 | 9.02 | 34.68 | 46.48 | 4,816,614.80 |
+  | alle | 7,116,678 | 0.00 | 0.00 | 9.03 | 34.68 | 46.76 | 4,816,614.80 |
+  | green | 77,591 | 0.00 | 0.00 | 9.46 | 34.11 | 817.95 | 980,895.93 |
+  | yellow | 7,039,087 | 0.00 | 0.00 | 9.02 | 34.68 | 46.48 | 4,816,614.80 |
 
-  *Geschwindigkeit in mph.* `trip_distance = 0` bei Dauer > 0: 249,561 Fahrten (yellow vendor 2: 228,317). Geschwindigkeit > 80 mph (vorläufige Grenze `MAX_SPEED`): 1,931 Fahrten.
+  *Die Quantile liest man wie in Q3: z. B. 99 % der Fahrten sind höchstens 34.68 mph schnell. Die 0.00 bei den kleinen
+  Quantilen kommen von Fahrten mit Distanz 0 (Tabelle 4).*
+
+  **Tabelle 2 – Dieselben Kennzahlen für alle Fahrten, in mph und km/h** (Notebook B3b)
+
+  | Kennzahl | mph | km/h |
+  |---|---|---|
+  | Median | 9.03 | 14.53 |
+  | 99-%-Quantil | 34.68 | 55.81 |
+  | 99.9-%-Quantil | 46.76 | 75.25 |
+  | Maximum | 4,816,614.80 | 7,751,590.13 |
+
+  **Abbildung – Verteilung der Geschwindigkeit** (Notebook B3):
 
   ![Implizite Geschwindigkeit (log-x), N = 6,867,117; Filter: duration_min > 0, speed_mph > 0, Anteil je service_type normiert](figures/lab2_B3_speed_hist.png)
 
-  Fahrten über verschiedenen Geschwindigkeitsgrenzen (Dauer > 0): > 60 km/h (37.28 mph): 44,245; > 80 km/h: 4,724;
-  > 100 km/h: 2,486; > 80 mph (≈ 129 km/h): 1,931.
+  *So liest man die Abbildung:* x-Achse = Geschwindigkeit auf einer log-Skala. Unter jeder Zehnerpotenz steht derselbe Wert
+  in mph und in km/h, z. B. 10² = 100 mph = 161 km/h (100 × 1.609). y-Achse = Anteil der Fahrten pro schmalem Balken, für
+  green und yellow getrennt. Rote Linie = Grenze 80 mph (≈ 129 km/h). Fahrten mit Geschwindigkeit 0 (Distanz 0) fehlen,
+  weil eine log-Skala 0 nicht zeigen kann; deshalb ist N hier 6,867,117.
 
-  `trip_distance = 0` bei Dauer > 0, nach Vendor:
+  **Tabelle 3 – Wie viele Fahrten sind schneller als eine Grenze?** (Notebook B3c)
 
-  | service_type | vendor | Fahrten | Median-Dauer (min) | davon im Label 1–180 min |
+  | Grenze | Grenze in mph | Grenze in km/h | Fahrten schneller als die Grenze |
+  |---|---|---|---|
+  | 60 km/h | 37.28 | 60.00 | 44,245 |
+  | 80 km/h | 49.71 | 80.00 | 4,724 |
+  | 100 km/h | 62.14 | 100.00 | 2,486 |
+  | 80 mph | 80.00 | 128.75 | 1,931 |
+
+  **Tabelle 4 – Fahrten mit Distanz 0, aber Dauer > 0, je Vendor** (Notebook B3d)
+
+  | Taxi-Typ | Vendor | Fahrten mit Distanz 0 | Median-Dauer dieser Fahrten (min) | davon im Label 1–180 min |
   |---|---|---|---|---|
-  | yellow | 2 Curb Mobility | 228,317 | 14.4 | 191,105 |
-  | yellow | 1 Creative Mobile | 18,611 | 0.5 | 7,225 |
-  | green | 2 Curb Mobility | 2,063 | 0.2 | 704 |
-  | green | 1 Creative Mobile | 570 | 9.1 | 490 |
+  | yellow | 2 Curb Mobility | 228,317 | 14.38 | 191,105 |
+  | yellow | 1 Creative Mobile | 18,611 | 0.50 | 7,225 |
+  | green | 2 Curb Mobility | 2,063 | 0.23 | 704 |
+  | green | 1 Creative Mobile | 570 | 9.07 | 490 |
+  | **Summe** | | **249,561** | | **199,524** |
+
+  *Kurze Median-Dauer (unter 1 min): sieht aus wie stornierte Fahrten. Normale Median-Dauer: echte Fahrt, nur die Distanz fehlt.*
 - **Follow-ups** (what surprised you, what you asked next): Überrascht hat uns, dass die Fahrten mit Distanz 0 je nach Vendor
   sehr unterschiedlich lang sind. Danach gefragt: Median-Dauer der Fahrten mit Distanz 0 nach Vendor; Anzahl Fahrten über 60, 80 und 100 km/h.
 - **Finding:** Die typische Geschwindigkeit ist niedriger als erwartet: Median ca. 14.5 km/h (9.03 mph) statt 20 bis 30 km/h.
@@ -194,16 +241,23 @@ Hypothesis, Follow-ups, Finding und Decision schreibt ihr selbst.
 - **Hypothesis** (written before the first prompt): Wir haben erwartet, dass etwa 60 % der yellow-Fahrten Flex Fare sind.
   Auf einer ähnlichen Strecke dauern Flex-Fare- und Taxameter-Fahrten gleich lang. Die Gebiete kennen wir nicht genau;
   wenn Manhattan ein gutes Gebiet ist, erwarten wir dort mehr Flex-Fare-Fahrten.
-- **Evidence:** Notebook C1.
+- **Evidence:** Notebook C1 und C1b. Fahrtart: **Flex Fare** = `payment_type = 0` (fester Preis vor der Fahrt, nur bei yellow);
+  **Taxameter** = alle anderen Zahlungsarten (Preis vom Taxameter); **unbekannt** = `payment_type` NULL (die green-App-Gruppe aus Q1).
 
-  | service_type | Fahrtart | n | % des service_type | Median-Dauer (min) |
+  **Tabelle 1 – Anteil und Dauer je Fahrtart** (Notebook C1; alle Zeilen)
+
+  | Taxi-Typ | Fahrtart | Fahrten | Anteil an allen Fahrten dieses Taxi-Typs (%) | Median-Dauer (min) |
   |---|---|---|---|---|
   | green | Taxameter | 66,844 | 86.09 | 12.17 |
   | green | unbekannt (`payment_type` NULL) | 10,801 | 13.91 | 26.12 |
   | yellow | Flex Fare | 2,111,375 | 29.63 | 16.22 |
   | yellow | Taxameter | 5,013,380 | 70.37 | 12.62 |
 
-  | Pickup-Borough | Flex Fare: % | Flex Fare: Median (min) | Taxameter: % | Taxameter: Median (min) |
+  *Median-Dauer nur über Fahrten mit Dauer > 0.*
+
+  **Tabelle 2 – Wo steigen die Fahrgäste ein?** (Notebook C1; Pickup-Borough je Fahrtart; „Taxameter“ = yellow und green zusammen)
+
+  | Pickup-Borough | Flex Fare: Anteil an allen Flex-Fare-Fahrten (%) | Flex Fare: Median-Dauer (min) | Taxameter: Anteil an allen Taxameter-Fahrten (%) | Taxameter: Median-Dauer (min) |
   |---|---|---|---|---|
   | Manhattan | 82.04 | 15.50 | 86.61 | 11.43 |
   | Brooklyn | 9.91 | 21.55 | 2.06 | 34.38 |
@@ -211,18 +265,34 @@ Hypothesis, Follow-ups, Finding und Decision schreibt ihr selbst.
   | Bronx | 1.72 | 17.97 | 0.71 | 46.06 |
   | Staten Island | 0.03 | 23.78 | 0.00 | 14.47 |
 
-  ![Pickup-Borough: Flex Fare vs. Taxameter, N = 7,202,400; Filter: alle Zeilen von staging.trips](figures/lab2_C1_flex_vs_meter_borough.png)
+  *Beispiel: 9.91 % aller Flex-Fare-Fahrten beginnen in Brooklyn, aber nur 2.06 % aller Taxameter-Fahrten. Der Rest bis 100 %
+  sind Pickups in EWR (Flughafen Newark) oder in unbekannten Zonen (Unknown, N/A).*
 
-  Vergleich auf derselben Strecke (Notebook C1b; yellow, ohne Helix, Label 1–180 min):
+  ![Pickup-Borough je Fahrtart, N = 7,202,400; Filter: alle Zeilen von staging.trips](figures/lab2_C1_flex_vs_meter_borough.png)
 
-  | | Wert |
+  *So liest man die Abbildung:* Jede Farbe ist eine Fahrtart; ihre Balken summieren sich zu 100 %. Ein Balken zeigt, welcher Anteil
+  dieser Fahrtart in dem Borough beginnt.
+
+  **Tabelle 3 – Dauern Flex Fare und Taxameter auf derselben Strecke gleich lang?** (Notebook C1b; nur yellow, ohne Helix, Label 1–180 min)
+
+  a) Über alle Strecken gemischt:
+
+  | Fahrtart | Fahrten | Median-Dauer (min) |
+  |---|---|---|
+  | Flex Fare | 2,105,542 | 16.25 |
+  | Taxameter | 4,858,578 | 12.77 |
+
+  b) Auf derselben Strecke: Für jedes Zonenpaar (gleiche Pickup- und gleiche Dropoff-Zone) mit mindestens 30 Flex-Fare- und
+  30 Taxameter-Fahrten wird gerechnet: Median-Dauer Flex Fare **minus** Median-Dauer Taxameter.
+  Negativ = Flex Fare ist auf derselben Strecke kürzer.
+
+  | Was wird gemessen | Wert |
   |---|---|
-  | Median-Dauer Flex Fare, alle Strecken (N = 2,105,542) | 16.25 min |
-  | Median-Dauer Taxameter, alle Strecken (N = 4,858,578) | 12.77 min |
-  | Zonenpaare mit je mind. 30 Flex-Fare- und 30 Taxameter-Fahrten | 4,774 (1,699,255 Flex-Fare-, 4,209,944 Taxameter-Fahrten) |
-  | Median der Differenz Flex − Taxameter je Zonenpaar | −0.47 min |
-  | Mittel der Differenz, gewichtet mit Flex-Fare-Fahrten | −0.36 min |
-  | Zonenpaare, in denen Flex Fare länger dauert | 39.72 % |
+  | Zonenpaare im Vergleich | 4,774 |
+  | Flex-Fare-Fahrten / Taxameter-Fahrten in diesen Zonenpaaren | 1,699,255 / 4,209,944 |
+  | typischer Unterschied (Median der Differenzen) | −0.47 min |
+  | durchschnittlicher Unterschied, gewichtet mit der Zahl der Flex-Fare-Fahrten | −0.36 min |
+  | Anteil der Zonenpaare, in denen Flex Fare länger dauert | 39.72 % |
 - **Follow-ups** (what surprised you, what you asked next): Überrascht hat uns, dass Flex Fare insgesamt länger dauert.
   Danach gefragt: Dauern Flex Fare und Taxameter auf derselben Strecke (gleiches Zonenpaar) gleich lang?
 - **Finding:** Unsere Schätzung war falsch: Nur 29.63 % der yellow-Fahrten sind Flex Fare, 70.37 % sind Taxameter-Fahrten;
@@ -244,36 +314,43 @@ Hypothesis, Follow-ups, Finding und Decision schreibt ihr selbst.
   Fahrten, weil Flughäfen meist außerhalb der Stadt liegen. Negotiated-fare-Fahrten können lang sein, etwa 20 Minuten bis 1 Stunde.
   Für Negotiated fare kann QuoteCab vermutlich keinen festen Preis nach Dauer anbieten, weil jemand das Taxi z. B. für eine
   Rundfahrt mit mehreren Stopps an verschiedenen Orten mieten kann.
-- **Evidence:** Notebook C2 (Quantile nur über Dauer > 0).
+- **Evidence:** Notebook C2 und C2b. Rate Code = Tarifart der Fahrt (Bedeutung aus `seeds/rate_code.csv`).
 
-  | rate_code_id | Bedeutung | service_type | n | % | p10 (min) | Median (min) | p90 (min) |
+  **Tabelle 1 – Fahrten und Dauer je Rate Code und Taxi-Typ** (Notebook C2; alle Zeilen)
+
+  | Rate Code | Bedeutung | Taxi-Typ | Fahrten | Anteil an allen Fahrten dieses Taxi-Typs (%) | 10-%-Quantil Dauer (min) | Median-Dauer (min) | 90-%-Quantil Dauer (min) |
   |---|---|---|---|---|---|---|---|
-  | 1 | Standard rate | green | 63,252 | 81.46 | 5.28 | 12.28 | 25.53 |
-  | 1 | Standard rate | yellow | 4,553,135 | 63.91 | 4.62 | 11.78 | 26.98 |
-  | 2 | JFK | green | 178 | 0.23 | 0.10 | 35.93 | 62.60 |
-  | 2 | JFK | yellow | 153,679 | 2.16 | 29.13 | 46.12 | 69.53 |
-  | 3 | Newark | green | 38 | 0.05 | 0.09 | 39.17 | 55.61 |
-  | 3 | Newark | yellow | 21,415 | 0.30 | 3.32 | 30.92 | 54.61 |
-  | 4 | Nassau or Westchester | green | 71 | 0.09 | 22.82 | 33.17 | 52.50 |
-  | 4 | Nassau or Westchester | yellow | 15,494 | 0.22 | 18.52 | 36.05 | 68.04 |
-  | 5 | Negotiated fare | green | 3,303 | 4.25 | 0.05 | 2.17 | 29.20 |
-  | 5 | Negotiated fare | yellow | 57,891 | 0.81 | 0.07 | 1.63 | 43.34 |
-  | 6 | Group ride | yellow | 7 | 0.00 | 0.13 | 0.23 | 2.72 |
-  | 99 | Null/unknown | green | 2 | 0.00 | – | – | – |
-  | 99 | Null/unknown | yellow | 211,759 | 2.97 | 20.50 | 46.52 | 91.07 |
-  | NULL | – | green | 10,801 | 13.91 | siehe Notebook | | |
-  | NULL | – | yellow | 2,111,375 | 29.63 | siehe Notebook | | |
+  | 1 | Standardtarif | green | 63,252 | 81.46 | 5.28 | 12.28 | 25.53 |
+  | 1 | Standardtarif | yellow | 4,553,135 | 63.91 | 4.62 | 11.78 | 26.98 |
+  | 2 | Flughafen JFK | green | 178 | 0.23 | 0.10 | 35.93 | 62.60 |
+  | 2 | Flughafen JFK | yellow | 153,679 | 2.16 | 29.13 | 46.12 | 69.53 |
+  | 3 | Flughafen Newark | green | 38 | 0.05 | 0.09 | 39.17 | 55.61 |
+  | 3 | Flughafen Newark | yellow | 21,415 | 0.30 | 3.32 | 30.92 | 54.61 |
+  | 4 | Nassau oder Westchester | green | 71 | 0.09 | 22.82 | 33.17 | 52.50 |
+  | 4 | Nassau oder Westchester | yellow | 15,494 | 0.22 | 18.52 | 36.05 | 68.04 |
+  | 5 | Negotiated fare (vereinbarter Preis) | green | 3,303 | 4.25 | 0.05 | 2.17 | 29.20 |
+  | 5 | Negotiated fare (vereinbarter Preis) | yellow | 57,891 | 0.81 | 0.07 | 1.63 | 43.34 |
+  | 6 | Group ride | yellow | 7 | < 0.01 | 0.13 | 0.23 | 2.72 |
+  | 99 | unbekannt | green | 2 | < 0.01 | – | – | – |
+  | 99 | unbekannt | yellow | 211,759 | 2.97 | 20.50 | 46.52 | 91.07 |
+  | leer | kein Rate Code (green-App-Gruppe, Q1) | green | 10,801 | 13.91 | 9.40 | 26.12 | 63.30 |
+  | leer | kein Rate Code (Flex Fare, Q1) | yellow | 2,111,375 | 29.63 | 7.40 | 16.22 | 30.73 |
 
-  *Die 2,111,375 yellow-Fahrten mit `rate_code_id` NULL sind genau die Flex-Fare-Fahrten (siehe Q1).*
+  *So liest man die Dauer-Spalten (nur Fahrten mit Dauer > 0):* **10-%-Quantil** = 10 % der Fahrten sind kürzer;
+  **Median** = die Hälfte ist kürzer; **90-%-Quantil** = 90 % sind kürzer. Liegen 10-%- und 90-%-Quantil weit auseinander
+  (z. B. Negotiated fare yellow: 0.07 bis 43.34 min), sind die Fahrten sehr unterschiedlich. „–“: keine der 2 Fahrten hat eine Dauer > 0.
 
-  Wie viele Fahrten je Rate Code noch im Label 1–180 min liegen (ohne Helix), green und yellow zusammen (Notebook C2b):
+  **Tabelle 2 – Rate Codes, aufgeteilt nach den Regeln aus Q3** (Notebook C2b; green und yellow zusammen)
 
-  | rate_code_id | Fahrten | davon im Label 1–180 min, ohne Helix | davon Dauer < 1 min | davon Helix |
-  |---|---|---|---|---|
-  | 2 JFK | 153,857 | 146,129 | 7,637 | 1,451 |
-  | 3 Newark | 21,453 | 19,598 | 1,835 | 139 |
-  | 5 Negotiated fare | 61,194 | 30,895 | 30,229 | 1,031 |
-  | 99 Null/unknown | 211,761 | 209,569 | 444 | 0 |
+  | Rate Code | Fahrten gesamt | gültiges Label 1–180 min (nicht Helix) | Helix (Zeile 3) | unter 1 min, nicht Helix (Zeile 4) | über 180 min, nicht Helix (Zeile 5) |
+  |---|---|---|---|---|---|
+  | 2 JFK | 153,857 | 146,129 | 1,451 | 6,186 | 91 |
+  | 3 Newark | 21,453 | 19,598 | 139 | 1,696 | 20 |
+  | 5 Negotiated fare | 61,194 | 30,895 | 1,031 | 29,198 | 70 |
+  | 99 unbekannt | 211,761 | 209,569 | 0 | 444 | 1,748 |
+
+  *Die vier Teile überschneiden sich nicht und ergeben zusammen „Fahrten gesamt“. Die Spalte „gültiges Label“ zeigt, wie viele
+  Fahrten eine neue Regel für diesen Rate Code zusätzlich markieren würde; die anderen sind schon durch die Zeilen 3–5 markiert.*
 - **Follow-ups** (what surprised you, what you asked next): Überrascht hat uns die sehr kurze Median-Dauer bei Negotiated fare
   (1.63 min bei yellow). Danach gefragt: Wie viele Fahrten je Rate Code liegen noch im Label 1–180 min?
 - **Finding:** Die Reihenfolge stimmt wie erwartet: Standardtarif (64.1 % aller Fahrten), dann Flughafen (JFK und Newark zusammen
@@ -295,30 +372,40 @@ Hypothesis, Follow-ups, Finding und Decision schreibt ihr selbst.
   nicht festgelegt ist (zu den Boroughs hatten wir keine Erwartung). Die Regel funktioniert nicht immer gut, weil sich die
   Dauern mit der Jahreszeit ändern: z. B. im Dezember vor Neujahr volle Straßen und mehr Verkehr, ähnlich im Sommer,
   im Oktober und November eher kürzere Dauern. Ein Median aus dem Vormonat kann deshalb danebenliegen.
-- **Evidence:** Notebook D1–D3, Tabellen in „The rule to beat“ unten, Abbildung `lab2_D2_rule_mae_by_borough.png`.
+- **Evidence:** Notebook D1 bis D3. Die Regel (R2): Median-Dauer je Zonenpaar aus Januar als Vorhersage für Februar;
+  unbekannte Zonenpaare bekommen den globalen Januar-Median. Ausgewertet auf 3,360,785 Februar-Fahrten mit Label 1–180 min.
+  **MAE** = mittlerer absoluter Fehler: wie viele Minuten die Vorhersage im Schnitt danebenliegt (in Dollar: mal 0.70 $/min).
+  **Mittlerer Fehler** = Durchschnitt von Vorhersage − Ist; **negativ = die Regel schätzt die Dauer zu kurz**.
+  Gesamtergebnis, Boroughs, Taxi-Typen und Label-Definitionen: Tabellen im Abschnitt „The rule to beat“ unten.
 
-  Zonenpaar-Regel nach Rate-Code-Gruppe und Fahrtart (Notebook D2b; Februar, Label 1–180 min):
+  **Tabelle 1 – Regel je Rate-Code-Gruppe** (Notebook D2b)
 
-  | Slice | Fahrten (Feb.) | MAE Zonenpaar (min) | MAE ($) | mittlerer Fehler (min) | MAE globaler Median (min) |
+  | Rate-Code-Gruppe | Fahrten (Feb.) | MAE Zonenpaar-Regel (min) | MAE ($) | mittlerer Fehler (min) | zum Vergleich: MAE globaler Median (min) |
   |---|---|---|---|---|---|
   | 99 unbekannt | 99,914 | 18.16 | 12.71 | −13.09 | 37.29 |
   | 4 Nassau/Westchester | 7,091 | 15.22 | 10.66 | −6.93 | 26.62 |
   | 2/3 Flughafen (JFK, Newark) | 75,473 | 11.58 | 8.10 | −5.36 | 35.51 |
   | 5 Negotiated fare | 13,620 | 9.28 | 6.49 | −2.06 | 18.38 |
-  | leer (Flex Fare, green App-Fahrten) | 1,025,989 | 4.71 | 3.30 | −1.39 | 8.05 |
+  | kein Rate Code (Flex Fare, green-App-Gruppe) | 1,025,989 | 4.71 | 3.30 | −1.39 | 8.05 |
   | 1 Standard | 2,138,698 | 4.33 | 3.03 | −1.79 | 7.39 |
-  | **Flex Fare** | 1,020,617 | 4.68 | 3.28 | −1.37 | 7.99 |
-  | **übrige Fahrten** | 2,340,168 | 5.23 | 3.66 | −2.41 | 9.72 |
 
-  Januar vs. Februar (Notebook D2c; Label 1–180 min):
+  **Tabelle 2 – Regel je Fahrtart** (Notebook D2b)
 
-  | Pickup-Monat | Fahrten | Median Dauer (min) | Mittelwert Dauer (min) |
+  | Fahrtart | Fahrten (Feb.) | MAE Zonenpaar-Regel (min) | MAE ($) | mittlerer Fehler (min) | zum Vergleich: MAE globaler Median (min) |
+  |---|---|---|---|---|---|
+  | Flex Fare | 1,020,617 | 4.68 | 3.28 | −1.37 | 7.99 |
+  | übrige Fahrten | 2,340,168 | 5.23 | 3.66 | −2.41 | 9.72 |
+
+  **Tabelle 3 – Dauern die Fahrten im Februar länger als im Januar?** (Notebook D2c; Label 1–180 min)
+
+  | Pickup-Monat | Fahrten | Median-Dauer (min) | Mittelwert Dauer (min) |
   |---|---|---|---|
-  | 2026-01 | 3,678,288 | 13.62 | 17.20 |
-  | 2026-02 | 3,360,785 | 14.28 | 17.86 |
+  | Januar 2026 | 3,678,288 | 13.62 | 17.20 |
+  | Februar 2026 | 3,360,785 | 14.28 | 17.86 |
 
-  Auf denselben Zonenpaaren (7,250 Paare mit je mind. 30 Fahrten pro Monat): Februar-Median minus Januar-Median,
-  gewichtet mit den Februar-Fahrten: +0.84 min; in 80.91 % der Zonenpaare dauert der Februar länger.
+  Auf denselben Strecken (7,250 Zonenpaare mit je mind. 30 Fahrten in beiden Monaten) dauert der Februar im Schnitt
+  **0.84 min länger** (Februar-Median minus Januar-Median, gewichtet mit den Februar-Fahrten); in 80.91 % der Zonenpaare
+  dauert der Februar länger.
 - **Follow-ups** (what surprised you, what you asked next): Danach gefragt: Wie gut ist die Regel bei Negotiated fare und den
   anderen Rate Codes? Dauern die Fahrten im Februar länger als im Januar?
 - **Finding:** Die Regel ist schlechter als erwartet: Die MAE des Zonenpaar-Medians liegt bei 5.06 min (3.54 $), nicht bei 2.5 min.
@@ -341,37 +428,52 @@ Hypothesis, Follow-ups, Finding und Decision schreibt ihr selbst.
 
 Medians from January, applied to February, with your label definition from theme B. The agent may fill in the numbers.
 
-*Label (vorläufig, im Notebook `LABEL_MIN`/`LABEL_MAX`): 1 ≤ Dauer ≤ 180 min. Median pro (pickup_location_id, dropoff_location_id) aus Januar 2026, getestet auf Februar 2026 (N = 3,360,785). Unbekannte Zonenpaare → globaler Januar-Median: 7,898 Fahrten (0.24 %).*
+*Label (festgelegt in Zeile 14 der Decision table; im Notebook `LABEL_MIN`/`LABEL_MAX`): 1 ≤ Dauer ≤ 180 min. Median pro (pickup_location_id, dropoff_location_id) aus Januar 2026, getestet auf Februar 2026 (N = 3,360,785). Unbekannte Zonenpaare → globaler Januar-Median: 7,898 Fahrten (0.24 %).*
 
-| Predictor | MAE (min) | MAE ($ at $0.70/min) |
+**Tabelle 1 – Gesamtergebnis** (Notebook D1)
+
+| Vorhersage-Regel | MAE (min) | MAE ($, 0.70 $/min) |
 |---|---|---|
-| global median | 9.20 | 6.44 |
-| zone-pair median | 5.06 | 3.54 |
+| globaler Median: für jede Fahrt dieselbe Dauer (Januar-Median aller Fahrten) | 9.20 | 6.44 |
+| Zonenpaar-Median: Januar-Median je Pickup- und Dropoff-Zone (die aktuelle Regel, R2) | 5.06 | 3.54 |
 
-| Slice | MAE zone-pair rule (min) | MAE ($) | Mean signed error (min) | N trips |
+**MAE** = wie viele Minuten die Vorhersage im Schnitt danebenliegt. **Mittlerer Fehler** = Durchschnitt von Vorhersage − Ist;
+negativ = die Regel schätzt die Dauer zu kurz.
+
+**Tabelle 2 – Zonenpaar-Regel je Pickup-Borough** (Notebook D2; sortiert nach MAE)
+
+| Pickup-Borough | Fahrten (Feb.) | MAE (min) | MAE ($) | mittlerer Fehler (min) |
 |---|---|---|---|---|
-| Manhattan | 4.37 | 3.06 | −1.85 | 2,871,632 |
-| Brooklyn | 8.65 | 6.06 | −3.08 | 153,447 |
-| Queens | 8.93 | 6.25 | −3.81 | 296,107 |
-| Unknown | 9.26 | 6.48 | −4.53 | 3,564 |
-| Bronx | 12.72 | 8.90 | −2.74 | 35,075 |
-| N/A | 13.01 | 9.11 | −4.55 | 515 |
-| EWR | 13.73 | 9.61 | −10.52 | 31 |
-| Staten Island | 13.74 | 9.61 | −9.14 | 414 |
-| **yellow** | 5.06 | 3.54 | −2.09 | 3,324,719 |
-| **green** | 5.27 | 3.69 | −2.35 | 36,066 |
+| Staten Island | 414 | 13.74 | 9.61 | −9.14 |
+| EWR (Flughafen Newark) | 31 | 13.73 | 9.61 | −10.52 |
+| N/A (Zone unbekannt) | 515 | 13.01 | 9.11 | −4.55 |
+| Bronx | 35,075 | 12.72 | 8.90 | −2.74 |
+| Unknown (Zone unbekannt) | 3,564 | 9.26 | 6.48 | −4.53 |
+| Queens | 296,107 | 8.93 | 6.25 | −3.81 |
+| Brooklyn | 153,447 | 8.65 | 6.06 | −3.08 |
+| Manhattan | 2,871,632 | 4.37 | 3.06 | −1.85 |
 
-*Slice = Pickup-Borough bzw. Taxi-Typ. Mean signed error = Vorhersage − Ist (negativ = Regel unterschätzt die Dauer).*
+*Bei wenigen Fahrten (Staten Island 414, EWR 31, N/A 515) ist die MAE unsicher; immer die Zahl der Fahrten mitlesen.*
+
+**Tabelle 3 – Zonenpaar-Regel je Taxi-Typ** (Notebook D2)
+
+| Taxi-Typ | Fahrten (Feb.) | MAE (min) | MAE ($) | mittlerer Fehler (min) |
+|---|---|---|---|---|
+| yellow | 3,324,719 | 5.06 | 3.54 | −2.09 |
+| green | 36,066 | 5.27 | 3.69 | −2.35 |
 
 ![Zonenpaar-Regel: MAE pro Pickup-Borough (Feb.), N = 3,360,785; Filter: Label 1–180 min, Medians aus Jan. 2026, getestet auf Feb. 2026](figures/lab2_D2_rule_mae_by_borough.png)
 
-Label-Definition vs. MAE (Notebook D3):
+*So liest man die Abbildung:* Ein Balken = MAE der Zonenpaar-Regel für Fahrten aus diesem Borough; über jedem Balken steht
+die Zahl der Fahrten N. Die gestrichelte Linie ist die MAE über alle Fahrten (5.06 min).
 
-| Label-Definition | N (Feb.) | MAE global median (min) | MAE zone-pair (min) | MAE zone-pair ($) |
+**Tabelle 4 – Wie ändert sich die MAE mit der Label-Definition?** (Notebook D3)
+
+| Label-Definition (welche Dauern zählen) | Februar-Fahrten in der Auswertung | MAE globaler Median (min) | MAE Zonenpaar-Regel (min) | MAE Zonenpaar-Regel ($) |
 |---|---|---|---|---|
-| 1–180 min | 3,360,785 | 9.20 | 5.06 | 3.54 |
-| 1–1440 min | 3,362,411 | 9.57 | 5.44 | 3.81 |
-| alles > 0 min | 3,396,609 | 9.64 | 5.46 | 3.82 |
+| 1 bis 180 min (unsere Wahl, Zeile 14) | 3,360,785 | 9.20 | 5.06 | 3.54 |
+| 1 bis 1440 min | 3,362,411 | 9.57 | 5.44 | 3.81 |
+| alle Dauern über 0 min | 3,396,609 | 9.64 | 5.46 | 3.82 |
 
 **Interpretation:** Die Zonenpaar-Regel halbiert den Fehler gegenüber dem globalen Median (5.06 statt 9.20 min), ist aber
 in den Außenbezirken viel schlechter als in Manhattan (Bronx 12.72 vs. 4.37 min) und schätzt überall zu kurz, weil Februar-Fahrten
@@ -399,9 +501,10 @@ One row per decision. The next lab turns each row into a cleaning rule in the pi
 | 13 | MAE je Borough sehr unterschiedlich (Manhattan 4.37, Bronx 12.72 min); Flex Fare 4.68 vs. übrige 5.23 min | Q7, D2 und D2b | Pflicht-Slices: Pickup-Borough, Taxi-Typ, Flex Fare / übrige | alle ausgewerteten Fahrten; keine Zeile entfernt | R3: kein Borough und kein Taxi-Typ darf systematisch zu teuer oder zu billig sein; Flex Fare sind die Fahrten, die QuoteCab verkauft |
 | 14 | MAE hängt von der Label-Definition ab (5.06 / 5.44 / 5.46 min) | Q7, D3 | Label 1–180 min festlegen und neben jeder MAE angeben | Fahrten außerhalb des Labels: siehe Zeilen 3–5 | Ergebnisse sind nur vergleichbar, wenn alle Modelle dasselbe Label verwenden |
 
-### Zeilenzahlen als Grundlage (vom Agenten übertragen, alle Zeilen von `staging.trips`, N = 7,202,400)
+### Zeilenzahlen als Grundlage (Notebook E1; alle Zeilen von `staging.trips`, N = 7,202,400)
 
-Nur Zählungen pro Filter – keine Entscheidung. Übernehmt die passende Zahl in „Rows affected“.
+Nur Zählungen pro Filter, keine Entscheidung. Die Filter überschneiden sich (z. B. sind alle Helix-Fahrten auch
+„Dauer ≤ 0 min“); die Zeilen dürfen deshalb nicht addiert werden.
 
 | Filter | Evidence | green | yellow | gesamt |
 |---|---|---|---|---|
