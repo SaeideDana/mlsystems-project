@@ -239,7 +239,11 @@ Hypothesis, Follow-ups, Finding und Decision schreibt ihr selbst.
 
 ### Q6 — How many airport and negotiated-fare trips are there, and what do their durations look like?
 - **Theme:** C
-- **Hypothesis** (written before the first prompt):
+- **Hypothesis** (written before the first prompt): Die meisten Fahrten haben den Standardtarif, danach kommen Flughafenfahrten,
+  dann Negotiated fare und zuletzt Fahrten außerhalb der Stadt (Nassau/Westchester). Flughafenfahrten dauern länger als normale
+  Fahrten, weil Flughäfen meist außerhalb der Stadt liegen. Negotiated-fare-Fahrten können lang sein, etwa 20 Minuten bis 1 Stunde.
+  Für Negotiated fare kann QuoteCab vermutlich keinen festen Preis nach Dauer anbieten, weil jemand das Taxi z. B. für eine
+  Rundfahrt mit mehreren Stopps an verschiedenen Orten mieten kann.
 - **Evidence:** Notebook C2 (Quantile nur über Dauer > 0).
 
   | rate_code_id | Bedeutung | service_type | n | % | p10 (min) | Median (min) | p90 (min) |
@@ -261,9 +265,28 @@ Hypothesis, Follow-ups, Finding und Decision schreibt ihr selbst.
   | NULL | – | yellow | 2,111,375 | 29.63 | siehe Notebook | | |
 
   *Die 2,111,375 yellow-Fahrten mit `rate_code_id` NULL sind genau die Flex-Fare-Fahrten (siehe Q1).*
-- **Follow-ups** (what surprised you, what you asked next):
-- **Finding:**
-- **Decision:** row # in the decision table
+
+  Wie viele Fahrten je Rate Code noch im Label 1–180 min liegen (ohne Helix), green und yellow zusammen:
+
+  | rate_code_id | Fahrten | davon im Label 1–180 min, ohne Helix | davon Dauer < 1 min | davon Helix |
+  |---|---|---|---|---|
+  | 2 JFK | 153,857 | 146,129 | 7,637 | 1,451 |
+  | 3 Newark | 21,453 | 19,598 | 1,835 | 139 |
+  | 5 Negotiated fare | 61,194 | 30,895 | 30,229 | 1,031 |
+  | 99 Null/unknown | 211,761 | 209,569 | 444 | 0 |
+- **Follow-ups** (what surprised you, what you asked next): Überrascht hat uns die sehr kurze Median-Dauer bei Negotiated fare
+  (1.63 min bei yellow). Danach gefragt: Wie viele Fahrten je Rate Code liegen noch im Label 1–180 min?
+- **Finding:** Die Reihenfolge stimmt wie erwartet: Standardtarif (64.1 % aller Fahrten), dann Flughafen (JFK und Newark zusammen
+  175,310 Fahrten, 2.4 %), dann Negotiated fare (61,194, 0.8 %) und zuletzt Nassau/Westchester (15,565, 0.2 %).
+  Flughafenfahrten dauern deutlich länger als Standardfahrten (Median yellow: JFK 46.1 min, Newark 30.9 min, Standard 11.8 min),
+  weil die Flughäfen außerhalb der Stadt liegen. Bei Negotiated fare liegt der Median nur bei 1.6 min, aber p10 (0.07 min) und
+  p90 (43.3 min) liegen weit auseinander; wir vermuten zwei verschiedene Arten von Fahrten: sehr kurze (die Hälfte dauert unter
+  1 min) und echte lange Fahrten. Rate Code 99 (211,761 Fahrten, „unbekannt“) sieht mit Median 46.5 min ähnlich aus wie JFK.
+- **Decision:** Zeilen 9–11 in der Decision table.
+  - **Negotiated fare (Rate Code 5): flag** (Scope). Der Fahrpreis wird hier nicht nach der Zeit berechnet,
+    QuoteCab braucht aber die Zeit für seinen Preis.
+  - **Flughafen (JFK, Newark): keep.** QuoteCab zeigt auch die Ankunftszeit, und dafür braucht man die Dauer auch bei Flughafenfahrten.
+  - **Rate Code 99: keep.** Die Dauern sehen normal aus, und `rate_code_id` ist kein Modell-Input.
 
 ### Q7 — How good is the current rule (R2), and where is it worst?
 - **Theme:** D
@@ -325,6 +348,9 @@ One row per decision. The next lab turns each row into a cleaning rule in the pi
 | 6 | Implizite Geschwindigkeit über 80 mph (≈ 129 km/h) | Q4, Geschwindigkeits-Quantile | flag (Label-Qualität) | 1,931 (green 295, yellow 1,636); davon nicht schon durch Zeilen 3–5 markiert: 992 | Ganz sicher unmögliche Geschwindigkeit: Distanz oder Zeit ist falsch, dem Label vertrauen wir nicht |
 | 7 | `trip_distance = 0` bei Dauer > 0 | Q4, Tabelle Distanz 0 nach Vendor | keep | 249,561; davon im Label 1–180 min: 199,524 | Distanz ist kein Modell-Input (Leakage); kurze Fahrten mit Distanz 0 werden schon durch Zeile 4 markiert |
 | 8 | Flex-Fare-Fahrten fahren andere, längere Strecken (mehr Brooklyn und Bronx); auf derselben Strecke gleich lang | Q5, Borough-Tabelle und Vergleich auf derselben Strecke | keep, Flex Fare als eigener Auswertungs-Slice | 2,111,375 Flex-Fare-Fahrten (alle yellow); keine Zeile entfernt | QuoteCab verkauft Flex-Fare-Fahrten; eine Gesamt-MAE zeigt vor allem Taxameter-Fahrten. Nur Flex Fare zum Training würde Daten verlieren und green ganz weglassen |
+| 9 | Negotiated fare (Rate Code 5): Median 1.6 min, zwei Arten von Fahrten (sehr kurz und lang) | Q6, Rate-Code-Tabellen | flag (Scope) | 61,194 (green 3,303, yellow 57,891); davon nicht schon durch Zeilen 3–5 markiert: 30,895 | Der Preis wird nicht nach der Zeit berechnet; QuoteCab braucht aber die Zeit für seinen Preis |
+| 10 | Flughafenfahrten (JFK, Newark) dauern deutlich länger (Median JFK 46.1 min) | Q6, Rate-Code-Tabellen | keep | 175,310 (green 216, yellow 175,094) | QuoteCab zeigt auch die Ankunftszeit, dafür braucht man die Dauer auch bei Flughafenfahrten |
+| 11 | Rate Code 99 („unbekannt“) sieht aus wie JFK (Median 46.5 min) | Q6, Rate-Code-Tabellen | keep | 211,761 (green 2, yellow 211,759) | Die Dauern sehen normal aus; `rate_code_id` ist kein Modell-Input |
 
 ### Zeilenzahlen als Grundlage (vom Agenten übertragen, alle Zeilen von `staging.trips`, N = 7,202,400)
 
