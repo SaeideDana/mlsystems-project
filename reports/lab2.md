@@ -191,7 +191,9 @@ Hypothesis, Follow-ups, Finding und Decision schreibt ihr selbst.
 
 ### Q5 — How do Flex Fare trips differ from metered trips in share, pickup borough and median duration?
 - **Theme:** C
-- **Hypothesis** (written before the first prompt):
+- **Hypothesis** (written before the first prompt): Wir haben erwartet, dass etwa 60 % der yellow-Fahrten Flex Fare sind.
+  Auf einer ähnlichen Strecke dauern Flex-Fare- und Taxameter-Fahrten gleich lang. Die Gebiete kennen wir nicht genau;
+  wenn Manhattan ein gutes Gebiet ist, erwarten wir dort mehr Flex-Fare-Fahrten.
 - **Evidence:** Notebook C1.
 
   | service_type | Fahrtart | n | % des service_type | Median-Dauer (min) |
@@ -210,9 +212,30 @@ Hypothesis, Follow-ups, Finding und Decision schreibt ihr selbst.
   | Staten Island | 0.03 | 23.78 | 0.00 | 14.47 |
 
   ![Pickup-Borough: Flex Fare vs. Taxameter, N = 7,202,400; Filter: alle Zeilen von staging.trips](figures/lab2_C1_flex_vs_meter_borough.png)
-- **Follow-ups** (what surprised you, what you asked next):
-- **Finding:**
-- **Decision:** row # in the decision table
+
+  Vergleich auf derselben Strecke (Notebook C1b; yellow, ohne Helix, Label 1–180 min):
+
+  | | Wert |
+  |---|---|
+  | Median-Dauer Flex Fare, alle Strecken (N = 2,105,542) | 16.25 min |
+  | Median-Dauer Taxameter, alle Strecken (N = 4,858,578) | 12.77 min |
+  | Zonenpaare mit je mind. 30 Flex-Fare- und 30 Taxameter-Fahrten | 4,774 (1,699,255 Flex-Fare-, 4,209,944 Taxameter-Fahrten) |
+  | Median der Differenz Flex − Taxameter je Zonenpaar | −0.47 min |
+  | Mittel der Differenz, gewichtet mit Flex-Fare-Fahrten | −0.36 min |
+  | Zonenpaare, in denen Flex Fare länger dauert | 39.72 % |
+- **Follow-ups** (what surprised you, what you asked next): Überrascht hat uns, dass Flex Fare insgesamt länger dauert.
+  Danach gefragt: Dauern Flex Fare und Taxameter auf derselben Strecke (gleiches Zonenpaar) gleich lang?
+- **Finding:** Unsere Schätzung war falsch: Nur 29.63 % der yellow-Fahrten sind Flex Fare, 70.37 % sind Taxameter-Fahrten;
+  bei green gibt es keine Flex-Fare-Fahrten. Insgesamt dauern Flex-Fare-Fahrten länger (Median 16.25 vs. 12.77 min).
+  Auf derselben Strecke dauern sie aber etwa gleich lang (Median der Differenz −0.47 min), wie in unserer Hypothese.
+  Der Unterschied kommt also daher, dass Flex-Fare-Fahrten andere, längere Strecken fahren. Bei beiden Fahrtarten liegt der
+  größte Teil der Pickups in Manhattan (Taxameter 86.61 %, Flex Fare 82.04 %). In Brooklyn ist der Anteil bei Flex Fare
+  aber viel höher (9.91 % vs. 2.06 %), ebenso in der Bronx (1.72 % vs. 0.71 %). Die Fahrten, die QuoteCab verkauft,
+  sehen also anders aus als der Durchschnitt aller Fahrten.
+- **Decision:** Zeile 8 in der Decision table: **keep** und Flex Fare als eigenen Auswertungs-Slice berichten.
+  Das Modell lernt aus allen Fahrten, aber die MAE wird zusätzlich getrennt für Flex Fare (`payment_type = 0`) und die übrigen
+  Fahrten angegeben. Nur mit Flex-Fare-Fahrten zu trainieren würde viele Daten verlieren, und für green gäbe es gar keine Daten.
+  Nur eine Gesamt-MAE würde vor allem die Taxameter-Fahrten zeigen; wir brauchen aber auch die Qualität für Flex Fare.
 
 ### Q6 — How many airport and negotiated-fare trips are there, and what do their durations look like?
 - **Theme:** C
@@ -301,6 +324,7 @@ One row per decision. The next lab turns each row into a cleaning rule in the pi
 | 5 | Dauer über 180 min | Q3, Quantile und Vendor-Tabelle | flag (Label-Qualität) | 3,554 (green 271, yellow 3,283) | Über dem 99.9-%-Quantil (126.42 min); Ausreißer verzerren die Auswertung (MAE 5.06 → 5.44 min bei Label 1–1440 min) |
 | 6 | Implizite Geschwindigkeit über 80 mph (≈ 129 km/h) | Q4, Geschwindigkeits-Quantile | flag (Label-Qualität) | 1,931 (green 295, yellow 1,636); davon nicht schon durch Zeilen 3–5 markiert: 992 | Ganz sicher unmögliche Geschwindigkeit: Distanz oder Zeit ist falsch, dem Label vertrauen wir nicht |
 | 7 | `trip_distance = 0` bei Dauer > 0 | Q4, Tabelle Distanz 0 nach Vendor | keep | 249,561; davon im Label 1–180 min: 199,524 | Distanz ist kein Modell-Input (Leakage); kurze Fahrten mit Distanz 0 werden schon durch Zeile 4 markiert |
+| 8 | Flex-Fare-Fahrten fahren andere, längere Strecken (mehr Brooklyn und Bronx); auf derselben Strecke gleich lang | Q5, Borough-Tabelle und Vergleich auf derselben Strecke | keep, Flex Fare als eigener Auswertungs-Slice | 2,111,375 Flex-Fare-Fahrten (alle yellow); keine Zeile entfernt | QuoteCab verkauft Flex-Fare-Fahrten; eine Gesamt-MAE zeigt vor allem Taxameter-Fahrten. Nur Flex Fare zum Training würde Daten verlieren und green ganz weglassen |
 
 ### Zeilenzahlen als Grundlage (vom Agenten übertragen, alle Zeilen von `staging.trips`, N = 7,202,400)
 
