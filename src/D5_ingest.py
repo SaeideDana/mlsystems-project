@@ -289,12 +289,14 @@ def set_requested_months(
 def run_transformations(
     con: duckdb.DuckDBPyConnection,
 ) -> None:
-    """Run D5 SQL transformations in dependency order."""
+    """Run the SQL transformations in dependency order (staging, Lab 3 rules, dq report)."""
     sql_files = [
         ROOT / "sql" / "11_staging_yellow.sql",
         ROOT / "sql" / "12_staging_green.sql",
         ROOT / "sql" / "13_staging_trips.sql",
-        ROOT / "sql" / "14_clean_trips.sql",
+        ROOT / "sql" / "20_clean_exclusion_reasons.sql",
+        ROOT / "sql" / "21_clean_trips.sql",
+        ROOT / "sql" / "22_clean_trips_model.sql",
         ROOT / "sql" / "15_clean_dq_report.sql",
     ]
 
@@ -322,6 +324,42 @@ def print_summary(
         ).fetchone()[0]
 
         print(f"  raw.{table}: {rows:,}")
+
+
+def print_exclusion_summary(
+    con: duckdb.DuckDBPyConnection,
+) -> None:
+    """Print trips per exclusion_reason (Lab 3 rules) and check that every reason is defined."""
+    unknown = con.execute(
+        """
+        SELECT DISTINCT t.exclusion_reason
+        FROM clean.trips t
+        LEFT JOIN clean.exclusion_reasons r USING (exclusion_reason)
+        WHERE t.exclusion_reason IS NOT NULL
+          AND r.exclusion_reason IS NULL
+        """
+    ).fetchall()
+
+    assert not unknown, f"Reasons missing in clean.exclusion_reasons: {unknown}"
+
+    print("\nTrips per exclusion_reason (first match wins):")
+
+    for reason, reason_type, trips in con.execute(
+        """
+        SELECT r.exclusion_reason, r.reason_type, count(t.exclusion_reason)
+        FROM clean.exclusion_reasons r
+        LEFT JOIN clean.trips t USING (exclusion_reason)
+        GROUP BY r.rule_order, r.exclusion_reason, r.reason_type
+        ORDER BY r.rule_order
+        """
+    ).fetchall():
+        print(f"  {reason} ({reason_type}): {trips:,}")
+
+    model_rows = con.execute(
+        "SELECT count(*) FROM clean.trips_model"
+    ).fetchone()[0]
+
+    print(f"clean.trips_model: {model_rows:,}")
 
 
 def main() -> None:
@@ -375,13 +413,15 @@ def main() -> None:
         print("\nData-quality report:")
 
         for rule, affected_rows in con.execute(
-            """ 
+            """
             SELECT rule, affected_rows
             FROM clean.dq_report
             ORDER BY rule
             """
             ).fetchall():
             print(f"  {rule}: {affected_rows:,}")
+
+        print_exclusion_summary(con)
 
     finally:
         con.close()

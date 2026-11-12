@@ -8,9 +8,18 @@ decision table: [reports/lab2.md](lab2.md)
 
 | Decision table # | `exclusion_reason` | Condition (short) | Rows expected (Lab 2) | Rows flagged now | Difference explained |
 |---|---|---|---|---|---|
-| 1 | | | | | |
+| 2 | `pickup_outside_months` | Pickup-Monat nicht unter den geladenen Monaten | 17 | 17 | |
+| 3 | `vendor_helix` | `vendor_id = 7` | 84,946 | 84,946 | |
+| 4 | `under_1_minute` | Dauer < 1 min | 74,815 | 74,810 | |
+| 5 | `over_180_minutes` | Dauer > 180 min | 3,554 | 3,554 | |
+| 6 | `over_80_mph` | `trip_distance` / Dauer (h) > 80 mph | 992 | 992 | |
+| 9 | `negotiated_fare` | `rate_code_id = 5` | 30,895 | 30,878 | |
+| | **gesamt markiert** | | | **195,197** | |
 
-- `count(clean.trips)` = …, `count(staging.trips)` = …
+*Lauf: `uv run python src/D5_ingest.py --months 2026-01 2026-02`; Regeln in `sql/21_clean_trips.sql`, first match wins in der
+Reihenfolge der Tabelle.*
+
+- `count(clean.trips)` = 7,202,400, `count(staging.trips)` = 7,202,400; `count(clean.trips_model)` = 7,007,203 (= 7,202,400 − 195,197)
 - **One reason or several, label quality or scope** (your decision and why):
 
 ## Snapshots

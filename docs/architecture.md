@@ -647,3 +647,104 @@ in Lab 1 Qualitätsprobleme nur markiert bzw. zählt und keine Fahrten entfernt.
 - Die D6-Implementierung liest nur die tatsächlich benötigten Spalten in pandas, entsprechend den Speicherregeln des Projekts.
 - Es gibt keine Zeilenverluste in der D5-Pipeline: `staging.trips` und `clean.trips` enthalten jeweils 7.202.400 Fahrten.
 - Die 562 in der ursprünglichen D6-Regel entfernten Fahrten werden nach der Regeländerung wieder vollständig geladen.
+---
+
+## Lab 3 — Regeln: flag, don't delete (Step 2)
+
+Implementiert mit:
+
+- `sql/20_clean_exclusion_reasons.sql` (neu)
+- `sql/21_clean_trips.sql` (früher `sql/14_clean_trips.sql`, um `duration_min` und `exclusion_reason` erweitert)
+- `sql/22_clean_trips_model.sql` (neu)
+- `src/D5_ingest.py: run_transformations()` und `print_exclusion_summary()`
+
+### Datenfluss
+
+```mermaid
+flowchart LR
+    stg["staging.trips"]
+    rm["requested_months (TEMP, aus --months)"]
+    lookups["raw.vendor, raw.rate_code, raw.payment_type, raw.trip_type, raw.zones"]
+    er["clean.exclusion_reasons"]
+    ct["clean.trips"]
+    ctm["clean.trips_model (View)"]
+    dq["clean.dq_report"]
+
+    rm -->|"src/D5_ingest.py: set_requested_months()"| ct
+    stg -->|"sql/21_clean_trips.sql: 6 Regeln, first match wins"| ct
+    lookups -->|"sql/21_clean_trips.sql: LEFT JOIN"| ct
+    er -.->|"Reihenfolge und Typ je Reason"| ct
+    ct -->|"sql/22_clean_trips_model.sql: exclusion_reason IS NULL"| ctm
+    stg -->|"sql/15_clean_dq_report.sql"| dq
+```
+
+- **Flag, don't delete:** `clean.trips` behält jede Zeile von `staging.trips` (7,202,400 = 7,202,400). Eine Regel schreibt
+  nur einen `exclusion_reason`; gefiltert wird erst in der View `clean.trips_model`.
+- **Label quality vs. Scope:** `clean.exclusion_reasons` speichert pro Reason den Typ (`label_quality` oder `scope`), die
+  Reihenfolge und die Zeile der Decision table (Datenherkunft der Regel, *data lineage*).
+- **First match wins:** Die Reihenfolge im `CASE` ist die Reihenfolge der Decision table; jede Fahrt hat höchstens einen Reason,
+  die Zahlen je Reason ergeben zusammen die Zahl der markierten Fahrten.
+- **ELT, Batch:** Die Regeln laufen als SQL im Warehouse (OLAP, column-major) nach dem Laden, nicht beim Laden.
+- Die Regeln liegen in Step 2 noch im Schema `clean` von `warehouse.duckdb`; die Versionierung mit DuckLake folgt in Step 3.
+
+### Tabellen
+
+```mermaid
+erDiagram
+    STAGING_TRIPS ||--|| CLEAN_TRIPS : "1 zu 1, keine Zeile fehlt"
+    CLEAN_EXCLUSION_REASONS ||--o{ CLEAN_TRIPS : "exclusion_reason"
+    CLEAN_TRIPS ||--o| CLEAN_TRIPS_MODEL : "nur ohne Reason"
+
+    CLEAN_EXCLUSION_REASONS {
+        INTEGER rule_order
+        VARCHAR exclusion_reason PK
+        VARCHAR reason_type
+        INTEGER decision_table_row
+        VARCHAR description
+    }
+
+    CLEAN_TRIPS {
+        VARCHAR service_type
+        TIMESTAMP pickup_datetime
+        TIMESTAMP dropoff_datetime
+        INTEGER vendor_id
+        INTEGER pickup_location_id
+        INTEGER dropoff_location_id
+        DOUBLE trip_distance
+        BIGINT rate_code_id
+        BIGINT payment_type
+        DOUBLE duration_min
+        VARCHAR pickup_borough
+        VARCHAR exclusion_reason
+    }
+
+    CLEAN_TRIPS_MODEL {
+        DOUBLE duration_min
+        VARCHAR exclusion_reason "immer NULL"
+    }
+```
+
+- Grain von `clean.trips` und `clean.trips_model`: eine Taxifahrt pro Zeile; `clean.exclusion_reasons`: eine Regel pro Zeile.
+- `duration_min` ist das Label (Dropoff − Pickup in Minuten); es wird einmal in `sql/21_clean_trips.sql` berechnet.
+- `clean.trips_model` ist eine View und speichert keine Daten doppelt (schema-on-read über `clean.trips`).
+
+### Regeln und markierte Fahrten (Lauf mit `--months 2026-01 2026-02`)
+
+| Reihenfolge | `exclusion_reason` | Typ | Bedingung | Markierte Fahrten |
+|---:|---|---|---|---:|
+| 1 | `pickup_outside_months` | scope | Pickup-Monat nicht in `requested_months` | 17 |
+| 2 | `vendor_helix` | label_quality | `vendor_id = 7` | 84,946 |
+| 3 | `under_1_minute` | label_quality | `duration_min < 1` | 74,810 |
+| 4 | `over_180_minutes` | label_quality | `duration_min > 180` | 3,554 |
+| 5 | `over_80_mph` | label_quality | `trip_distance / (duration_min / 60) > 80` | 992 |
+| 6 | `negotiated_fare` | scope | `rate_code_id = 5` | 30,878 |
+| | **markiert gesamt** | | | **195,197** |
+| | **`clean.trips_model`** | | `exclusion_reason IS NULL` | **7,007,203** |
+
+Keine Zeile wird gelöscht, dedupliziert oder gecastet; `clean.trips_model` lässt genau die 195,197 markierten Fahrten weg.
+
+## Abweichungen vom Design — Lab 3
+
+- Step 2 baut `clean.trips` noch in `warehouse.duckdb`. Im Design liegt die Clean-Schicht in DuckLake; das folgt in Step 3.
+- `sql/14_clean_trips.sql` wurde zu `sql/21_clean_trips.sql` umbenannt und erweitert; die Lab-1-Flags (`has_*`) bleiben als
+  Spalten erhalten, sind aber keine Regeln.
