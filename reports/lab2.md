@@ -266,7 +266,7 @@ Hypothesis, Follow-ups, Finding und Decision schreibt ihr selbst.
 
   *Die 2,111,375 yellow-Fahrten mit `rate_code_id` NULL sind genau die Flex-Fare-Fahrten (siehe Q1).*
 
-  Wie viele Fahrten je Rate Code noch im Label 1–180 min liegen (ohne Helix), green und yellow zusammen:
+  Wie viele Fahrten je Rate Code noch im Label 1–180 min liegen (ohne Helix), green und yellow zusammen (Notebook C2b):
 
   | rate_code_id | Fahrten | davon im Label 1–180 min, ohne Helix | davon Dauer < 1 min | davon Helix |
   |---|---|---|---|---|
