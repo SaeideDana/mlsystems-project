@@ -32,7 +32,8 @@ Reihenfolge der Tabelle.*
 |---|---|---|---|
 | | | | |
 
-- **Hypothesis** (what `clean.trips` looks like at the first snapshot):
+- **Hypothesis** (what `clean.trips` looks like at the first snapshot): `clean.trips` hat 7,202,400 Fahrten, es gibt darin auch
+  Fahrten mit Pickup im Februar, und `pickup_outside_months` markiert 17 Fahrten.
 - **Check:**
 
 ## Splits
