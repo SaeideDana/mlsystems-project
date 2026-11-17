@@ -70,8 +70,9 @@ SELECT
         WHEN vendor_id = 7 THEN 'vendor_helix'
         -- Zeile 4 (Label-Qualität): unter 1 Minute, vermutlich storniert oder Gerät defekt
         WHEN duration_min < 1 THEN 'under_1_minute'
-        -- Zeile 5 (Label-Qualität): über 180 Minuten, über dem 99.9-%-Quantil
-        WHEN duration_min > 180 THEN 'over_180_minutes'
+        -- Zeile 5 (Label-Qualität): über 120 Minuten. Bis Run 1 (Snapshot 4) war die Grenze 180 min; im Audit drill
+        -- (Lab 3 Step 6) auf 120 min gesenkt: 99 % der Fahrten dauern höchstens 72 min, 99.9 % höchstens 126 min.
+        WHEN duration_min > 120 THEN 'over_120_minutes'
         -- Zeile 6 (Label-Qualität): über 80 mph ist in New York unmöglich (Dauer ist hier ≥ 1 min)
         WHEN trip_distance / (duration_min / 60.0) > 80 THEN 'over_80_mph'
         -- Zeile 9 (Scope): Negotiated fare, der Preis hängt nicht von der Dauer ab
