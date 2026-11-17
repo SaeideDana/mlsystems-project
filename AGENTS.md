@@ -108,6 +108,21 @@ If `docs/team-rules.md` exists, read it and follow it: it holds the pair's own p
 - **Document every feature** in `docs/architecture.md`: a table with feature, source columns, *available at* and *computed on
   which rows*, generated from the current SQL.
 
+## Model development (from Lab 5 on)
+- **The test split stays locked.** No code reads test rows for anything but a row count, until the students announce the
+  deployment lab. This includes "just a quick look" at test errors.
+- **Tune on validation, never on test.** Hyperparameter search fits on train (a repeatable sample) and scores on the
+  validation split. Every model chosen or changed by its validation score has an optimistic validation MAE: say so wherever
+  that number is reported. The test split gives the honest number once, in the deployment lab.
+- **Reproducible searches:** Optuna samplers get a seed (`TPESampler(seed=42)`), studies are stored in SQLite under `data/`
+  with a name, every trial is written to the lake with the snapshot, git commit, parameters and score. Trials run one at a
+  time (`n_jobs=1` in `study.optimize`; the estimator itself may use 2 threads).
+- **Explicit settings:** set `loss`, `early_stopping` and `random_state` of `HistGradientBoostingRegressor` explicitly; its
+  default early stopping holds out a random (not time-based) part of the training rows. A refit with tuned parameters
+  records them, and the study they came from, in its run record.
+- **Memory:** one fit at a time; load features as `float64` arrays for gradient boosting (it would copy `float32` anyway).
+  A full-train fit of `HistGradientBoostingRegressor` needs close to 3 GB: no notebook kernel with data loaded next to it.
+
 ## Documentation duty (most important rule)
 After **every** change that adds or modifies a pipeline step, table, view, benchmark or script:
 
@@ -130,6 +145,8 @@ After **every** change that adds or modifies a pipeline step, table, view, bench
    from Lab 3 on also chapter 4: sampling, selection bias, label quality, data lineage, splits, versioning;
    from Lab 4 on also chapter 5: booking-time features, encoding, feature crossing, data leakage, point-in-time correctness,
    statistics from the past only, feature importance, generalization.
+   from Lab 5 on also chapter 6: baselines, model selection, ensembles (bagging, boosting), hyperparameter tuning,
+   experiment tracking, learning curve, perturbation / invariance / directional tests, slices.
 3. **Never drop, filter, deduplicate or cast data silently.** Every filter is listed in `docs/architecture.md`
    with the number of affected rows (computed, not guessed).
 4. **Benchmarks state their setup** next to the results: data size (rows, bytes), cold vs. warm cache, number of repetitions,
