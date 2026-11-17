@@ -52,6 +52,13 @@ Markierte Fahrten je Reason in beiden Snapshots:
   Fahrten mit Pickup im Februar, und `pickup_outside_months` markiert 17 Fahrten.
 - **Check:** `FROM lake.clean.trips AT (VERSION => 1)`: 3,765,161 Fahrten, davon 19 mit Pickup ab dem 2026-02-01,
   `pickup_outside_months` = 29.
+- **Finding:** Die Hypothese stimmt nur teilweise. Snapshot 1 hat nicht 7,202,400, sondern 3,765,161 Fahrten, weil nur die
+  Januar-Dateien geladen wurden; das ist ungefähr die Hälfte. Es gibt darin tatsächlich Fahrten mit Pickup im Februar, aber nur 19:
+  Die Januar-Dateien enthalten selbst 19 Fahrten vom 1. Februar (18 green, 1 yellow, alle vendor 2, über den ganzen Tag verteilt).
+  Vermutlich hat vendor 2 sie in die falsche Monatsdatei geschickt. `pickup_outside_months` ist in Snapshot 1 nicht 17, sondern 29,
+  weil die Regel von den geladenen Monaten abhängt: 10 Fahrten aus dem Dezember plus diese 19 Februar-Fahrten (Februar war noch
+  nicht geladen). In Snapshot 2 ist der Februar geladen, die 19 Fahrten sind nicht mehr „außerhalb“, dafür kommen 7 Fahrten vom
+  1. März aus den Februar-Dateien dazu: 10 + 7 = 17.
 
 ## Splits
 
