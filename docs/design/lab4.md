@@ -12,8 +12,8 @@ Slice-Spalten. Ein Test in `tests/` prüft das.
 
 | Feature | Built from | Known when? | Computed on which rows? | Why it should help |
 |---|---|---|---|---|
-| `hour_of_day` | Pickup-Zeit (Stunde 0–23, Ortszeit) | bei der Buchung | — (pro Zeile) | *(noch offen)* |
-| `day_of_week` | Pickup-Zeit (ISO-Wochentag, Mo = 1 … So = 7) | bei der Buchung | — (pro Zeile) | *(noch offen)* |
+| `hour_of_day` | Pickup-Zeit (Stunde 0–23, Ortszeit) | bei der Buchung | — (pro Zeile) | Daran sieht man die Rush hour |
+| `day_of_week` | Pickup-Zeit (ISO-Wochentag, Mo = 1 … So = 7) | bei der Buchung | — (pro Zeile) | Daran sieht man Mo–Fr und die freien Tage |
 | `is_rush_hour` | Pickup-Zeit (Stunde, Wochentag), Kalender `federal` aus `raw.holidays` | bei der Buchung | — (pro Zeile) | Die Stunden 15 bis 18 sind an Werktagen die langsamsten und die vollsten Stunden |
 | `is_federal_holiday` | Pickup-Datum, Kalender `federal` aus `raw.holidays` (`seeds/holidays.csv`) | bei der Buchung (Feiertage stehen lange vorher fest) | — (pro Zeile) | Das Modell weiß, warum die Straßen leer sind |
 | `zone_pair_median` | Dauer (`duration_min`) früherer Modell-Fahrten mit demselben Paar (`pickup_location_id`, `dropoff_location_id`); Fallback: Borough-Paar, dann alle Fahrten | bei der Buchung | Kalendermonat vor dem Pickup-Monat (Dezember für Januar, Januar für Februar), nur Fahrten, die vor dem 1. des Pickup-Monats geendet haben | Es ist die aktuelle Regel |
