@@ -33,6 +33,8 @@ Reihenfolge der Tabelle.*
 | 0 | – | von DuckLake beim ersten `ATTACH` angelegt (Schema `main`), noch keine Tabellen | – |
 | 1 | load 2026-01: Lab-3-Regeln auf Januar | `clean.exclusion_reasons`, `clean.trips` (3,765,161 Fahrten aus den Januar-Dateien) und `clean.trips_model` angelegt | 3,660,517 |
 | 2 | append 2026-02: Februar dazu | alle drei neu gebaut aus den Januar- und Februar-Dateien (`clean.trips`: 7,202,400 Fahrten) | 7,007,203 |
+| 3 | add splits: lake.clean.splits und trips_split (Lab 3 Step 4) | wie Snapshot 2, dazu `clean.splits` und die View `clean.trips_split` (Step 4) | 7,007,203 |
+| 4 | add splits: lake.clean.splits und trips_split (Lab 3 Step 4) | derselbe Befehl ein zweites Mal ausgeführt; gleicher Inhalt wie Snapshot 3 | 7,007,203 |
 
 *Gebaut im Lab-Container am 2026-11-17 mit `src/D5_ingest.py --months 2026-01 --commit-message …` und danach
 `--months 2026-01 2026-02 --commit-message …`; Liste aus `FROM lake.snapshots()`.*
@@ -64,16 +66,37 @@ Markierte Fahrten je Reason in beiden Snapshots:
 
 | Split | Trips in `clean.trips` | Trips in `clean.trips_model` | yellow | green |
 |---|---|---|---|---|
-| train | | | | |
-| validation | | | | |
-| test | | | | |
+| train | 3,765,152 | 3,660,533 | 3,622,607 | 37,926 |
+| validation | 1,851,739 | 1,802,808 | 1,783,747 | 19,061 |
+| test | 1,585,492 | 1,543,862 | 1,527,705 | 16,157 |
+| kein Split (Dezember, März) | 17 | 0 | 0 | 0 |
+
+*Notebook `notebooks/lab3_training_data.ipynb`, Zellen P1 und P2, Snapshot 4. Split-Definition (einzige Quelle: `sql/23_splits.sql`,
+Tabelle `lake.clean.splits`): train = Pickup ab 2026-01-01 bis vor 2026-02-01, validation = ab 2026-02-01 bis vor 2026-02-15,
+test = ab 2026-02-15 bis vor 2026-03-01. Die Spalten yellow und green zählen Fahrten in `clean.trips_model`.
+Auf dem Test-Split wird nur gezählt, keine Metrik berechnet.*
 
 ### Development sample
 
 | Pickup borough | Full train split (%) | Development sample (%) | `LIMIT` (%) |
 |---|---|---|---|
-| Manhattan | | | |
-| ... | | | |
+| Manhattan | 85.54 | 85.50 | 85.19 |
+| Queens | 8.98 | 8.95 | 12.10 |
+| Brooklyn | 4.34 | 4.39 | 1.87 |
+| Bronx | 1.01 | 1.01 | 0.64 |
+| Unknown | 0.11 | 0.12 | 0.17 |
+| Staten Island | 0.01 | 0.01 | 0.01 |
+| N/A | 0.01 | 0.01 | 0.01 |
+| EWR | 0.00 | 0.00 | 0.00 |
+
+| Variante | Fahrten | frühester Pickup | spätester Pickup | verschiedene Tage |
+|---|---|---|---|---|
+| ganzer Train-Split | 3,660,533 | 2026-01-01 00:00:00 | 2026-01-31 23:59:59 | 31 |
+| Development Sample | 100,000 | 2026-01-01 00:00:11 | 2026-01-31 23:59:57 | 31 |
+| `LIMIT` | 100,000 | 2026-01-01 00:00:02 | 2026-01-02 16:11:54 | 2 |
+
+*Notebook P3: Development Sample = `SELECT * FROM (train-Split von lake.clean.trips_split) USING SAMPLE reservoir(100000 ROWS)
+REPEATABLE (42)` mit `threads = 1`; `LIMIT` = die ersten 100,000 Zeilen des Train-Splits ohne `ORDER BY`.*
 
 **Finding:**
 
