@@ -35,6 +35,9 @@ Reihenfolge der Tabelle.*
 | 2 | append 2026-02: Februar dazu | alle drei neu gebaut aus den Januar- und Februar-Dateien (`clean.trips`: 7,202,400 Fahrten) | 7,007,203 |
 | 3 | add splits: lake.clean.splits und trips_split (Lab 3 Step 4) | wie Snapshot 2, dazu `clean.splits` und die View `clean.trips_split` (Step 4) | 7,007,203 |
 | 4 | add splits: lake.clean.splits und trips_split (Lab 3 Step 4) | derselbe Befehl ein zweites Mal ausgeführt; gleicher Inhalt wie Snapshot 3 | 7,007,203 |
+| 5 | run 1: … (liest Snapshot 4) | Run-Datensatz von Run 1 in `ml.runs` und `ml.run_metrics`; `clean.*` unverändert | 7,007,203 |
+| 6 | change rule: over_180_minutes -> over_120_minutes, … | Regel Zeile 5 jetzt Dauer > 120 min (Audit drill) | siehe Run 2 |
+| 7 | run 2: … (liest Snapshot 6) | Run-Datensatz von Run 2; `clean.*` unverändert | siehe Run 2 |
 
 *Gebaut im Lab-Container am 2026-11-17 mit `src/D5_ingest.py --months 2026-01 --commit-message …` und danach
 `--months 2026-01 2026-02 --commit-message …`; Liste aus `FROM lake.snapshots()`.*
@@ -148,13 +151,52 @@ Fahrten (5.79 min).
 - **Rule change and reason:** Zeile 5 der Decision table: Die obere Grenze für die Dauer wird von 180 auf 120 Minuten gesenkt
   (`over_180_minutes` → `over_120_minutes`), weil fast alle Fahrten deutlich kürzer sind: 99 % dauern höchstens 72 min,
   99.9 % höchstens 126 min. Code: `sql/20_clean_exclusion_reasons.sql`, `sql/21_clean_trips.sql`.
-- **Run 2** (snapshot, overall validation MAE):
-- **Rebuilding run 1** (the query you used):
+- **Run 2** (snapshot, overall validation MAE): Run 2 liest Snapshot 6 (Regel > 120 min), Code `5e7d55f`.
+  Train 3,657,760 Fahrten, Validation 1,801,028 Fahrten (4,169 mit Fallback). **MAE validation 5.48 min (3.83 $)**.
+
+  | Slice | Run 1: N | Run 1: MAE (min) | Run 2: N | Run 2: MAE (min) |
+  |---|---|---|---|---|
+  | alle Validation-Fahrten | 1,802,808 | 5.54 | 1,801,028 | 5.48 |
+  | Manhattan | 1,552,235 | 4.83 | 1,551,590 | 4.80 |
+  | Brooklyn | 82,387 | 9.21 | 81,866 | 8.81 |
+  | Queens | 146,938 | 9.98 | 146,573 | 9.82 |
+  | Bronx | 18,902 | 13.32 | 18,654 | 12.52 |
+  | Staten Island | 201 | 13.93 | 201 | 13.93 |
+  | yellow | 1,783,747 | 5.54 | 1,781,999 | 5.48 |
+  | green | 19,061 | 5.68 | 19,029 | 5.56 |
+  | Flex Fare | 576,831 | 5.03 | 576,808 | 5.01 |
+  | übrige Fahrten | 1,225,977 | 5.79 | 1,224,220 | 5.70 |
+
+  *Achtung: Run 1 und Run 2 werten auf verschiedenen Validation-Fahrten aus (Run 2 lässt 1,780 Fahrten über 120 min weg);
+  die MAE-Zahlen sind deshalb nicht direkt vergleichbar (Label-Definition, Lab 2 Zeile 14).*
+- **Rebuilding run 1** (the query you used): `uv run python src/audit_run.py --run-id 1`. Das Skript benutzt nur den Datensatz
+  von Run 1: die Daten aus dessen Snapshot und den SQL-Code aus dessen Git-Commit (`git show ed8263b:sql/30_run_rule_predictions.sql`
+  und `…:sql/31_run_metrics.sql`), nicht den heutigen Code mit der 120-Minuten-Regel.
 
 ```sql
+-- 1. Was hat Run 1 gespeichert?
+SELECT snapshot_id, git_commit, split_definition, mae_validation_min
+FROM lake.ml.runs
+WHERE run_id = 1;                       -- snapshot_id = 4, git_commit = ed8263b…
+
+-- 2. Daten genau aus Snapshot 4 (sql/30_run_rule_predictions.sql aus Commit ed8263b, {version} = 4)
+CREATE OR REPLACE TEMP TABLE run_data AS
+SELECT t.service_type, t.pickup_location_id, t.dropoff_location_id, t.pickup_datetime, t.duration_min,
+       COALESCE(t.pickup_borough, 'unbekannt') AS pickup_borough,
+       CASE WHEN t.payment_type = 0 THEN 'Flex Fare' ELSE 'übrige Fahrten' END AS fahrtart,
+       s.split
+FROM lake.clean.trips AS t AT (VERSION => 4)
+JOIN lake.clean.splits AS s AT (VERSION => 4)
+  ON t.pickup_datetime >= s.pickup_from AND t.pickup_datetime < s.pickup_to
+WHERE t.exclusion_reason IS NULL
+  AND s.split IN ('train', 'validation');
+-- danach: Median je Zonenpaar auf train, Vorhersage auf validation (Rest von sql/30), MAE (sql/31):
+SELECT AVG(ABS(prediction - duration_min)) AS mae_min FROM run_predictions;
 ```
 
-- Run 1 recorded MAE: … · rebuilt MAE: …
+- Run 1 recorded MAE: 5.544716723393 min · rebuilt MAE: 5.544716723393 min (Train 3,660,533 und Validation 1,802,808 Fahrten
+  gleich, Split-Definition gleich; Unterschied in der 14. Nachkommastelle, 1.1e-14 min, durch die Reihenfolge der Gleitkomma-Summe).
+  Die Lake war beim Audit schon bei Snapshot 7, mit der neuen 120-Minuten-Regel.
 - **Hypothesis and answer: could the Lab 2 warehouse have done this?** Hypothese: Nein, weil es keine Snapshots gab.
   `clean.trips` wurde bei jedem Lauf mit `CREATE OR REPLACE` überschrieben; nach der Regeländerung wären die Daten von
   Run 1 weg gewesen, und kein Run hat gespeichert, welche Daten und welchen Code er benutzt hat.
