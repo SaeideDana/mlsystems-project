@@ -108,7 +108,9 @@ nur zwei Feiertage kennen und keine normalen Wochentage, und seine Zahlen würde
 
 ## Run 1 — the current rule
 
-- **Hypothesis:**
+- **Hypothesis:** Die Validation-MAE liegt etwa bei der Lab-2-Zahl (5.06 min), eher etwas darunter: Die erste Februarhälfte liegt
+  zeitlich näher am Januar, und schwierige Fahrten wie Negotiated fare (MAE 9.28 min in Lab 2) und Fahrten über 80 mph sind
+  jetzt markiert und nicht mehr in der Auswertung. Am schlechtesten ist Staten Island, weil es dort sehr wenige Fahrten gibt.
 - Run ID, snapshot ID, git commit:
 
 | Slice | N | MAE (min) |

@@ -847,6 +847,77 @@ flowchart LR
   `LIMIT` ist keine Stichprobe: die ersten Zeilen decken nur wenige Tage ab (Selection Bias).
 - Ergebnisse für `reports/` werden auf den vollen Splits berechnet, nie auf der Development Sample; auf `test` wird keine Metrik berechnet.
 
+## Lab 3 — Run 1: die aktuelle Regel mit Herkunft (Step 5)
+
+Implementiert mit `src/run_rule.py`, `sql/30_run_rule_predictions.sql` und `sql/31_run_metrics.sql`.
+
+```mermaid
+flowchart LR
+    cs["lake.current_snapshot()"]
+    ct["lake.clean.trips AT VERSION"]
+    sp["lake.clean.splits AT VERSION"]
+    rd["run_data (TEMP): Modell-Fahrten aus train und validation"]
+    pm["run_pair_medians (TEMP): Median je Zonenpaar, nur train"]
+    pr["run_predictions (TEMP): validation mit Vorhersage"]
+    rm["run_metrics (TEMP): MAE je Slice"]
+    runs["lake.ml.runs"]
+    met["lake.ml.run_metrics"]
+
+    cs -->|"src/run_rule.py: read_snapshot_id(), zuerst"| rd
+    ct -->|"sql/30_run_rule_predictions.sql"| rd
+    sp -->|"sql/30_run_rule_predictions.sql"| rd
+    rd -->|"sql/30: fit auf train"| pm
+    rd -->|"sql/30: predict auf validation"| pr
+    pm --> pr
+    pr -->|"sql/31_run_metrics.sql"| rm
+    rm -->|"src/run_rule.py: write_run_record()"| met
+    pr -->|"src/run_rule.py: write_run_record()"| runs
+```
+
+```mermaid
+erDiagram
+    ML_RUNS ||--o{ ML_RUN_METRICS : "run_id"
+    ML_RUNS {
+        INTEGER run_id PK
+        TIMESTAMP run_time
+        VARCHAR note
+        VARCHAR model
+        VARCHAR model_settings
+        VARCHAR features
+        BIGINT snapshot_id
+        VARCHAR git_commit
+        BOOLEAN git_dirty
+        VARCHAR split_definition
+        VARCHAR data_definition
+        BIGINT n_train
+        BIGINT n_validation
+        BIGINT n_validation_fallback
+        DOUBLE mae_validation_min
+    }
+    ML_RUN_METRICS {
+        INTEGER run_id FK
+        VARCHAR split
+        VARCHAR slice_type
+        VARCHAR slice
+        BIGINT n
+        DOUBLE mae_min
+        DOUBLE mae_usd
+        DOUBLE mean_error_min
+    }
+```
+
+- **Data lineage:** Der Run liest zuerst `lake.current_snapshot()` und danach alle Daten mit `AT (VERSION => id)`. Er liest die
+  **Basistabellen** (`clean.trips`, `clean.splits`), nicht die Views: eine View mit `AT` verwendet die heutige View-Definition.
+  Der Datensatz in `lake.ml.runs` speichert Snapshot-ID, Git-Commit, `git_dirty`, Split-Definition, Zeilenzahlen und Modell.
+- **Kein Run auf ungespeichertem Code:** Bei ungespeicherten Änderungen bricht `src/run_rule.py` ab (Ausnahme nur mit
+  `--allow-dirty`, dann `git_dirty = true` im Datensatz).
+- **Fit on train only, Splits nach Zeit:** Die Mediane je Zonenpaar und der Fallback-Median kommen nur aus `train`; ausgewertet wird
+  auf `validation`. `test` wird nicht einmal gelesen.
+- **Slices:** MAE, MAE in Dollar (0.70 $/min) und mittlerer Fehler (Vorhersage − Ist) für alle Validation-Fahrten, je Pickup-Borough,
+  je Taxi-Typ und für Flex Fare / übrige Fahrten (Pflicht-Slices aus Lab 2, Decision table Zeile 13).
+- Der Run-Datensatz wird in einer Transaktion mit Commit-Message geschrieben (eigener Snapshot, z. B. „run 1: … (liest Snapshot 4)“);
+  die Zwischentabellen sind TEMP-Tabellen in einer In-Memory-DuckDB und werden nicht gespeichert.
+
 ## Abweichungen vom Design — Lab 3
 
 - Im Design heißt die Split-Datei `sql/23_splits.sql`; zusätzlich zur View `clean.trips_split` gibt es die Tabelle
