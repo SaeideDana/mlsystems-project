@@ -14,6 +14,7 @@ Slice-Spalten. Ein Test in `tests/` prüft das.
 |---|---|---|---|---|
 | `is_rush_hour` | Pickup-Zeit (Stunde, Wochentag), Kalender `federal` aus `raw.holidays` | bei der Buchung | — (pro Zeile) | Die Stunden 15 bis 18 sind an Werktagen die langsamsten und die vollsten Stunden |
 | `is_federal_holiday` | Pickup-Datum, Kalender `federal` aus `raw.holidays` (`seeds/holidays.csv`) | bei der Buchung (Feiertage stehen lange vorher fest) | — (pro Zeile) | *(noch offen)* |
+| `zone_pair_median` | Dauer (`duration_min`) früherer Modell-Fahrten mit demselben Paar (`pickup_location_id`, `dropoff_location_id`); Fallback: Borough-Paar, dann alle Fahrten | bei der Buchung | Kalendermonat vor dem Pickup-Monat (Dezember für Januar, Januar für Februar), nur Fahrten, die vor dem 1. des Pickup-Monats geendet haben | *(noch offen)* |
 | `is_school_break` | Pickup-Datum, Kalender `nyc_schools` aus `raw.holidays` | bei der Buchung (Schulkalender steht vorher fest) | — (pro Zeile) | Das Modell soll wissen, welche Tage Schulferien sind, und den Unterschied lernen können |
 
 *(Weitere Zeilen folgen mit den nächsten Entscheidungen.)*
@@ -47,3 +48,14 @@ Slice-Spalten. Ein Test in `tests/` prüft das.
   `nyc_schools`), 2. Januar (nur `nyc_schools`); validation 12. Februar (nur `ny_state`); test 16. Februar (`federal`)
   und 16. bis 20. Februar (`nyc_schools`). Median-Geschwindigkeit in train: Mo–Fr ohne Feiertag 8.67 mph (15–18 Uhr: 7.38),
   Sa–So ohne Feiertag 10.21 (8.80), 1. Januar 11.34 (9.56), 2. Januar 10.07 (8.30), 19. Januar 10.83 (9.37).
+
+### 3. Zonenpaare ohne Fahrten im Vormonat (Fallback)
+
+- **Entscheidung:** gestaffelter Fallback (Option d): Median des Zonenpaars → wenn das Paar im Vormonat keine Fahrt hat,
+  Median des **Borough-Paars** (Pickup-Borough → Dropoff-Borough) → wenn auch das fehlt, **Median aller Fahrten**.
+  Alle drei Stufen kommen aus demselben Vormonat (Dezember für Januar, Januar für Februar).
+- **Begründung:** Wenn es das Zonenpaar nicht gibt, ist das Borough-Paar besser als der Median aller Fahrten.
+- **Evidenz:** Notebook, Zellen Z1 und Z2. Paar ungesehen: train 7,503 von 3,657,774 Fahrten (0.21 %), validation 4,177
+  von 1,801,028 (0.23 %); für alle 4,177 validation-Fahrten ist das Borough-Paar im Vormonat gesehen (train: 7,494 von
+  7,503). Anteil ungesehen in validation nach Pickup-Borough: EWR 57 % (4 von 7), Staten Island 42 %, Bronx 4.6 %,
+  Brooklyn 1.3 %, Queens 0.9 %, Manhattan 0.05 %.
