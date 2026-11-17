@@ -809,6 +809,7 @@ sequenceDiagram
 | 0 | – (DuckLake legt beim ersten `ATTACH` das Schema `main` an) | – | – | – |
 | 1 | load 2026-01: Lab-3-Regeln auf Januar | 2026-01 | 3,765,161 | 3,660,517 |
 | 2 | append 2026-02: Februar dazu | 2026-01, 2026-02 | 7,202,400 | 7,007,203 |
+| 8 | load 2025-12 as history: Lab 4 statistics come from the month before | 2025-12, 2026-01, 2026-02 | 11,555,642 | 11,217,423 |
 
 - `pickup_outside_months` hängt von den geladenen Monaten ab (`requested_months`): in Snapshot 1 sind es 29 Fahrten
   (darunter 19 mit Pickup im Februar aus den Januar-Dateien), in Snapshot 2 sind es 17.
@@ -984,8 +985,8 @@ Implementiert mit `src/D5_ingest.py` (jetzt 3 Monate: `2025-12 2026-01 2026-02`)
 
 ### Zeilenzahlen nach dem Laden von Dezember (berechnet, nicht geschätzt)
 
-Gerechnet auf dem Mac mit denselben Quelldateien und Regeln (`src/check_lab4_step1.py`); `clean.trips` wird aus
-`staging.trips` komplett neu gebaut, darum hängen diese Zahlen nicht vom vorherigen Snapshot ab.
+Gerechnet mit `src/check_lab4_step1.py --before 7` auf der Lake im Lab-Container, **Snapshot 8**
+(`load 2025-12 as history`; Snapshots 3 bis 7 aus Lab 3 haben `clean.trips` nicht oder nur die Regel geändert).
 
 | | Zeilen |
 |---|---|
