@@ -3,9 +3,10 @@
 -- Die Regeln kommen aus der Decision table (reports/lab2.md); Plan: docs/design/lab3.md.
 -- First match wins: jede Fahrt bekommt nur den ersten passenden Reason, in der Reihenfolge von
 -- clean.exclusion_reasons (sql/20_clean_exclusion_reasons.sql). NULL = die Fahrt darf ins Modell.
-CREATE SCHEMA IF NOT EXISTS clean;
+-- Liest staging.trips und raw.* aus warehouse.duckdb und schreibt nach DuckLake (lake.clean): jeder Lauf ist ein Snapshot.
+CREATE SCHEMA IF NOT EXISTS lake.clean;
 
-CREATE OR REPLACE TABLE clean.trips AS
+CREATE OR REPLACE TABLE lake.clean.trips AS
 WITH enriched AS (
     SELECT
         t.*,

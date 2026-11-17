@@ -1,5 +1,7 @@
 """ Diese Datei steuert die ELT-Pipeline: Quelldaten herunterladen, unverändert in DuckDB laden, mit SQL transformieren und die Datenqualität prüfen."""
 import argparse
+import os
+import subprocess
 import urllib.request
 from pathlib import Path
 
@@ -11,6 +13,9 @@ WAREHOUSE = ROOT / "warehouse.duckdb"
 
 RAW_DIR = ROOT / "data" / "raw"
 SEEDS_DIR = ROOT / "seeds"
+
+# DuckLake (Lab 3): relative path, as in AGENTS.md; main() runs from the project root.
+DEFAULT_LAKE_DIR = "data/lake"
 
 DEFAULT_MONTHS = ["2026-01", "2026-02"]
 MAX_MONTHS = 2
@@ -34,6 +39,31 @@ def connect() -> duckdb.DuckDBPyConnection:
     return con
 
 
+def git_user_name() -> str:
+    """Return git config user.name, used as the author of lake snapshots."""
+    result = subprocess.run(
+        ["git", "config", "user.name"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+    )
+    return result.stdout.strip() or "unknown"
+
+
+def attach_lake(
+    con: duckdb.DuckDBPyConnection,
+    lake_dir: str,
+) -> None:
+    """Attach the DuckLake catalog as `lake` (DuckLake does not create the folders itself)."""
+    Path(lake_dir, "files").mkdir(parents=True, exist_ok=True)
+    con.execute("INSTALL ducklake")
+    con.execute("LOAD ducklake")
+    con.execute(
+        f"ATTACH 'ducklake:{lake_dir}/catalog.ducklake' AS lake "
+        f"(DATA_PATH '{lake_dir}/files/')"
+    )
+
+
 def parse_args() -> argparse.Namespace:
     """Parse and validate requested taxi months."""
     parser = argparse.ArgumentParser(
@@ -48,6 +78,27 @@ def parse_args() -> argparse.Namespace:
             "Up to two months in YYYY-MM format. "
             "Default: 2026-01 2026-02"
         ),
+    )
+
+    parser.add_argument(
+        "--commit-message",
+        required=True,
+        help=(
+            "What changed in the clean layer and why, e.g. 'load 2026-01'. "
+            "Stored with the new DuckLake snapshot."
+        ),
+    )
+
+    parser.add_argument(
+        "--author",
+        default=git_user_name(),
+        help="Author of the DuckLake snapshot. Default: git config user.name",
+    )
+
+    parser.add_argument(
+        "--lake-dir",
+        default=DEFAULT_LAKE_DIR,
+        help="DuckLake folder, relative to the project root. Default: data/lake (other folders only for tests)",
     )
 
     args = parser.parse_args()
@@ -289,20 +340,63 @@ def set_requested_months(
 def run_transformations(
     con: duckdb.DuckDBPyConnection,
 ) -> None:
-    """Run the SQL transformations in dependency order (staging, Lab 3 rules, dq report)."""
+    """Run the warehouse SQL in dependency order: staging views and the dq report."""
     sql_files = [
         ROOT / "sql" / "11_staging_yellow.sql",
         ROOT / "sql" / "12_staging_green.sql",
         ROOT / "sql" / "13_staging_trips.sql",
-        ROOT / "sql" / "20_clean_exclusion_reasons.sql",
-        ROOT / "sql" / "21_clean_trips.sql",
-        ROOT / "sql" / "22_clean_trips_model.sql",
         ROOT / "sql" / "15_clean_dq_report.sql",
     ]
 
     for path in sql_files:
         print(f"Running {path.relative_to(ROOT)} ...")
         con.execute(path.read_text())
+
+
+def write_clean_layer_to_lake(
+    con: duckdb.DuckDBPyConnection,
+    author: str,
+    commit_message: str,
+) -> None:
+    """Rebuild lake.clean (reasons, trips with rules, trips_model) in one transaction = one snapshot."""
+    sql_files = [
+        ROOT / "sql" / "20_clean_exclusion_reasons.sql",
+        ROOT / "sql" / "21_clean_trips.sql",
+        ROOT / "sql" / "22_clean_trips_model.sql",
+    ]
+
+    con.execute("BEGIN")
+    try:
+        con.execute(
+            "CALL lake.set_commit_message(?, ?)",
+            [author, commit_message],
+        )
+        for path in sql_files:
+            print(f"Running {path.relative_to(ROOT)} (DuckLake) ...")
+            con.execute(path.read_text())
+        con.execute("COMMIT")
+    except Exception:
+        con.execute("ROLLBACK")
+        raise
+
+
+def print_snapshots(
+    con: duckdb.DuckDBPyConnection,
+) -> None:
+    """Print all DuckLake snapshots with author and commit message."""
+    print("\nDuckLake snapshots:")
+
+    for snapshot_id, snapshot_time, author, message in con.execute(
+        """
+        SELECT snapshot_id,
+               strftime(snapshot_time, '%Y-%m-%d %H:%M:%S') AS snapshot_time,   -- as text: no pytz needed
+               author,
+               commit_message
+        FROM lake.snapshots()
+        ORDER BY snapshot_id
+        """
+    ).fetchall():
+        print(f"  {snapshot_id}  {snapshot_time}  {author or '-'}  {message or '-'}")
 
 def print_summary(
     con: duckdb.DuckDBPyConnection,
@@ -333,22 +427,22 @@ def print_exclusion_summary(
     unknown = con.execute(
         """
         SELECT DISTINCT t.exclusion_reason
-        FROM clean.trips t
-        LEFT JOIN clean.exclusion_reasons r USING (exclusion_reason)
+        FROM lake.clean.trips t
+        LEFT JOIN lake.clean.exclusion_reasons r USING (exclusion_reason)
         WHERE t.exclusion_reason IS NOT NULL
           AND r.exclusion_reason IS NULL
         """
     ).fetchall()
 
-    assert not unknown, f"Reasons missing in clean.exclusion_reasons: {unknown}"
+    assert not unknown, f"Reasons missing in lake.clean.exclusion_reasons: {unknown}"
 
     print("\nTrips per exclusion_reason (first match wins):")
 
     for reason, reason_type, trips in con.execute(
         """
         SELECT r.exclusion_reason, r.reason_type, count(t.exclusion_reason)
-        FROM clean.exclusion_reasons r
-        LEFT JOIN clean.trips t USING (exclusion_reason)
+        FROM lake.clean.exclusion_reasons r
+        LEFT JOIN lake.clean.trips t USING (exclusion_reason)
         GROUP BY r.rule_order, r.exclusion_reason, r.reason_type
         ORDER BY r.rule_order
         """
@@ -356,15 +450,16 @@ def print_exclusion_summary(
         print(f"  {reason} ({reason_type}): {trips:,}")
 
     model_rows = con.execute(
-        "SELECT count(*) FROM clean.trips_model"
+        "SELECT count(*) FROM lake.clean.trips_model"
     ).fetchone()[0]
 
-    print(f"clean.trips_model: {model_rows:,}")
+    print(f"lake.clean.trips_model: {model_rows:,}")
 
 
 def main() -> None:
-    """Extract source files and rebuild the raw layer."""
+    """Extract sources, rebuild raw and staging, and write the clean layer to DuckLake as a new snapshot."""
     args = parse_args()
+    os.chdir(ROOT)   # the DuckLake paths are relative to the project root
 
     print("Requested months:")
     for month in args.months:
@@ -391,6 +486,10 @@ def main() -> None:
 
         run_transformations(con)
 
+        print("\nWriting the clean layer to DuckLake ...")
+        attach_lake(con, args.lake_dir)
+        write_clean_layer_to_lake(con, args.author, args.commit_message)
+
         print_summary(
             con,
             seed_tables,
@@ -402,13 +501,13 @@ def main() -> None:
         ).fetchone()[0]
 
         clean_rows = con.execute(
-            "SELECT count(*) FROM clean.trips"
+            "SELECT count(*) FROM lake.clean.trips"
         ).fetchone()[0]
 
-        assert staging_rows == clean_rows
+        assert staging_rows == clean_rows, "a rule deleted rows: flag, don't delete"
 
-        print(f"\nstaging.trips: {staging_rows:,}")
-        print(f"clean.trips:   {clean_rows:,}")
+        print(f"\nstaging.trips:    {staging_rows:,}")
+        print(f"lake.clean.trips: {clean_rows:,}")
 
         print("\nData-quality report:")
 
@@ -422,6 +521,7 @@ def main() -> None:
             print(f"  {rule}: {affected_rows:,}")
 
         print_exclusion_summary(con)
+        print_snapshots(con)
 
     finally:
         con.close()

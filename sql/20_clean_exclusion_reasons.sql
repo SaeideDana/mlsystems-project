@@ -1,9 +1,10 @@
 -- Lab 3: Liste der exclusion_reasons (docs/design/lab3.md).
 -- Eine Zeile pro Regel: Reihenfolge (first match wins), Typ (Label-Qualität oder Scope)
 -- und die Zeile der Decision table in reports/lab2.md, aus der die Regel kommt.
-CREATE SCHEMA IF NOT EXISTS clean;
+-- Liegt in DuckLake (lake.clean); läuft in derselben Transaktion wie sql/21 und sql/22 (src/D5_ingest.py: write_clean_layer_to_lake()).
+CREATE SCHEMA IF NOT EXISTS lake.clean;
 
-CREATE OR REPLACE TABLE clean.exclusion_reasons AS
+CREATE OR REPLACE TABLE lake.clean.exclusion_reasons AS
 SELECT *
 FROM (
     VALUES
