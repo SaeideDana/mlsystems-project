@@ -954,3 +954,58 @@ flowchart LR
   (Dauer > 120 min). Die Zahlen im Abschnitt „Lab 3 — Regeln“ gelten für die 180-Minuten-Regel (bis Snapshot 4).
 - `sql/14_clean_trips.sql` wurde zu `sql/21_clean_trips.sql` umbenannt und erweitert; die Lab-1-Flags (`has_*`) bleiben als
   Spalten erhalten, sind aber keine Regeln.
+
+## Lab 4 — Step 1: Dezember als History, Wetter, Feiertage
+
+Implementiert mit `src/D5_ingest.py` (jetzt 3 Monate: `2025-12 2026-01 2026-02`), `src/weather_etl.py`,
+`sql/14_staging_weather.sql`, Prüfungen in `src/check_lab4_step1.py` (nur lesen). Diagramm: `src/figures_lab4.py`.
+
+![Lab 4 Step 1: Datenfluss vom Download bis zu den Runs](figures/lab4_dataflow.svg)
+
+- **Dezember als History, gleiche Regeln:** Dezember läuft als **Batch** durch dieselbe **ELT**-Pipeline wie Januar und
+  Februar (raw unverändert, dann SQL), mit denselben Lab-3-Regeln (flag, don't delete) in einem neuen DuckLake-Snapshot
+  (**Versionierung**, **data lineage**: frühere Snapshots bleiben lesbar). Dezember-Fahrten liegen in keinem **Split**
+  (`split = NULL`); sie sind nur für **statistics from the past only** da (Feature-Tabelle, Step 2).
+- **Wetter als ETL:** Open-Meteo liefert verschachteltes JSON (**Textformat**, **Dokumentmodell**: parallele Listen).
+  `src/weather_etl.py` speichert die Antwort unverändert unter `data/raw/weather/<quelle>.json` und macht sie **vor** dem
+  Laden in Python flach: `raw.weather_observed` und `raw.weather_forecast` haben schon eine Zeile pro Stunde
+  (**relationales Modell**, **schema-on-write** mit festen Spalten). Eine Anfrage je Quelle; ein zweiter Lauf fragt die
+  API nicht noch einmal.
+- **Zeitzonen:** angefragt in GMT (`timeformat=unixtime`, ohne `timezone`), umgerechnet in SQL mit
+  `AT TIME ZONE 'America/New_York'`, damit `hour_local` dieselbe Zeit ist wie `pickup_datetime` (Ortszeit ohne Zone).
+  Januar und Februar haben keinen Sommerzeit-Wechsel, jede Ortszeit-Stunde ist eindeutig (geprüft: `hours_unique`).
+  Die GMT-Daten reichen vom 31.12. 19:00 bis 01.03. 18:00 Ortszeit; Januar und Februar sind vollständig (1,416 Stunden).
+- **Observed und forecast getrennt:** zwei Tabellen, gleiche Spalten; `raw.weather_sources` hält Endpoint, Gitterpunkt und
+  Einheiten. Die gemessene Stunde ist erst Tage später bekannt (nicht zur **booking time**), die Vorhersage schon vorher.
+  Gitterpunkte laut API: forecast 40.789 / −73.966 (Central Park), observed 40.808 / −74.020 (rund 5 km westlich).
+- **Feiertage:** `seeds/holidays.csv` wird wie alle Seeds von `load_seed_tables()` bei jedem Lauf von `src/D5_ingest.py`
+  nach `raw.holidays` geladen (33 Tage: federal 11, ny_state 2, nyc_schools 20). Noch kein Feature liest Wetter oder
+  Feiertage.
+
+### Zeilenzahlen nach dem Laden von Dezember (berechnet, nicht geschätzt)
+
+Gerechnet auf dem Mac mit denselben Quelldateien und Regeln (`src/check_lab4_step1.py`); `clean.trips` wird aus
+`staging.trips` komplett neu gebaut, darum hängen diese Zahlen nicht vom vorherigen Snapshot ab.
+
+| | Zeilen |
+|---|---|
+| `raw.yellow_trips` + `raw.green_trips` (3 Monate) | 11,555,642 |
+| `lake.clean.trips` (= `staging.trips`, nichts gelöscht) | 11,555,642 |
+| davon Pickup im Dezember 2025 | 4,353,217 |
+| Fahrten mit Pickup im Januar 2026 aus den Dezember-Dateien (green), jetzt in train | 14 |
+| `lake.clean.trips_model` (ohne `exclusion_reason`) | 11,217,423 |
+
+| `exclusion_reason` (first match wins) | markierte Fahrten, 3 Monate |
+|---|---|
+| `pickup_outside_months` (Nov. 2025, Dez. 2008, März 2026) | 28 |
+| `vendor_helix` | 142,362 |
+| `under_1_minute` | 124,027 |
+| `over_120_minutes` | 15,118 |
+| `over_80_mph` | 1,688 |
+| `negotiated_fare` | 54,996 |
+
+Kein neuer Filter: Wetter und Feiertage werden vollständig geladen, die View `staging.weather_hourly` filtert nichts.
+
+## Abweichungen vom Design — Lab 4
+
+- Wetter: zusätzlich zu den drei Pflichtvariablen `rain` und `wind_speed_10m` (labs/lab4.md erlaubt mehr Variablen).

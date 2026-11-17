@@ -7,6 +7,7 @@ splits and run 1: [reports/lab3.md](lab3.md)
 ## New data
 
 - **December as history:** rows loaded, rows per split before and after (and how many trips joined train):
+  - *Hypothese (vor dem Laden):* train wird größer, weil in den Dezember-Dateien auch einige Fahrten mit Pickup im Januar liegen.
 
 ### Weather and holidays
 
@@ -17,6 +18,7 @@ splits and run 1: [reports/lab3.md](lab3.md)
 
 - **Alignment check** (wettest hour in February vs. the same hour a week earlier: trips, median speed):
 - **February 23** (what does the weather say?):
+  - *Hypothese (vor dem Blick auf die Daten):* Das Wetter war an diesem Tag sehr schlecht.
 - **Why ETL for the weather, not ELT:**
 
 ## Feature table

@@ -17,8 +17,9 @@ SEEDS_DIR = ROOT / "seeds"
 # DuckLake (Lab 3): relative path, as in AGENTS.md; main() runs from the project root.
 DEFAULT_LAKE_DIR = "data/lake"
 
-DEFAULT_MONTHS = ["2026-01", "2026-02"]
-MAX_MONTHS = 2
+# Lab 4: December 2025 is loaded as history (statistics from the month before), in no split.
+DEFAULT_MONTHS = ["2025-12", "2026-01", "2026-02"]
+MAX_MONTHS = 3   # AGENTS.md: at most 3 months without asking
 
 TRIP_URL = (
     "https://d37ci6vzurychx.cloudfront.net/trip-data/"
@@ -75,8 +76,8 @@ def parse_args() -> argparse.Namespace:
         nargs="+",
         default=DEFAULT_MONTHS,
         help=(
-            "Up to two months in YYYY-MM format. "
-            "Default: 2026-01 2026-02"
+            "Up to three months in YYYY-MM format. "
+            "Default: 2025-12 2026-01 2026-02"
         ),
     )
 
@@ -105,7 +106,7 @@ def parse_args() -> argparse.Namespace:
 
     if len(args.months) > MAX_MONTHS:
         parser.error(
-            "At most 2 months of trip data may be downloaded "
+            f"At most {MAX_MONTHS} months of trip data may be downloaded "
             "without explicit approval."
         )
 
