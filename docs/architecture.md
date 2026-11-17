@@ -956,12 +956,12 @@ flowchart LR
 - `sql/14_clean_trips.sql` wurde zu `sql/21_clean_trips.sql` umbenannt und erweitert; die Lab-1-Flags (`has_*`) bleiben als
   Spalten erhalten, sind aber keine Regeln.
 
-## Lab 4 — Step 1: Dezember als History, Wetter, Feiertage
+## Lab 4 — Step 1 und 2: Dezember als History, Wetter, Feiertage, Feature-Tabelle
 
 Implementiert mit `src/D5_ingest.py` (jetzt 3 Monate: `2025-12 2026-01 2026-02`), `src/weather_etl.py`,
 `sql/14_staging_weather.sql`, Prüfungen in `src/check_lab4_step1.py` (nur lesen). Diagramm: `src/figures_lab4.py`.
 
-![Lab 4 Step 1: Datenfluss vom Download bis zu den Runs](figures/lab4_dataflow.svg)
+![Lab 4: Datenfluss vom Download bis zur Feature-Tabelle und den Runs](figures/lab4_dataflow.svg)
 
 - **Dezember als History, gleiche Regeln:** Dezember läuft als **Batch** durch dieselbe **ELT**-Pipeline wie Januar und
   Februar (raw unverändert, dann SQL), mit denselben Lab-3-Regeln (flag, don't delete) in einem neuen DuckLake-Snapshot
@@ -1006,6 +1006,63 @@ Gerechnet mit `src/check_lab4_step1.py --before 7` auf der Lake im Lab-Container
 | `negotiated_fare` | 54,996 |
 
 Kein neuer Filter: Wetter und Feiertage werden vollständig geladen, die View `staging.weather_hourly` filtert nichts.
+
+### Step 2: Feature-Tabelle `lake.features.trips`
+
+Implementiert mit `src/build_features.py` (eine Transaktion = ein Snapshot mit Commit-Message), `sql/40_feature_history.sql`
+(Statistiken aus dem Vormonat, TEMP-Tabelle) und `sql/41_features_trips.sql` (die Tabelle, explizite Spaltenliste).
+Allow-List: `docs/design/lab4.md`; Test: `tests/test_feature_allowlist.py`. Diagramm oben (Zeile `lake.features`).
+
+- **Booking-time features, explizite Spaltenliste:** 13 Features, dazu Label `duration_min`, `split` und die Slices
+  `pickup_borough`, `service_type`, `fahrtart`, `zone_pair_level`; kein `SELECT *`. Der Test schlägt fehl, wenn die
+  Tabelle eine Spalte hat, die nicht in der Allow-List steht, oder eine Leakage-Spalte (`fare_amount`, `payment_type`,
+  Dropoff-Zeit, ...). Von `payment_type` geht nur das Flag `is_flex_fare` ein (**Encoding** als 0/1).
+- **Statistics from the past only, point-in-time correctness:** `zone_pair_median` und seine Fallbacks kommen aus dem
+  **Kalendermonat vor dem Pickup-Monat** (Dezember für train, Januar für validation und test), nur aus Modell-Fahrten,
+  die vor dem 1. des Pickup-Monats geendet haben. Der eigene Monat wird nie benutzt (sonst **data leakage**: die Fahrt
+  selbst und spätere Fahrten).
+- **Fallback (Entscheidung 3):** Zonenpaar → Borough-Paar → alle Fahrten des Vormonats; welche Ebene benutzt wurde,
+  steht in der Slice-Spalte `zone_pair_level` (für Step 6: was kann validation beurteilen?).
+- **Wetter = Vorhersage:** Join über die Pickup-Stunde (`date_trunc('hour', pickup_datetime)` = `hour_local`) mit
+  `source = 'forecast'`; das gemessene Wetter ist kein Feature. Feiertage: Kalender `federal` und `nyc_schools` aus
+  `raw.holidays`; `is_rush_hour` = Stunde 15–18, Mo–Fr, kein `federal`-Feiertag.
+- **Zonen-IDs** gehen nicht als eigene Spalten ins Modell (kein One-hot, keine Nummern), nur über `zone_pair_median`.
+
+#### Features (erzeugt aus dem aktuellen SQL)
+
+<!-- features:start -->
+*Erzeugt von `src/doc_features.py` aus `sql/41_features_trips.sql` (nicht von Hand bearbeiten).*
+
+| Feature | Quellspalten | verfügbar | berechnet auf welchen Zeilen |
+|---|---|---|---|
+| `hour_of_day` | pickup_datetime | bei der Buchung | pro Zeile |
+| `day_of_week` | pickup_datetime | bei der Buchung | pro Zeile |
+| `is_rush_hour` | pickup_datetime, raw.holidays (federal) | bei der Buchung | pro Zeile |
+| `is_federal_holiday` | pickup_datetime, raw.holidays (federal) | bei der Buchung (Kalender steht vorher fest) | pro Zeile |
+| `is_school_break` | pickup_datetime, raw.holidays (nyc_schools) | bei der Buchung (Kalender steht vorher fest) | pro Zeile |
+| `zone_pair_median` | pickup_location_id, dropoff_location_id, pickup/dropoff_borough; duration_min anderer Fahrten | bei der Buchung | Modell-Fahrten des Vormonats, die vor dem 1. des Pickup-Monats geendet haben (Fallback: Borough-Paar, dann alle) |
+| `trip_distance` | trip_distance (Taxameter, Stellvertreter für die geplante Route) | bei der Buchung (Annahme) | pro Zeile |
+| `is_flex_fare` | payment_type = 0 (nur das Flag) | bei der Buchung | pro Zeile |
+| `forecast_temperature_2m` | staging.weather_hourly (forecast) | bei der Buchung (Vorhersage) | pro Zeile (Pickup-Stunde) |
+| `forecast_precipitation` | staging.weather_hourly (forecast) | bei der Buchung (Vorhersage) | pro Zeile (Pickup-Stunde) |
+| `forecast_rain` | staging.weather_hourly (forecast) | bei der Buchung (Vorhersage) | pro Zeile (Pickup-Stunde) |
+| `forecast_snowfall` | staging.weather_hourly (forecast) | bei der Buchung (Vorhersage) | pro Zeile (Pickup-Stunde) |
+| `forecast_wind_speed_10m` | staging.weather_hourly (forecast) | bei der Buchung (Vorhersage) | pro Zeile (Pickup-Stunde) |
+<!-- features:end -->
+
+#### Zeilen und Filter
+
+Die Feature-Tabelle enthält genau die Modell-Fahrten (`exclusion_reason IS NULL`) mit einem Split; kein neuer Filter.
+Nicht enthalten: die 4,215,421 Modell-Fahrten im Dezember (kein Split, nur Historie) und alle markierten Fahrten.
+Geprüft von `src/build_features.py` (Zeilen je Split = `clean.trips_model` je Split):
+
+| Split | `clean.trips_model` | `features.trips` | NULLs in Features | `zone_pair_median`: Zonenpaar / Borough-Paar / alle |
+|---|---:|---:|---:|---|
+| train | 3,657,774 | 3,657,774 | 0 | 3,650,271 / 7,494 / 9 |
+| validation | 1,801,028 | 1,801,028 | 0 | 1,796,851 / 4,177 / 0 |
+| test | 1,543,200 | 1,543,200 | 0 | 1,539,471 / 3,728 / 1 |
+
+*Zahlen von der Test-Lake auf dem Mac (gleiche Dateien und Regeln wie im Lab-Container); werden nach dem Lauf im Lab bestätigt.*
 
 ## Abweichungen vom Design — Lab 4
 

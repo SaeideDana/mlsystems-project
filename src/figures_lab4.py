@@ -2,8 +2,10 @@
 
 Zeichnet den Datenfluss des aktuellen Codes. Nie ein SVG von Hand bearbeiten: nach jeder Änderung neu erzeugen mit
     uv run python src/figures_lab4.py
-Die Zeilenzahlen in raw werden aus warehouse.duckdb gelesen (Stand beim Zeichnen); fehlt eine Tabelle, steht dort "?".
+Die Zeilenzahlen in raw werden aus warehouse.duckdb gelesen, die der Feature-Tabelle aus der Lake (Stand beim Zeichnen,
+mit Snapshot); fehlt eine Tabelle, steht dort "?". Andere Lake (nur für Tests): LAB4_LAKE_DIR=<ordner>.
 """
+import os
 from html import escape
 from pathlib import Path
 
@@ -32,7 +34,7 @@ LEFT_BAND = 175
 COL_W, COL_GAP = 270, 30
 COLS = [LEFT_BAND + 15 + i * (COL_W + COL_GAP) for i in range(4)]
 BOX_H = 78
-ROWS = [60, 240, 420, 600, 780]
+ROWS = [60, 240, 420, 600, 780, 960]
 WIDTH = COLS[-1] + COL_W + 20
 HEIGHT = ROWS[-1] + BOX_H + 70
 
@@ -63,6 +65,26 @@ def raw_counts() -> dict[str, str]:
     return counts
 
 
+def feature_counts() -> str:
+    """Rows of lake.features.trips per split and the snapshot, read-only from the lake ('?' if missing)."""
+    lake_dir = os.environ.get("LAB4_LAKE_DIR", "data/lake")
+    cwd = os.getcwd()
+    os.chdir(ROOT)   # die Lake speichert ihren Datenpfad relativ zum Projektordner
+    con = duckdb.connect()
+    try:
+        con.execute("SET memory_limit='3GB'; SET threads=2; INSTALL ducklake; LOAD ducklake;")
+        con.execute(f"ATTACH 'ducklake:{lake_dir}/catalog.ducklake' AS lake (DATA_PATH '{lake_dir}/files/', READ_ONLY)")
+        snapshot = con.execute("SELECT id FROM lake.current_snapshot()").fetchone()[0]
+        rows = dict(con.execute("SELECT split, count(*) FROM lake.features.trips GROUP BY split").fetchall())
+        return (f"train {rows.get('train', 0):,} · validation {rows.get('validation', 0):,} · "
+                f"test {rows.get('test', 0):,} Zeilen (Snapshot {snapshot})")
+    except duckdb.Error:
+        return "Zeilen: ? (keine Lake mit lake.features.trips)"
+    finally:
+        con.close()
+        os.chdir(cwd)
+
+
 def text(x: float, y: float, lines: list[str], size: int = 13, weight: str = "normal",
          color: str = COLORS["text"], anchor: str = "start") -> str:
     """SVG text, one <tspan> per line."""
@@ -86,14 +108,15 @@ def box(col: int, row: int, title: str, lines: list[str], fill: str, span: int =
             + text(x + 12, y + 42, lines, size=12, color=COLORS["muted"]))
 
 
-def arrow(x: float, row_from: int, row_to: int, label: list[str], x_to: float | None = None) -> str:
+def arrow(x: float, row_from: int, row_to: int, label: list[str], x_to: float | None = None,
+          label_x: float | None = None) -> str:
     """A downward arrow from the bottom of one row to the top of another, labelled with file and function."""
     y1, y2 = ROWS[row_from] + BOX_H, ROWS[row_to]
     x2 = x if x_to is None else x_to
     line = (f'<line x1="{x}" y1="{y1}" x2="{x2}" y2="{y2 - 2}" stroke="{COLORS["line"]}" stroke-width="1.6" '
             f'marker-end="url(#head)"/>')
     label_y = y1 + (y2 - y1) / 2 - (len(label) - 1) * 7 + 4
-    return line + text(min(x, x2) + 9, label_y, label, size=11)
+    return line + text(label_x if label_x is not None else min(x, x2) + 9, label_y, label, size=11)
 
 
 def layer_band(row: int, title: str, where: str) -> str:
@@ -118,14 +141,15 @@ def svg_document(body: str, title: str, caption: str) -> str:
 
 
 def dataflow_step1() -> str:
-    """Data flow after Lab 4 Step 1: December as history, weather ETL, holidays seed, clean layer, Lab 3 runs."""
+    """Data flow of Lab 4 so far: December as history, weather ETL, holidays, clean layer, feature table, Lab 3 runs."""
     n = raw_counts()
     parts = [
         layer_band(0, "Quellen", "Dateien und APIs"),
         layer_band(1, "raw", "warehouse.duckdb"),
         layer_band(2, "staging", "warehouse.duckdb"),
         layer_band(3, "lake.clean", "DuckLake (Snapshots)"),
-        layer_band(4, "lake.ml", "DuckLake (Snapshots)"),
+        layer_band(4, "lake.features", "DuckLake (Snapshots)"),
+        layer_band(5, "lake.ml", "DuckLake (Snapshots)"),
 
         # Quellen
         box(0, 0, "TLC Parquet, yellow + green",
@@ -159,16 +183,18 @@ def dataflow_step1() -> str:
              "'America/New_York', Temperatur, Niederschlag, Schnee, Wind"],
             COLORS["warehouse"], span=2, new=True),
 
-        # clean
-        box(0, 3, "clean.trips, clean.trips_model, clean.splits",
-            ["Dez. bis Feb., exclusion_reason (flag, don't delete); Dezember: kein Split",
-             "trips_model = ohne exclusion_reason; trips_split = mit train/validation/test"],
-            COLORS["lake"], span=2),
+        # clean (nur Spalte 0, damit die Pfeile in Spalte 1 frei vorbeikommen)
+        box(0, 3, "clean.trips (+ trips_model, splits)",
+            ["Dez. bis Feb., exclusion_reason", "Dezember: kein Split"], COLORS["lake"]),
+
+        # features
+        box(1, 4, "features.trips (explizite Spaltenliste)",
+            ["13 Features + Label duration_min, split, Slices; nur Modell-Fahrten mit Split",
+             feature_counts()], COLORS["lake"], span=3, new=True),
 
         # ml
-        box(0, 4, "ml.runs, ml.run_metrics",
-            ["Runs der Lab-3-Regel (Mediane je Zonenpaar)", "Snapshot, git commit, Splits, MAE je Slice"],
-            COLORS["lake"], span=2),
+        box(0, 5, "ml.runs, ml.run_metrics",
+            ["Runs der Lab-3-Regel", "Snapshot, git commit, MAE je Slice"], COLORS["lake"]),
 
         # Pfeile: Datei und Funktion, die den Schritt ausführen
         arrow(COLS[0] + 50, 0, 1, ["src/D5_ingest.py:", "extract_sources(), load_raw()"]),
@@ -178,19 +204,21 @@ def dataflow_step1() -> str:
         arrow(COLS[0] + 50, 1, 2, ["sql/11, 12, 13_staging_*.sql", "(D5_ingest.py: run_transformations())"]),
         arrow(COLS[2] + 50, 1, 2, ["sql/14_staging_weather.sql", "(weather_etl.py: run_staging_sql())"]),
         arrow(COLS[3] + 50, 1, 2, ["sql/14_staging_weather.sql"]),
-        arrow(COLS[0] + 50, 2, 3, ["sql/20, 21, 22, 23 in einer Transaktion", "(D5_ingest.py: write_clean_layer_to_lake())"]),
-        arrow(COLS[1] + 50, 1, 3, ["Lookups in sql/21_clean_trips.sql", "(Zonen, Vendor, Rate Code, ...)"]),
-        arrow(COLS[0] + 50, 3, 4, ["src/run_rule.py: sql/30, sql/31", "(liest AT VERSION; nur train + validation)"]),
+        arrow(COLS[0] + 50, 2, 3, ["sql/20 bis 23 in einer Transaktion", "(D5_ingest.py: write_clean_layer_to_lake())"]),
+        arrow(COLS[1] + 50, 1, 3, ["Lookups", "(sql/21)"], x_to=COLS[0] + 240, label_x=COLS[1] + 30),
+        arrow(COLS[1] + 200, 1, 4, ["raw.holidays: federal,", "nyc_schools (sql/41)"], label_x=COLS[1] + 209),
+        arrow(COLS[2] + 150, 2, 4, ["Wetter (forecast) je Pickup-Stunde", "(sql/41_features_trips.sql)"],
+              label_x=COLS[2] + 159),
+        arrow(COLS[0] + 200, 3, 4, ["src/build_features.py:", "build_features(), eine", "Transaktion: sql/40, 41"],
+              x_to=COLS[1] + 40, label_x=COLS[1] + 5),
+        arrow(COLS[0] + 50, 3, 5, ["src/run_rule.py:", "sql/30, sql/31", "(liest AT VERSION)"], label_x=COLS[0] + 59),
 
-        text(COLS[2] + 12, ROWS[3] + 26,
-             ["Wetter und Feiertage: noch von keinem", "Feature gelesen (Feature-Tabelle folgt in Step 2)"],
-             size=12, color=COLORS["muted"]),
-        text(COLS[2] + 12, ROWS[4] + 26, ["Orange Rahmen: neu in Lab 4 Step 1"], size=12, color=COLORS["new"]),
+        text(COLS[2] + 12, ROWS[5] + 26, ["Orange Rahmen: neu in Lab 4"], size=12, color=COLORS["new"]),
     ]
     return svg_document(
         "\n".join(parts),
-        "Lab 4 Step 1: Datenfluss (aktueller Code)",
-        "Zeilenzahlen in raw aus warehouse.duckdb beim Zeichnen. Pfeile: Datei und Funktion des Schritts. "
+        "Lab 4: Datenfluss bis zur Feature-Tabelle (aktueller Code)",
+        "Zeilenzahlen: raw aus warehouse.duckdb, features aus der Lake (Snapshot), beim Zeichnen. Pfeile: Datei und Funktion. "
         "Erzeugt mit src/figures_lab4.py.",
     )
 

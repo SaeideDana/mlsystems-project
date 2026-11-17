@@ -96,3 +96,5 @@ Slice-Spalten. Ein Test in `tests/` prüft das.
 - **Entscheidung:** `pickup_location_id` und `dropoff_location_id` gehen **nicht** als eigene Spalten ins Modell; die Zonen
   kommen nur über `zone_pair_median` ins Modell.
 - **Begründung:** Weil One-hot nicht möglich ist (2 × 260 Spalten über 3.6 Millionen Zeilen passen nicht in den Speicher).
+  Als Zahlen geben wir sie auch nicht: die Zonennummer ist ein Name, kein Wert (Zone 132 ist nicht "größer" als Zone 131).
+  Die nützliche Information über die Zonen (die übliche Dauer zwischen zwei Zonen) steckt schon in `zone_pair_median`.
