@@ -743,8 +743,77 @@ erDiagram
 
 Keine Zeile wird gelöscht, dedupliziert oder gecastet; `clean.trips_model` lässt genau die 195,197 markierten Fahrten weg.
 
+## Lab 3 — Versionierung mit DuckLake (Step 3)
+
+Implementiert mit `src/D5_ingest.py: attach_lake()`, `write_clean_layer_to_lake()`, `print_snapshots()`;
+`sql/20` bis `sql/22` schreiben nach `lake.clean`. Die Lake liegt in `data/lake/` (git-ignoriert).
+
+### Datenfluss
+
+```mermaid
+flowchart LR
+    subgraph WH["warehouse.duckdb (ohne Historie)"]
+        raw["raw.*"]
+        stg["staging.trips"]
+        dq["clean.dq_report"]
+    end
+    subgraph LAKE["DuckLake: data/lake/catalog.ducklake und data/lake/files/"]
+        er["lake.clean.exclusion_reasons"]
+        ct["lake.clean.trips"]
+        ctm["lake.clean.trips_model (View)"]
+        snap["lake.snapshots(): ID, Zeit, Autor, Commit-Message"]
+    end
+    raw -->|"sql/11 bis 13"| stg
+    stg -->|"sql/15_clean_dq_report.sql"| dq
+    stg -->|"write_clean_layer_to_lake(): sql/20, 21, 22 in einer Transaktion"| ct
+    er -.->|"Reihenfolge und Typ"| ct
+    ct -->|"sql/22_clean_trips_model.sql"| ctm
+    ct -->|"jeder Lauf = ein Snapshot"| snap
+```
+
+- **Versioning:** Jeder Lauf von `src/D5_ingest.py` baut `lake.clean.*` mit `CREATE OR REPLACE` neu, in **einer** Transaktion
+  mit `lake.set_commit_message(author, message)`; das ergibt genau einen Snapshot. Ältere Versionen bleiben mit
+  `AT (VERSION => <id>)` lesbar.
+- **Data lineage:** `--commit-message` ist Pflicht, der Autor ist `git config user.name`. Ein Run kann sich später auf eine
+  Snapshot-ID beziehen und genau diese Daten wieder lesen (R5).
+- `raw`, `staging` und `clean.dq_report` bleiben in `warehouse.duckdb` und werden bei jedem Lauf überschrieben; sie lassen sich
+  aus `data/raw/` neu erzeugen. Die Lake-Historie dagegen nicht: Snapshots und Dateien unter `data/lake/` werden nie gelöscht.
+- Speicherformat in der Lake: Parquet-Dateien (binär, column-major) unter `data/lake/files/`, Metadaten im Katalog
+  `catalog.ducklake`.
+- Die Pfade sind relativ zum Projektordner (`main()` wechselt dorthin), wie der `ATTACH`-Befehl in `AGENTS.md`.
+
+### Reihenfolge eines Laufs
+
+```mermaid
+sequenceDiagram
+    participant U as Benutzer
+    participant I as src/D5_ingest.py
+    participant W as warehouse.duckdb
+    participant L as DuckLake
+
+    U->>I: --months ... --commit-message "..."
+    I->>W: load_raw(), set_requested_months()
+    I->>W: run_transformations(): staging, dq_report
+    I->>L: attach_lake()
+    I->>L: BEGIN, set_commit_message(author, message)
+    I->>L: sql/20, sql/21, sql/22
+    I->>L: COMMIT = neuer Snapshot
+    I->>L: Prüfung count(lake.clean.trips) = count(staging.trips)
+    I->>L: print_exclusion_summary(), print_snapshots()
+```
+
+### Snapshots im Lab-Container (2026-11-17)
+
+| Snapshot | Commit-Message | Geladene Monate | `lake.clean.trips` | `lake.clean.trips_model` |
+|---:|---|---|---:|---:|
+| 0 | – (DuckLake legt beim ersten `ATTACH` das Schema `main` an) | – | – | – |
+| 1 | load 2026-01: Lab-3-Regeln auf Januar | 2026-01 | 3,765,161 | 3,660,517 |
+| 2 | append 2026-02: Februar dazu | 2026-01, 2026-02 | 7,202,400 | 7,007,203 |
+
+- `pickup_outside_months` hängt von den geladenen Monaten ab (`requested_months`): in Snapshot 1 sind es 29 Fahrten
+  (darunter 19 mit Pickup im Februar aus den Januar-Dateien), in Snapshot 2 sind es 17.
+
 ## Abweichungen vom Design — Lab 3
 
-- Step 2 baut `clean.trips` noch in `warehouse.duckdb`. Im Design liegt die Clean-Schicht in DuckLake; das folgt in Step 3.
 - `sql/14_clean_trips.sql` wurde zu `sql/21_clean_trips.sql` umbenannt und erweitert; die Lab-1-Flags (`has_*`) bleiben als
   Spalten erhalten, sind aber keine Regeln.

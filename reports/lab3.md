@@ -30,11 +30,28 @@ Reihenfolge der Tabelle.*
 
 | Snapshot ID | Commit message | What changed | Rows in `clean.trips_model` |
 |---|---|---|---|
-| | | | |
+| 0 | – | von DuckLake beim ersten `ATTACH` angelegt (Schema `main`), noch keine Tabellen | – |
+| 1 | load 2026-01: Lab-3-Regeln auf Januar | `clean.exclusion_reasons`, `clean.trips` (3,765,161 Fahrten aus den Januar-Dateien) und `clean.trips_model` angelegt | 3,660,517 |
+| 2 | append 2026-02: Februar dazu | alle drei neu gebaut aus den Januar- und Februar-Dateien (`clean.trips`: 7,202,400 Fahrten) | 7,007,203 |
+
+*Gebaut im Lab-Container am 2026-11-17 mit `src/D5_ingest.py --months 2026-01 --commit-message …` und danach
+`--months 2026-01 2026-02 --commit-message …`; Liste aus `FROM lake.snapshots()`.*
+
+Markierte Fahrten je Reason in beiden Snapshots:
+
+| `exclusion_reason` | Snapshot 1 (nur Januar-Dateien) | Snapshot 2 (Januar und Februar) |
+|---|---|---|
+| `pickup_outside_months` | 29 | 17 |
+| `vendor_helix` | 44,705 | 84,946 |
+| `under_1_minute` | 40,265 | 74,810 |
+| `over_180_minutes` | 1,891 | 3,554 |
+| `over_80_mph` | 492 | 992 |
+| `negotiated_fare` | 17,262 | 30,878 |
 
 - **Hypothesis** (what `clean.trips` looks like at the first snapshot): `clean.trips` hat 7,202,400 Fahrten, es gibt darin auch
   Fahrten mit Pickup im Februar, und `pickup_outside_months` markiert 17 Fahrten.
-- **Check:**
+- **Check:** `FROM lake.clean.trips AT (VERSION => 1)`: 3,765,161 Fahrten, davon 19 mit Pickup ab dem 2026-02-01,
+  `pickup_outside_months` = 29.
 
 ## Splits
 
