@@ -15,7 +15,7 @@ Slice-Spalten. Ein Test in `tests/` prüft das.
 | `is_rush_hour` | Pickup-Zeit (Stunde, Wochentag), Kalender `federal` aus `raw.holidays` | bei der Buchung | — (pro Zeile) | Die Stunden 15 bis 18 sind an Werktagen die langsamsten und die vollsten Stunden |
 | `is_federal_holiday` | Pickup-Datum, Kalender `federal` aus `raw.holidays` (`seeds/holidays.csv`) | bei der Buchung (Feiertage stehen lange vorher fest) | — (pro Zeile) | *(noch offen)* |
 | `zone_pair_median` | Dauer (`duration_min`) früherer Modell-Fahrten mit demselben Paar (`pickup_location_id`, `dropoff_location_id`); Fallback: Borough-Paar, dann alle Fahrten | bei der Buchung | Kalendermonat vor dem Pickup-Monat (Dezember für Januar, Januar für Februar), nur Fahrten, die vor dem 1. des Pickup-Monats geendet haben | *(noch offen)* |
-| `trip_distance` | Distanz des Taxameters (Meilen), **Stellvertreter** für die Route, die QuoteCabs Kartendienst bei der Buchung plant (Annahme, siehe Entscheidung 4) | bei der Buchung (Annahme: geplante Route) | — (pro Zeile) | *(noch offen)* |
+| `trip_distance` | Distanz des Taxameters (Meilen), **Stellvertreter** für die Route, die QuoteCabs Kartendienst bei der Buchung plant (Annahme, siehe Entscheidung 4) | bei der Buchung (Annahme: geplante Route) | — (pro Zeile) | `trip_distance` sagt, wie lang die Fahrt genau ist |
 | `is_school_break` | Pickup-Datum, Kalender `nyc_schools` aus `raw.holidays` | bei der Buchung (Schulkalender steht vorher fest) | — (pro Zeile) | Das Modell soll wissen, welche Tage Schulferien sind, und den Unterschied lernen können |
 
 *(Weitere Zeilen folgen mit den nächsten Entscheidungen.)*
