@@ -12,14 +12,20 @@ Slice-Spalten. Ein Test in `tests/` prüft das.
 
 | Feature | Built from | Known when? | Computed on which rows? | Why it should help |
 |---|---|---|---|---|
+| `hour_of_day` | Pickup-Zeit (Stunde 0–23, Ortszeit) | bei der Buchung | — (pro Zeile) | *(noch offen)* |
+| `day_of_week` | Pickup-Zeit (ISO-Wochentag, Mo = 1 … So = 7) | bei der Buchung | — (pro Zeile) | *(noch offen)* |
 | `is_rush_hour` | Pickup-Zeit (Stunde, Wochentag), Kalender `federal` aus `raw.holidays` | bei der Buchung | — (pro Zeile) | Die Stunden 15 bis 18 sind an Werktagen die langsamsten und die vollsten Stunden |
-| `is_federal_holiday` | Pickup-Datum, Kalender `federal` aus `raw.holidays` (`seeds/holidays.csv`) | bei der Buchung (Feiertage stehen lange vorher fest) | — (pro Zeile) | *(noch offen)* |
-| `zone_pair_median` | Dauer (`duration_min`) früherer Modell-Fahrten mit demselben Paar (`pickup_location_id`, `dropoff_location_id`); Fallback: Borough-Paar, dann alle Fahrten | bei der Buchung | Kalendermonat vor dem Pickup-Monat (Dezember für Januar, Januar für Februar), nur Fahrten, die vor dem 1. des Pickup-Monats geendet haben | *(noch offen)* |
+| `is_federal_holiday` | Pickup-Datum, Kalender `federal` aus `raw.holidays` (`seeds/holidays.csv`) | bei der Buchung (Feiertage stehen lange vorher fest) | — (pro Zeile) | Das Modell weiß, warum die Straßen leer sind |
+| `zone_pair_median` | Dauer (`duration_min`) früherer Modell-Fahrten mit demselben Paar (`pickup_location_id`, `dropoff_location_id`); Fallback: Borough-Paar, dann alle Fahrten | bei der Buchung | Kalendermonat vor dem Pickup-Monat (Dezember für Januar, Januar für Februar), nur Fahrten, die vor dem 1. des Pickup-Monats geendet haben | Es ist die aktuelle Regel |
 | `trip_distance` | Distanz des Taxameters (Meilen), **Stellvertreter** für die Route, die QuoteCabs Kartendienst bei der Buchung plant (Annahme, siehe Entscheidung 4) | bei der Buchung (Annahme: geplante Route) | — (pro Zeile) | `trip_distance` sagt, wie lang die Fahrt genau ist |
 | `is_flex_fare` | `payment_type = 0` (nur dieses Flag, **nicht** die Spalte `payment_type`) | bei der Buchung (Flex Fare = Festpreis, in der App vor der Fahrt angenommen) | — (pro Zeile) | Wir wollen mit Flex Fare arbeiten |
 | `is_school_break` | Pickup-Datum, Kalender `nyc_schools` aus `raw.holidays` | bei der Buchung (Schulkalender steht vorher fest) | — (pro Zeile) | Das Modell soll wissen, welche Tage Schulferien sind, und den Unterschied lernen können |
+| `forecast_temperature_2m` | Temperatur in 2 m Höhe (°C) aus `staging.weather_hourly` mit `source = 'forecast'` (Historical Forecast API), Stunde = Pickup-Stunde (Ortszeit) | bei der Buchung (Vorhersage für die Pickup-Stunde) | — (pro Zeile, Join über die Pickup-Stunde) | *(noch offen)* |
+| `forecast_precipitation` | Niederschlag (mm, Regen + Schnee als Wasser) aus `staging.weather_hourly` mit `source = 'forecast'` (Historical Forecast API), Stunde = Pickup-Stunde (Ortszeit) | bei der Buchung (Vorhersage für die Pickup-Stunde) | — (pro Zeile, Join über die Pickup-Stunde) | *(noch offen)* |
+| `forecast_rain` | Regen (mm) aus `staging.weather_hourly` mit `source = 'forecast'` (Historical Forecast API), Stunde = Pickup-Stunde (Ortszeit) | bei der Buchung (Vorhersage für die Pickup-Stunde) | — (pro Zeile, Join über die Pickup-Stunde) | *(noch offen)* |
+| `forecast_snowfall` | Schneefall (cm) aus `staging.weather_hourly` mit `source = 'forecast'` (Historical Forecast API), Stunde = Pickup-Stunde (Ortszeit) | bei der Buchung (Vorhersage für die Pickup-Stunde) | — (pro Zeile, Join über die Pickup-Stunde) | *(noch offen)* |
+| `forecast_wind_speed_10m` | Wind in 10 m Höhe (km/h) aus `staging.weather_hourly` mit `source = 'forecast'` (Historical Forecast API), Stunde = Pickup-Stunde (Ortszeit) | bei der Buchung (Vorhersage für die Pickup-Stunde) | — (pro Zeile, Join über die Pickup-Stunde) | *(noch offen)* |
 
-*(Weitere Zeilen folgen mit den nächsten Entscheidungen.)*
 
 ## Entscheidungen
 
@@ -78,3 +84,15 @@ Slice-Spalten. Ein Test in `tests/` prüft das.
 - **Begründung:** Weil wir mit Flex Fare arbeiten wollen.
 - **Evidenz:** Lab 2 (Q5): Flex Fare ist der Festpreis, den QuoteCab verkauft (rund 30 % der yellow-Fahrten). Lab 3,
   Run 1: MAE Flex Fare 5.03 min, übrige Fahrten 5.79 min.
+
+### 6. Zeit- und Wetter-Features
+
+- **Entscheidung:** `hour_of_day` und `day_of_week` aus der Pickup-Zeit; alle fünf Wetter-Variablen als **Vorhersage**
+  (`forecast_temperature_2m`, `forecast_precipitation`, `forecast_rain`, `forecast_snowfall`, `forecast_wind_speed_10m`)
+  für die Pickup-Stunde. Das gemessene Wetter (observed) ist kein Feature; es wird nur im Leakage-Run D benutzt.
+
+### 7. Zonen-IDs im Modell (Step 3)
+
+- **Entscheidung:** `pickup_location_id` und `dropoff_location_id` gehen **nicht** als eigene Spalten ins Modell; die Zonen
+  kommen nur über `zone_pair_median` ins Modell.
+- **Begründung:** Weil One-hot nicht möglich ist (2 × 260 Spalten über 3.6 Millionen Zeilen passen nicht in den Speicher).
