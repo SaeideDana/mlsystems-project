@@ -20,11 +20,11 @@ Slice-Spalten. Ein Test in `tests/` prüft das.
 | `trip_distance` | Distanz des Taxameters (Meilen), **Stellvertreter** für die Route, die QuoteCabs Kartendienst bei der Buchung plant (Annahme, siehe Entscheidung 4) | bei der Buchung (Annahme: geplante Route) | — (pro Zeile) | `trip_distance` sagt, wie lang die Fahrt genau ist |
 | `is_flex_fare` | `payment_type = 0` (nur dieses Flag, **nicht** die Spalte `payment_type`) | bei der Buchung (Flex Fare = Festpreis, in der App vor der Fahrt angenommen) | — (pro Zeile) | Wir wollen mit Flex Fare arbeiten |
 | `is_school_break` | Pickup-Datum, Kalender `nyc_schools` aus `raw.holidays` | bei der Buchung (Schulkalender steht vorher fest) | — (pro Zeile) | Das Modell soll wissen, welche Tage Schulferien sind, und den Unterschied lernen können |
-| `forecast_temperature_2m` | Temperatur in 2 m Höhe (°C) aus `staging.weather_hourly` mit `source = 'forecast'` (Historical Forecast API), Stunde = Pickup-Stunde (Ortszeit) | bei der Buchung (Vorhersage für die Pickup-Stunde) | — (pro Zeile, Join über die Pickup-Stunde) | *(noch offen)* |
-| `forecast_precipitation` | Niederschlag (mm, Regen + Schnee als Wasser) aus `staging.weather_hourly` mit `source = 'forecast'` (Historical Forecast API), Stunde = Pickup-Stunde (Ortszeit) | bei der Buchung (Vorhersage für die Pickup-Stunde) | — (pro Zeile, Join über die Pickup-Stunde) | *(noch offen)* |
-| `forecast_rain` | Regen (mm) aus `staging.weather_hourly` mit `source = 'forecast'` (Historical Forecast API), Stunde = Pickup-Stunde (Ortszeit) | bei der Buchung (Vorhersage für die Pickup-Stunde) | — (pro Zeile, Join über die Pickup-Stunde) | *(noch offen)* |
-| `forecast_snowfall` | Schneefall (cm) aus `staging.weather_hourly` mit `source = 'forecast'` (Historical Forecast API), Stunde = Pickup-Stunde (Ortszeit) | bei der Buchung (Vorhersage für die Pickup-Stunde) | — (pro Zeile, Join über die Pickup-Stunde) | *(noch offen)* |
-| `forecast_wind_speed_10m` | Wind in 10 m Höhe (km/h) aus `staging.weather_hourly` mit `source = 'forecast'` (Historical Forecast API), Stunde = Pickup-Stunde (Ortszeit) | bei der Buchung (Vorhersage für die Pickup-Stunde) | — (pro Zeile, Join über die Pickup-Stunde) | *(noch offen)* |
+| `forecast_temperature_2m` | Temperatur in 2 m Höhe (°C) aus `staging.weather_hourly` mit `source = 'forecast'` (Historical Forecast API), Stunde = Pickup-Stunde (Ortszeit) | bei der Buchung (Vorhersage für die Pickup-Stunde) | — (pro Zeile, Join über die Pickup-Stunde) | Das Wetter ändert die Geschwindigkeit und die Zahl der Autos; das Modell kann beides lernen |
+| `forecast_precipitation` | Niederschlag (mm, Regen + Schnee als Wasser) aus `staging.weather_hourly` mit `source = 'forecast'` (Historical Forecast API), Stunde = Pickup-Stunde (Ortszeit) | bei der Buchung (Vorhersage für die Pickup-Stunde) | — (pro Zeile, Join über die Pickup-Stunde) | Das Wetter ändert die Geschwindigkeit und die Zahl der Autos; das Modell kann beides lernen |
+| `forecast_rain` | Regen (mm) aus `staging.weather_hourly` mit `source = 'forecast'` (Historical Forecast API), Stunde = Pickup-Stunde (Ortszeit) | bei der Buchung (Vorhersage für die Pickup-Stunde) | — (pro Zeile, Join über die Pickup-Stunde) | Das Wetter ändert die Geschwindigkeit und die Zahl der Autos; das Modell kann beides lernen |
+| `forecast_snowfall` | Schneefall (cm) aus `staging.weather_hourly` mit `source = 'forecast'` (Historical Forecast API), Stunde = Pickup-Stunde (Ortszeit) | bei der Buchung (Vorhersage für die Pickup-Stunde) | — (pro Zeile, Join über die Pickup-Stunde) | Das Wetter ändert die Geschwindigkeit und die Zahl der Autos; das Modell kann beides lernen |
+| `forecast_wind_speed_10m` | Wind in 10 m Höhe (km/h) aus `staging.weather_hourly` mit `source = 'forecast'` (Historical Forecast API), Stunde = Pickup-Stunde (Ortszeit) | bei der Buchung (Vorhersage für die Pickup-Stunde) | — (pro Zeile, Join über die Pickup-Stunde) | Das Wetter ändert die Geschwindigkeit und die Zahl der Autos; das Modell kann beides lernen |
 
 
 ## Entscheidungen
@@ -90,6 +90,9 @@ Slice-Spalten. Ein Test in `tests/` prüft das.
 - **Entscheidung:** `hour_of_day` und `day_of_week` aus der Pickup-Zeit; alle fünf Wetter-Variablen als **Vorhersage**
   (`forecast_temperature_2m`, `forecast_precipitation`, `forecast_rain`, `forecast_snowfall`, `forecast_wind_speed_10m`)
   für die Pickup-Stunde. Das gemessene Wetter (observed) ist kein Feature; es wird nur im Leakage-Run D benutzt.
+- **Begründung Wetter:** Weil das Wetter sowohl die Geschwindigkeit als auch die Zahl der Autos ändert
+  (Step 1: in der nassesten Stunde, 23. Februar 08:00, 394 statt 2,503 Fahrten, Median-Geschwindigkeit kaum anders:
+  11.37 statt 11.65 mph).
 
 ### 7. Zonen-IDs im Modell (Step 3)
 
