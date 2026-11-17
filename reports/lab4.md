@@ -47,6 +47,8 @@ splits and run 1: [reports/lab3.md](lab3.md)
 
   `lake.clean.trips` nach Pickup-Monat (Snapshot 8): 2008-12: 1 · 2025-11: 20 · 2025-12: 4,353,217 · 2026-01: 3,765,166 ·
   2026-02: 3,437,231 · 2026-03: 7. Summe 11,555,642 = `staging.trips` (nichts gelöscht).
+  - *Finding:* Die Hypothese war richtig: train ist um 14 Fahrten größer geworden. Nur train hat sich verändert, weil
+    validation und test aus dem Februar sind, und die Dezember-Dateien enthalten keine Fahrten aus dem Februar.
 
 ### Weather and holidays
 
@@ -77,6 +79,8 @@ Gitterpunkt laut API (angefragt: 40.7812, −73.9665):
   Fahrten = `lake.clean.trips` ohne `exclusion_reason` mit Pickup in dieser Stunde; Geschwindigkeit =
   `trip_distance / (duration_min / 60)`. Beide Stunden liegen im test-Split: gezählt werden nur Fahrten und
   Geschwindigkeiten, keine Modellfehler.
+  - *Finding:* In der nassesten Stunde ist die Zahl der Fahrten gesunken (394 statt 2,503 eine Woche vorher).
+    Die Geschwindigkeit hat sich kaum verändert, weil weniger Autos auf den Straßen waren.
 - **February 23** (what does the weather say?):
   - *Hypothese (vor dem Blick auf die Daten):* Das Wetter war an diesem Tag sehr schlecht.
 
@@ -97,7 +101,11 @@ Gitterpunkt laut API (angefragt: 40.7812, −73.9665):
 
   Fahrten = alle Fahrten in `lake.clean.trips` (auch markierte) mit Pickup an diesem Tag (Ortszeit); Wetter = Summe
   bzw. Minimum/Maximum der Ortszeit-Stunden des Tages (`staging.weather_hourly`).
-- **Why ETL for the weather, not ELT:**
+  - *Finding:* Das Wetter war an diesem Tag verschneit. In der Tabelle sind observed und forecast fast gleich, also hat
+    die Vorhersage diesen Schnee schon vorher vorhergesagt.
+- **Why ETL for the weather, not ELT:** Das Wetter hat nur wenige Zeilen, darum lässt es sich leicht (in Python) umwandeln.
+  Und weil wir die Fahrtdaten als Parquet bekommen (schon als Tabelle), ist es besser, das Wetter in dieselbe Form zu
+  bringen wie unsere Fahrtdaten. Die Original-Antwort in `data/raw/weather/` bleibt unverändert, für ein Audit.
 
 ## Feature table
 
