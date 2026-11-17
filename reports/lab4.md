@@ -81,6 +81,8 @@ Gitterpunkt laut API (angefragt: 40.7812, −73.9665):
   Geschwindigkeiten, keine Modellfehler.
   - *Finding:* In der nassesten Stunde ist die Zahl der Fahrten gesunken (394 statt 2,503 eine Woche vorher).
     Die Geschwindigkeit hat sich kaum verändert, weil weniger Autos auf den Straßen waren.
+    Der Rückgang der Fahrten liegt genau in der Stunde mit dem meisten Niederschlag: Wetter- und Fahrtstunden passen
+    zusammen (die Umrechnung von GMT in New Yorker Ortszeit stimmt).
 - **February 23** (what does the weather say?):
   - *Hypothese (vor dem Blick auf die Daten):* Das Wetter war an diesem Tag sehr schlecht.
 
@@ -101,7 +103,7 @@ Gitterpunkt laut API (angefragt: 40.7812, −73.9665):
 
   Fahrten = alle Fahrten in `lake.clean.trips` (auch markierte) mit Pickup an diesem Tag (Ortszeit); Wetter = Summe
   bzw. Minimum/Maximum der Ortszeit-Stunden des Tages (`staging.weather_hourly`).
-  - *Finding:* Das Wetter war an diesem Tag verschneit. In der Tabelle sind observed und forecast fast gleich, also hat
+  - *Finding:* Die Hypothese war richtig: Das Wetter war an diesem Tag verschneit. In der Tabelle sind observed und forecast fast gleich, also hat
     die Vorhersage diesen Schnee schon vorher vorhergesagt.
 - **Why ETL for the weather, not ELT:** Das Wetter hat nur wenige Zeilen, darum lässt es sich leicht (in Python) umwandeln.
   Und weil wir die Fahrtdaten als Parquet bekommen (schon als Tabelle), ist es besser, das Wetter in dieselbe Form zu
