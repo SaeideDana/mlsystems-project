@@ -145,7 +145,9 @@ Fahrten (5.79 min).
 
 ## Audit drill (R5)
 
-- **Rule change and reason:**
+- **Rule change and reason:** Zeile 5 der Decision table: Die obere Grenze für die Dauer wird von 180 auf 120 Minuten gesenkt
+  (`over_180_minutes` → `over_120_minutes`), weil fast alle Fahrten deutlich kürzer sind: 99 % dauern höchstens 72 min,
+  99.9 % höchstens 126 min. Code: `sql/20_clean_exclusion_reasons.sql`, `sql/21_clean_trips.sql`.
 - **Run 2** (snapshot, overall validation MAE):
 - **Rebuilding run 1** (the query you used):
 
@@ -153,7 +155,9 @@ Fahrten (5.79 min).
 ```
 
 - Run 1 recorded MAE: … · rebuilt MAE: …
-- **Hypothesis and answer: could the Lab 2 warehouse have done this?**
+- **Hypothesis and answer: could the Lab 2 warehouse have done this?** Hypothese: Nein, weil es keine Snapshots gab.
+  `clean.trips` wurde bei jedem Lauf mit `CREATE OR REPLACE` überschrieben; nach der Regeländerung wären die Daten von
+  Run 1 weg gewesen, und kein Run hat gespeichert, welche Daten und welchen Code er benutzt hat.
 
 ## Interpretation
 

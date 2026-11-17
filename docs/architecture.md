@@ -918,9 +918,39 @@ erDiagram
 - Der Run-Datensatz wird in einer Transaktion mit Commit-Message geschrieben (eigener Snapshot, z. B. „run 1: … (liest Snapshot 4)“);
   die Zwischentabellen sind TEMP-Tabellen in einer In-Memory-DuckDB und werden nicht gespeichert.
 
+## Lab 3 — Audit drill (Step 6)
+
+Implementiert mit `src/audit_run.py`; Regeländerung in `sql/20_clean_exclusion_reasons.sql` und `sql/21_clean_trips.sql`.
+
+```mermaid
+flowchart LR
+    runs["lake.ml.runs: snapshot_id, git_commit, split_definition, MAE"]
+    git["git show git_commit:sql/30 und sql/31"]
+    data["lake.clean.trips und lake.clean.splits AT VERSION snapshot_id"]
+    rebuilt["neu gebaute MAE"]
+    cmp["Vergleich: gespeichert = neu gebaut"]
+
+    runs -->|"src/audit_run.py: read_run_record()"| git
+    runs -->|"src/audit_run.py: read_run_record()"| data
+    git -->|"src/audit_run.py: rebuild()"| rebuilt
+    data -->|"src/audit_run.py: rebuild()"| rebuilt
+    rebuilt --> cmp
+    runs --> cmp
+```
+
+- **Regeländerung:** `over_180_minutes` wird zu `over_120_minutes` (Dauer > 120 min). Die Änderung ist ein neuer Snapshot mit
+  Commit-Message; ältere Snapshots behalten die 180-Minuten-Regel (Versioning).
+- **Reproduzierbarkeit (R5):** `src/audit_run.py` benutzt nur den Run-Datensatz: die Daten aus `snapshot_id` (`AT VERSION`) und den
+  SQL-Code aus `git_commit` (`git show`), nicht den heutigen Code. Es schreibt nichts in die Lake (`READ_ONLY`).
+- Geprüft werden Train- und Validation-Zeilen, die Split-Definition und die MAE. Bei der MAE kann sich die letzte Gleitkomma-Stelle
+  unterscheiden (Summe mit 2 Threads in anderer Reihenfolge); als gleich gilt eine Differenz unter 1e-9 min.
+- Test auf einer Test-Lake (nicht `data/lake`): gespeichert 5.544716723393 min, neu gebaut 5.544716723393 min (Differenz 3.8e-14).
+
 ## Abweichungen vom Design — Lab 3
 
 - Im Design heißt die Split-Datei `sql/23_splits.sql`; zusätzlich zur View `clean.trips_split` gibt es die Tabelle
   `clean.splits`, damit die Split-Definition als Daten lesbar ist (z. B. für den Run-Datensatz in Step 5).
+- Audit drill: Die Regel aus Zeile 5 der Decision table (`over_180_minutes`, Dauer > 180 min) ist jetzt `over_120_minutes`
+  (Dauer > 120 min). Die Zahlen im Abschnitt „Lab 3 — Regeln“ gelten für die 180-Minuten-Regel (bis Snapshot 4).
 - `sql/14_clean_trips.sql` wurde zu `sql/21_clean_trips.sql` umbenannt und erweitert; die Lab-1-Flags (`has_*`) bleiben als
   Spalten erhalten, sind aber keine Regeln.
