@@ -98,7 +98,13 @@ Auf dem Test-Split wird nur gezählt, keine Metrik berechnet.*
 *Notebook P3: Development Sample = `SELECT * FROM (train-Split von lake.clean.trips_split) USING SAMPLE reservoir(100000 ROWS)
 REPEATABLE (42)` mit `threads = 1`; `LIMIT` = die ersten 100,000 Zeilen des Train-Splits ohne `ORDER BY`.*
 
-**Finding:**
+**Finding:** Die Development Sample sieht aus wie der ganze Train-Split (alle Boroughs auf etwa 0.1 Prozentpunkte gleich,
+alle 31 Tage dabei), weil jede Fahrt im Januar dieselbe Chance hat, gezogen zu werden. `LIMIT` dagegen nimmt einfach die ersten
+100,000 Zeilen; weil die Daten nach der Zeit sortiert sind, sind das nur Fahrten vom 1. und 2. Januar. Diese zwei Tage
+(Neujahr) sehen anders aus als der Monat: mehr Pickups in Queens (12.10 % statt 8.98 %), weniger in Brooklyn (1.87 % statt 4.34 %);
+vermutlich wegen Flughafenfahrten (JFK liegt in Queens) und anderer Fahrten an Feiertagen. Ein Modell aus `LIMIT`-Daten würde
+nur zwei Feiertage kennen und keine normalen Wochentage, und seine Zahlen würden nicht für den ganzen Monat gelten (Selection Bias).
+`LIMIT` ist also keine Stichprobe.
 
 ## Run 1 — the current rule
 
