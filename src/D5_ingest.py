@@ -358,11 +358,12 @@ def write_clean_layer_to_lake(
     author: str,
     commit_message: str,
 ) -> None:
-    """Rebuild lake.clean (reasons, trips with rules, trips_model) in one transaction = one snapshot."""
+    """Rebuild lake.clean (reasons, trips with rules, trips_model, splits) in one transaction = one snapshot."""
     sql_files = [
         ROOT / "sql" / "20_clean_exclusion_reasons.sql",
         ROOT / "sql" / "21_clean_trips.sql",
         ROOT / "sql" / "22_clean_trips_model.sql",
+        ROOT / "sql" / "23_splits.sql",
     ]
 
     con.execute("BEGIN")

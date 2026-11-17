@@ -813,7 +813,43 @@ sequenceDiagram
 - `pickup_outside_months` hängt von den geladenen Monaten ab (`requested_months`): in Snapshot 1 sind es 29 Fahrten
   (darunter 19 mit Pickup im Februar aus den Januar-Dateien), in Snapshot 2 sind es 17.
 
+## Lab 3 — Splits und Development Sample (Step 4)
+
+Implementiert mit `sql/23_splits.sql` (läuft in `src/D5_ingest.py: write_clean_layer_to_lake()` im selben Snapshot wie
+`sql/20` bis `sql/22`) und dem Notebook `notebooks/lab3_training_data.ipynb` (nur lesend).
+
+```mermaid
+flowchart LR
+    ct["lake.clean.trips"]
+    ctm["lake.clean.trips_model (View)"]
+    sp["lake.clean.splits: split, pickup_from, pickup_to"]
+    ts["lake.clean.trips_split (View): trips_model plus split"]
+    nb["notebooks/lab3_training_data.ipynb"]
+
+    ct -->|"sql/22_clean_trips_model.sql"| ctm
+    ctm -->|"sql/23_splits.sql: LEFT JOIN nach Pickup-Zeit"| ts
+    sp -->|"sql/23_splits.sql"| ts
+    ts -->|"P2: Zählung je Split; P3: reservoir(100000 ROWS) REPEATABLE (42) auf train"| nb
+```
+
+| Split | Pickup ab (inklusiv) | Pickup bis (exklusiv) | Verwendung |
+|---|---|---|---|
+| train | 2026-01-01 | 2026-02-01 | Fitting (Mediane je Zonenpaar) |
+| validation | 2026-02-01 | 2026-02-15 | Modelle vergleichen |
+| test | 2026-02-15 | 2026-03-01 | gesperrt: nur zählen, keine Metriken |
+
+- **Splits nach Zeit, genau einmal definiert:** `lake.clean.splits` ist die einzige Quelle; Validation liegt zeitlich nach Train,
+  so wie QuoteCab mit vergangenen Fahrten künftige Fahrten bepreist. Kein zufälliger Split.
+- `lake.clean.trips_split` enthält nur Modell-Fahrten (ohne `exclusion_reason`); Fahrten außerhalb aller Bereiche
+  (Dezember, März) haben `split = NULL`. Die Split-Tabelle liegt in der Lake und ist damit Teil jedes Snapshots (Versioning).
+- **Sampling:** Die Development Sample ist `USING SAMPLE reservoir(100000 ROWS) REPEATABLE (42)` auf dem bereits gefilterten
+  Train-Split (in DuckDB wirkt `USING SAMPLE` vor dem `WHERE`), mit `threads = 1`, damit dieselben Fahrten gezogen werden.
+  `LIMIT` ist keine Stichprobe: die ersten Zeilen decken nur wenige Tage ab (Selection Bias).
+- Ergebnisse für `reports/` werden auf den vollen Splits berechnet, nie auf der Development Sample; auf `test` wird keine Metrik berechnet.
+
 ## Abweichungen vom Design — Lab 3
 
+- Im Design heißt die Split-Datei `sql/23_splits.sql`; zusätzlich zur View `clean.trips_split` gibt es die Tabelle
+  `clean.splits`, damit die Split-Definition als Daten lesbar ist (z. B. für den Run-Datensatz in Step 5).
 - `sql/14_clean_trips.sql` wurde zu `sql/21_clean_trips.sql` umbenannt und erweitert; die Lab-1-Flags (`has_*`) bleiben als
   Spalten erhalten, sind aber keine Regeln.
