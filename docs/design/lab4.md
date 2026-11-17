@@ -16,6 +16,7 @@ Slice-Spalten. Ein Test in `tests/` prüft das.
 | `is_federal_holiday` | Pickup-Datum, Kalender `federal` aus `raw.holidays` (`seeds/holidays.csv`) | bei der Buchung (Feiertage stehen lange vorher fest) | — (pro Zeile) | *(noch offen)* |
 | `zone_pair_median` | Dauer (`duration_min`) früherer Modell-Fahrten mit demselben Paar (`pickup_location_id`, `dropoff_location_id`); Fallback: Borough-Paar, dann alle Fahrten | bei der Buchung | Kalendermonat vor dem Pickup-Monat (Dezember für Januar, Januar für Februar), nur Fahrten, die vor dem 1. des Pickup-Monats geendet haben | *(noch offen)* |
 | `trip_distance` | Distanz des Taxameters (Meilen), **Stellvertreter** für die Route, die QuoteCabs Kartendienst bei der Buchung plant (Annahme, siehe Entscheidung 4) | bei der Buchung (Annahme: geplante Route) | — (pro Zeile) | `trip_distance` sagt, wie lang die Fahrt genau ist |
+| `is_flex_fare` | `payment_type = 0` (nur dieses Flag, **nicht** die Spalte `payment_type`) | bei der Buchung (Flex Fare = Festpreis, in der App vor der Fahrt angenommen) | — (pro Zeile) | Wir wollen mit Flex Fare arbeiten |
 | `is_school_break` | Pickup-Datum, Kalender `nyc_schools` aus `raw.holidays` | bei der Buchung (Schulkalender steht vorher fest) | — (pro Zeile) | Das Modell soll wissen, welche Tage Schulferien sind, und den Unterschied lernen können |
 
 *(Weitere Zeilen folgen mit den nächsten Entscheidungen.)*
@@ -68,3 +69,12 @@ Slice-Spalten. Ein Test in `tests/` prüft das.
 - **In welche Richtung ist der Stellvertreter optimistisch?** Unser Modell kennt die Distanz schon vorher (die wirklich
   gefahrene, z. B. mit einem Umweg). Dadurch wird die MAE auf validation **besser** (optimistisch) als bei QuoteCab im
   Betrieb, wo nur die geplante Route bekannt ist.
+
+### 5. Flex Fare
+
+- **Entscheidung:** `is_flex_fare` (1 wenn `payment_type = 0`, sonst 0) wird ein Feature (Option A). Nur das Flag: die
+  übrigen Werte von `payment_type` (Kreditkarte, bar, keine Gebühr, Streitfall) werden erst bei der Bezahlung erfasst und
+  sind darum kein Feature. Die Slice-Spalte "Flex Fare / übrige Fahrten" bleibt zusätzlich in der Feature-Tabelle.
+- **Begründung:** Weil wir mit Flex Fare arbeiten wollen.
+- **Evidenz:** Lab 2 (Q5): Flex Fare ist der Festpreis, den QuoteCab verkauft (rund 30 % der yellow-Fahrten). Lab 3,
+  Run 1: MAE Flex Fare 5.03 min, übrige Fahrten 5.79 min.
