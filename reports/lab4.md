@@ -113,13 +113,48 @@ Gitterpunkt laut API (angefragt: 40.7812, −73.9665):
 
 | Split | Rows in `clean.trips_model` | Rows in the feature table |
 |---|---|---|
-| train | | |
-| validation | | |
-| test | | |
+| train | 3,657,774 | 3,657,774 |
+| validation | 1,801,028 | 1,801,028 |
+| test | 1,543,200 | 1,543,200 |
 
-- NULLs per feature and split (table or link to the query):
-- The allow-list test (file, and what it checks):
-- **Decisions** (rush hour, holiday calendars, fallback for unseen pairs, Flex Fare, zone IDs per model) and why:
+Gebaut mit `uv run python src/build_features.py --commit-message "build features: 13 booking-time features ..."` →
+`lake.features.trips`, **Snapshot 9**. SQL: `sql/40_feature_history.sql` (Statistiken aus dem Vormonat),
+`sql/41_features_trips.sql` (explizite Spaltenliste). Die Feature-Tabelle enthält 13 Features, das Label `duration_min`,
+`split` und die Slices `pickup_borough`, `service_type`, `fahrtart`, `zone_pair_level`.
+
+- NULLs per feature and split: **0** für alle 13 Features in train, validation und test (Ausgabe von
+  `src/build_features.py`, Funktion `check_nulls()`: `count(*) FILTER (WHERE <feature> IS NULL)` je Split).
+
+  | Feature | train | validation | test |
+  |---|---:|---:|---:|
+  | `hour_of_day`, `day_of_week`, `is_rush_hour`, `is_federal_holiday`, `is_school_break` | 0 | 0 | 0 |
+  | `zone_pair_median`, `trip_distance`, `is_flex_fare` | 0 | 0 | 0 |
+  | `forecast_temperature_2m`, `forecast_precipitation`, `forecast_rain`, `forecast_snowfall`, `forecast_wind_speed_10m` | 0 | 0 | 0 |
+
+  Woher `zone_pair_median` kommt (Fallback-Ebene, Spalte `zone_pair_level`):
+
+  | Split | Zonenpaar | Borough-Paar | alle Fahrten |
+  |---|---:|---:|---:|
+  | train (Statistik aus Dezember) | 3,650,271 | 7,494 | 9 |
+  | validation (aus Januar) | 1,796,851 | 4,177 | 0 |
+  | test (aus Januar) | 1,539,471 | 3,728 | 1 |
+
+- The allow-list test: `tests/test_feature_allowlist.py` (`uv run pytest tests/test_feature_allowlist.py -v`: 4 passed).
+  Er liest die Feature-Namen aus der Tabelle in `docs/design/lab4.md` und die Spalten von `lake.features.trips` und schlägt
+  fehl, wenn die Tabelle eine Spalte hat, die weder in der Allow-List steht noch Label, Split oder Slice ist, wenn ein
+  Feature der Allow-List fehlt, oder wenn eine Leakage-Spalte (`fare_amount`, `payment_type`, Dropoff-Zeit, ...) vorkommt.
+- **Decisions** (rush hour, holiday calendars, fallback for unseen pairs, Flex Fare, zone IDs per model) and why: siehe
+  [docs/design/lab4.md](../docs/design/lab4.md), Entscheidungen 1 bis 7 mit Begründung und Evidenz. Kurz:
+  - Rush hour: Stunden 15–18, Mo–Fr, nicht an `federal`-Feiertagen; weil 15 bis 18 Uhr die langsamsten und gleichzeitig die
+    vollsten Stunden sind.
+  - Feiertage: zwei Flags, `is_federal_holiday` und `is_school_break`, `ny_state` kein Feature; wenn wir die Schulferien
+    nicht beachten, weiß das Modell nicht, welche Tage Schulferien sind. Die Rush hour fällt in den Schulferien nicht weg,
+    weil die Erwachsenen zur Arbeit fahren.
+  - Fallback: Zonenpaar → Borough-Paar → alle Fahrten des Vormonats; das Borough-Paar ist besser als der Median aller Fahrten.
+  - Distanz: `trip_distance` als Stellvertreter für die geplante Route; optimistisch, weil das Modell die wirklich
+    gefahrene Distanz schon vorher kennt.
+  - Flex Fare: `is_flex_fare` (nur das Flag) ist ein Feature, weil wir mit Flex Fare arbeiten wollen.
+  - Zonen-IDs: nur über `zone_pair_median`, weil One-hot nicht möglich ist und die Zonennummer ein Name ist, kein Wert.
 
 ## Runs
 

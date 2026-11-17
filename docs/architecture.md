@@ -810,6 +810,7 @@ sequenceDiagram
 | 1 | load 2026-01: Lab-3-Regeln auf Januar | 2026-01 | 3,765,161 | 3,660,517 |
 | 2 | append 2026-02: Februar dazu | 2026-01, 2026-02 | 7,202,400 | 7,007,203 |
 | 8 | load 2025-12 as history: Lab 4 statistics come from the month before | 2025-12, 2026-01, 2026-02 | 11,555,642 | 11,217,423 |
+| 9 | build features: 13 booking-time features (docs/design/lab4.md), statistics from the month before | (unverändert) | 11,555,642 | 11,217,423 |
 
 - `pickup_outside_months` hängt von den geladenen Monaten ab (`requested_months`): in Snapshot 1 sind es 29 Fahrten
   (darunter 19 mit Pickup im Februar aus den Januar-Dateien), in Snapshot 2 sind es 17.
@@ -1062,7 +1063,7 @@ Geprüft von `src/build_features.py` (Zeilen je Split = `clean.trips_model` je S
 | validation | 1,801,028 | 1,801,028 | 0 | 1,796,851 / 4,177 / 0 |
 | test | 1,543,200 | 1,543,200 | 0 | 1,539,471 / 3,728 / 1 |
 
-*Zahlen von der Test-Lake auf dem Mac (gleiche Dateien und Regeln wie im Lab-Container); werden nach dem Lauf im Lab bestätigt.*
+*Bestätigt im Lab-Container: Snapshot 9 (`build features: 13 booking-time features ...`), identisch mit der Test-Lake auf dem Mac.*
 
 ## Abweichungen vom Design — Lab 4
 
