@@ -15,6 +15,7 @@ Slice-Spalten. Ein Test in `tests/` prüft das.
 | `is_rush_hour` | Pickup-Zeit (Stunde, Wochentag), Kalender `federal` aus `raw.holidays` | bei der Buchung | — (pro Zeile) | Die Stunden 15 bis 18 sind an Werktagen die langsamsten und die vollsten Stunden |
 | `is_federal_holiday` | Pickup-Datum, Kalender `federal` aus `raw.holidays` (`seeds/holidays.csv`) | bei der Buchung (Feiertage stehen lange vorher fest) | — (pro Zeile) | *(noch offen)* |
 | `zone_pair_median` | Dauer (`duration_min`) früherer Modell-Fahrten mit demselben Paar (`pickup_location_id`, `dropoff_location_id`); Fallback: Borough-Paar, dann alle Fahrten | bei der Buchung | Kalendermonat vor dem Pickup-Monat (Dezember für Januar, Januar für Februar), nur Fahrten, die vor dem 1. des Pickup-Monats geendet haben | *(noch offen)* |
+| `trip_distance` | Distanz des Taxameters (Meilen), **Stellvertreter** für die Route, die QuoteCabs Kartendienst bei der Buchung plant (Annahme, siehe Entscheidung 4) | bei der Buchung (Annahme: geplante Route) | — (pro Zeile) | *(noch offen)* |
 | `is_school_break` | Pickup-Datum, Kalender `nyc_schools` aus `raw.holidays` | bei der Buchung (Schulkalender steht vorher fest) | — (pro Zeile) | Das Modell soll wissen, welche Tage Schulferien sind, und den Unterschied lernen können |
 
 *(Weitere Zeilen folgen mit den nächsten Entscheidungen.)*
@@ -59,3 +60,11 @@ Slice-Spalten. Ein Test in `tests/` prüft das.
   von 1,801,028 (0.23 %); für alle 4,177 validation-Fahrten ist das Borough-Paar im Vormonat gesehen (train: 7,494 von
   7,503). Anteil ungesehen in validation nach Pickup-Borough: EWR 57 % (4 von 7), Staten Island 42 %, Bronx 4.6 %,
   Brooklyn 1.3 %, Queens 0.9 %, Manhattan 0.05 %.
+
+### 4. Distanz
+
+- **Annahme:** `trip_distance` wird während der Fahrt vom Taxameter gemessen. Wir benutzen es als Stellvertreter für die
+  Routendistanz, die QuoteCabs Kartendienst bei der Buchung plant (die es in unseren Daten nicht gibt).
+- **In welche Richtung ist der Stellvertreter optimistisch?** Unser Modell kennt die Distanz schon vorher (die wirklich
+  gefahrene, z. B. mit einem Umweg). Dadurch wird die MAE auf validation **besser** (optimistisch) als bei QuoteCab im
+  Betrieb, wo nur die geplante Route bekannt ist.
