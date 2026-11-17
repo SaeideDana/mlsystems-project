@@ -135,7 +135,13 @@ nur zwei Feiertage kennen und keine normalen Wochentage, und seine Zahlen würde
 *MAE = mittlerer absoluter Fehler; MAE ($) = MAE × 0.70 $/min; mittlerer Fehler = Vorhersage − Ist (negativ = Dauer zu kurz geschätzt).
 Label: Fahrten ohne `exclusion_reason` (1–180 min, Lab-3-Regeln).*
 
-**Finding:**
+**Finding:** Die Hypothese stimmt nicht: Die Validation-MAE ist mit 5.54 min höher als die Lab-2-Zahl (5.06 min), obwohl
+Negotiated fare und Fahrten über 80 mph jetzt fehlen. Die Regel schätzt die Dauer zu kurz (mittlerer Fehler −2.87 min, in Lab 2
+−2.09 min): Die erste Februarhälfte unterscheidet sich also noch stärker vom Januar als der ganze Februar, und die Januar-Mediane
+sind für sie zu kurz. Die schlechtesten Slices N/A, EWR und Staten Island haben nur 121, 7 und 201 Fahrten; ihren Zahlen kann man
+kaum vertrauen. Unter den Boroughs mit genug Fahrten ist die Bronx am schlechtesten (MAE 13.32 min, 18,902 Fahrten), nicht
+Staten Island. Für Flex Fare, also die Fahrten, die QuoteCab verkauft, ist die Regel besser (MAE 5.03 min) als für die übrigen
+Fahrten (5.79 min).
 
 ## Audit drill (R5)
 
