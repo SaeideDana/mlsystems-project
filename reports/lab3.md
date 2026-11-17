@@ -205,3 +205,18 @@ SELECT AVG(ABS(prediction - duration_min)) AS mae_min FROM run_predictions;
 
 What did this lab change about how far you trust your number for the current rule? Use chapter-4 terms
 (sampling, selection bias, label quality, lineage, splits, versioning).
+
+- **Label quality:** Wir vertrauen der Zahl mehr, weil Fahrten mit unzuverlässigem Label (Helix mit Dauer 0, unter 1 min,
+  sehr lange Fahrten, über 80 mph) jetzt markiert sind. Sie bleiben in `clean.trips`, aber das Modell lernt nicht aus ihnen
+  und sie zählen nicht in der MAE.
+- **Splits:** Train (Januar) liegt zeitlich vor Validation (1.–14. Februar), so wie QuoteCab mit vergangenen Fahrten künftige
+  Fahrten bepreist. Ein zufälliger Split würde eine bessere, aber falsche MAE zeigen: Fahrten aus denselben Februartagen wären
+  dann auch im Training, und die Regel würde nicht merken, dass der Februar länger dauert. Die Zeit-Split-Zahl ist ehrlicher.
+- **Sampling und Selection Bias:** `LIMIT` liefert nur den 1. und 2. Januar mit einem anderen Borough-Mix; auch eine echte
+  Stichprobe ist nur ein Ausschnitt. Deshalb sind alle Zahlen im Report auf den vollen Splits berechnet.
+- **Lineage und Versioning:** Run 1 hat Snapshot (4) und Git-Commit (`ed8263b`) gespeichert. Damit konnten wir Run 1 nach der
+  Regeländerung genau neu bauen (gleiche MAE). Auf die Frage „Woher kommt diese Zahl?“ können wir jetzt mit Daten und Code antworten.
+- **Welche Zahl gilt?** Die drei Zahlen 5.06 (Lab 2), 5.54 (Run 1) und 5.48 (Run 2) sind nicht direkt vergleichbar, weil sie auf
+  verschiedenen Fahrten berechnet sind (andere Regeln, andere Zeiträume). Als Baseline nehmen wir jetzt **Run 1: 5.54 min**:
+  mit den Lab-3-Regeln, nur auf Validation (Lab 2 hat den ganzen Februar und damit auch den Test-Zeitraum benutzt) und
+  reproduzierbar (Audit drill). Spätere Modelle müssen diese Zahl auf denselben Daten schlagen.
