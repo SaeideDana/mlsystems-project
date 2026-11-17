@@ -111,15 +111,29 @@ nur zwei Feiertage kennen und keine normalen Wochentage, und seine Zahlen würde
 - **Hypothesis:** Die Validation-MAE liegt etwa bei der Lab-2-Zahl (5.06 min), eher etwas darunter: Die erste Februarhälfte liegt
   zeitlich näher am Januar, und schwierige Fahrten wie Negotiated fare (MAE 9.28 min in Lab 2) und Fahrten über 80 mph sind
   jetzt markiert und nicht mehr in der Auswertung. Am schlechtesten ist Staten Island, weil es dort sehr wenige Fahrten gibt.
-- Run ID, snapshot ID, git commit:
+- Run ID, snapshot ID, git commit: Run 1, liest Snapshot 4, Code `ed8263b` (ohne ungespeicherte Änderungen).
+  Train 3,660,533 Fahrten, Validation 1,802,808 Fahrten, davon 4,200 mit Fallback (Zonenpaar nicht in train).
+  Aufruf im Lab: `uv run python src/run_rule.py --note "run 1: aktuelle Regel (Zonenpaar-Median, R2)"`;
+  gespeichert in `lake.ml.runs` und `lake.ml.run_metrics`.
 
-| Slice | N | MAE (min) |
-|---|---|---|
-| all validation trips | | |
-| Manhattan | | |
-| ... | | |
-| yellow / green | | |
-| Flex Fare / other | | |
+| Slice | N | MAE (min) | MAE ($) | mittlerer Fehler (min) |
+|---|---|---|---|---|
+| all validation trips | 1,802,808 | 5.54 | 3.88 | −2.87 |
+| N/A (Zone unbekannt) | 121 | 17.78 | 12.44 | −8.61 |
+| EWR (Flughafen Newark) | 7 | 17.50 | 12.25 | −16.96 |
+| Staten Island | 201 | 13.93 | 9.75 | −9.29 |
+| Bronx | 18,902 | 13.32 | 9.33 | −4.01 |
+| Queens | 146,938 | 9.98 | 6.98 | −4.97 |
+| Unknown (Zone unbekannt) | 2,017 | 9.45 | 6.62 | −4.84 |
+| Brooklyn | 82,387 | 9.21 | 6.44 | −4.08 |
+| Manhattan | 1,552,235 | 4.83 | 3.38 | −2.59 |
+| green | 19,061 | 5.68 | 3.98 | −3.12 |
+| yellow | 1,783,747 | 5.54 | 3.88 | −2.87 |
+| übrige Fahrten | 1,225,977 | 5.79 | 4.05 | −3.28 |
+| Flex Fare | 576,831 | 5.03 | 3.52 | −2.00 |
+
+*MAE = mittlerer absoluter Fehler; MAE ($) = MAE × 0.70 $/min; mittlerer Fehler = Vorhersage − Ist (negativ = Dauer zu kurz geschätzt).
+Label: Fahrten ohne `exclusion_reason` (1–180 min, Lab-3-Regeln).*
 
 **Finding:**
 
