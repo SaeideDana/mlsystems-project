@@ -158,6 +158,11 @@ Gebaut mit `uv run python src/build_features.py --commit-message "build features
 
 ## Runs
 
+**Hypothesen vor Run A (Step 3, geschrieben vor dem Lauf):**
+1. Der Random Forest wird sicher besser als die Regel (Run 2, 5.48 min), vielleicht um etwa 1 Minute.
+2. Am meisten gewinnt vielleicht ein Borough-Slice.
+3. Der Wald schätzt die Dauer nicht mehr zu kurz (mittlerer Fehler nicht mehr negativ), weil wir die Distanz haben.
+
 | Run | Run ID | Snapshot | Validation MAE (min) | Manhattan | Brooklyn | Queens | Bronx | Staten Island | Flex Fare / other |
 |---|---|---|---|---|---|---|---|---|---|
 | rule (latest Lab 3 rule run) | | | | | | | | | |
