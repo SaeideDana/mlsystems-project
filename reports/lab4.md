@@ -194,6 +194,13 @@ Run A gegen die Regel (Run 2), dieselben validation-Fahrten:
 des gleichen Regel-Laufs auf der Test-Lake auf dem Mac (gleicher Code, gleiche Daten, gleiche MAE je Slice wie Run 2 im
 Lab). Weitere Slices von Run A: N/A (121 Fahrten) 12.05, Unknown (2,016) 5.64, EWR (7) 5.22.*
 
+**Finding Run A gegen die Regel (Step 3):**
+1. Hypothese 1 war richtig: Der Random Forest ist besser als die Regel, aber um weniger als 1 Minute (5.48 → 4.61 min).
+2. Hypothese 2 war richtig: Die Bronx gewinnt am meisten (12.52 → 9.68 min), weil die Zonen dort größer sind.
+   Staten Island hat einen größeren Gewinn, aber nur sehr wenige Fahrten (201).
+3. Hypothese 3 war falsch: Der mittlere Fehler bleibt negativ (−2.77 min). Die Distanz sagt nicht, dass der Februar
+   langsamer ist als der Januar.
+
 Permutation importance, runs A and B (top features):
 
 | Run | Feature | Importance |
