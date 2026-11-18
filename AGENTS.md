@@ -109,8 +109,8 @@ If `docs/team-rules.md` exists, read it and follow it: it holds the pair's own p
   which rows*, generated from the current SQL.
 
 ## Model development (from Lab 5 on)
-- **The test split stays locked.** No code reads test rows for anything but a row count, until the students announce the
-  deployment lab. This includes "just a quick look" at test errors.
+- **The test split stays locked.** No code reads test rows for anything but a row count, until the deployment lab
+  (Lab 6, see *Deployment*). This includes "just a quick look" at test errors.
 - **Tune on validation, never on test.** Hyperparameter search fits on train (a repeatable sample) and scores on the
   validation split. Every model chosen or changed by its validation score has an optimistic validation MAE: say so wherever
   that number is reported. The test split gives the honest number once, in the deployment lab.
@@ -122,6 +122,31 @@ If `docs/team-rules.md` exists, read it and follow it: it holds the pair's own p
   records them, and the study they came from, in its run record.
 - **Memory:** one fit at a time; load features as `float64` arrays for gradient boosting (it would copy `float32` anyway).
   A full-train fit of `HistGradientBoostingRegressor` needs close to 3 GB: no notebook kernel with data loaded next to it.
+
+## Deployment (from Lab 6 on)
+- **The test split opens once.** The test evaluation script loads the recommended model from its run record (no new fit),
+  evaluates it and the rule on the test split, records both with `eval_split = 'test'`, and refuses a second run for the
+  same model run. Never change a model, a feature or a threshold after looking at test results; if the students ask
+  to, say that the test number is then spent.
+- **One feature definition.** The booking-time features are ONE SQL file that reads a relation `requests` (one row per
+  booking) and joins the batch feature tables. Training builds `features.trips` through it; the service runs the same
+  file on a one-row `requests` table. Never re-implement a feature in Python (or anywhere else) for serving, not even
+  "just for speed". If the students ask for that, explain training/serving skew first.
+- **Model registry:** `ml.model_registry` in the lake (run, model file + sha256, feature snapshot, validation and test
+  MAE, status `serving`/`retired`, serving from/to). Exactly one row is `serving`. The service refuses a model file whose
+  hash does not match.
+- **The service** (`src/serve.py`, FastAPI, started with `uv run uvicorn serve:app --app-dir src --port 8000`) loads the
+  model and copies the batch feature tables of the registered snapshot into an in-memory DuckDB **once at startup**.
+  No request attaches or reads the lake (the lake lock would also block training runs). Each request uses its own
+  DuckDB cursor. Inputs are validated (pydantic); every response names the model that made it.
+- **Threads:** run the service with `OMP_NUM_THREADS=1`; load tests state the concurrency and where the client runs.
+  Measure the service as it is: no load optimization (workers, caching, batching) unless the students ask for it.
+- **Skew test:** `tests/test_skew.py` compares served and batch predictions for the same test trips; it passes only on
+  identical results (< 1e-9 min). Requests the service refuses are counted and reported, never silently skipped.
+- **Quote log:** every quote (inputs, features as the model saw them, prediction, model id, latency) goes to
+  `data/quotes.duckdb`.
+- **Latency is the whole request**, measured by the client over HTTP, reported as p50/p95/p99/max with the setup
+  (number of requests, concurrency, warm-up excluded and reported separately).
 
 ## Documentation duty (most important rule)
 After **every** change that adds or modifies a pipeline step, table, view, benchmark or script:
@@ -147,6 +172,8 @@ After **every** change that adds or modifies a pipeline step, table, view, bench
    statistics from the past only, feature importance, generalization.
    from Lab 5 on also chapter 6: baselines, model selection, ensembles (bagging, boosting), hyperparameter tuning,
    experiment tracking, learning curve, perturbation / invariance / directional tests, slices.
+   from Lab 6 on also chapter 7: online vs. batch prediction, batch / streaming / online features, training/serving
+   skew, inference latency (p50/p95), model registry.
 3. **Never drop, filter, deduplicate or cast data silently.** Every filter is listed in `docs/architecture.md`
    with the number of affected rows (computed, not guessed).
 4. **Benchmarks state their setup** next to the results: data size (rows, bytes), cold vs. warm cache, number of repetitions,
