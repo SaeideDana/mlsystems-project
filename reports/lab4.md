@@ -158,13 +158,41 @@ Gebaut mit `uv run python src/build_features.py --commit-message "build features
 
 ## Runs
 
+**Hypothesen vor Run A (Step 3, geschrieben vor dem Lauf):**
+1. Der Random Forest wird sicher besser als die Regel (Run 2, 5.48 min), vielleicht um etwa 1 Minute.
+2. Am meisten gewinnt vielleicht ein Borough-Slice, die Bronx, weil dort der Fehler groß ist und die Zonen groß sind.
+3. Der Wald schätzt die Dauer nicht mehr zu kurz (mittlerer Fehler nicht mehr negativ), weil wir die Distanz haben.
+
 | Run | Run ID | Snapshot | Validation MAE (min) | Manhattan | Brooklyn | Queens | Bronx | Staten Island | Flex Fare / other |
 |---|---|---|---|---|---|---|---|---|---|
-| rule (latest Lab 3 rule run) | | | | | | | | | |
-| A | | | | | | | | | |
+| rule (latest Lab 3 rule run) | 2 | 6 | 5.48 | 4.80 | 8.81 | 9.82 | 12.52 | 13.93 (201 Fahrten) | 5.01 / 5.70 |
+| A (Random Forest, 13 Features) | 3 | 9 | **4.61** | 4.15 | 7.36 | 7.25 | 9.68 | 7.24 (201 Fahrten) | 4.25 / 4.78 |
 | B | | | | | | | | | |
 | C | | | | | | | | | |
 | D | | | | | | | | | |
+
+Run A: `uv run python src/train_forest.py --note "run A: Random Forest, 13 Booking-time-Features (docs/design/lab4.md)"`,
+liest `lake.features.trips` in Snapshot 9; train 3,657,774 Fahrten, validation 1,801,028 Fahrten (dieselben wie in Run 2),
+davon 4,177 ohne Zonenpaar im Vormonat. Gleiche Zahl auf der Test-Lake auf dem Mac (4.61): der Lauf ist reproduzierbar.
+
+Run A gegen die Regel (Run 2), dieselben validation-Fahrten:
+
+| Slice | N | Regel (Run 2): MAE | Run A: MAE | Differenz (min) | Regel: mittlerer Fehler | Run A: mittlerer Fehler |
+|---|---:|---:|---:|---:|---:|---:|
+| alle Validation-Fahrten | 1,801,028 | 5.48 | 4.61 | −0.87 | −2.83 | −2.77 |
+| Manhattan | 1,551,590 | 4.80 | 4.15 | −0.65 | −2.57 | −2.64 |
+| Brooklyn | 81,866 | 8.81 | 7.36 | −1.45 | −3.81 | −4.62 |
+| Queens | 146,573 | 9.82 | 7.25 | −2.57 | −4.88 | −3.09 |
+| Bronx | 18,654 | 12.52 | 9.68 | −2.84 | −3.69 | −2.95 |
+| Staten Island | 201 | 13.93 | 7.24 | −6.69 | −9.29 | −0.56 |
+| yellow | 1,781,999 | 5.48 | 4.61 | −0.87 | −2.83 | −2.78 |
+| green | 19,029 | 5.56 | 4.46 | −1.10 | −3.03 | −1.85 |
+| Flex Fare | 576,808 | 5.01 | 4.25 | −0.76 | −2.02 | −2.29 |
+| übrige Fahrten | 1,224,220 | 5.70 | 4.78 | −0.92 | −3.21 | −3.00 |
+
+*Mittlerer Fehler = Vorhersage − Ist (negativ = zu kurz geschätzt). Mittlerer Fehler der Regel: aus `lake.ml.run_metrics`
+des gleichen Regel-Laufs auf der Test-Lake auf dem Mac (gleicher Code, gleiche Daten, gleiche MAE je Slice wie Run 2 im
+Lab). Weitere Slices von Run A: N/A (121 Fahrten) 12.05, Unknown (2,016) 5.64, EWR (7) 5.22.*
 
 Permutation importance, runs A and B (top features):
 
