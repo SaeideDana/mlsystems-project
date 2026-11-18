@@ -1065,6 +1065,29 @@ Geprüft von `src/build_features.py` (Zeilen je Split = `clean.trips_model` je S
 
 *Bestätigt im Lab-Container: Snapshot 9 (`build features: 13 booking-time features ...`), identisch mit der Test-Lake auf dem Mac.*
 
+### Step 3: Random Forest mit festen Einstellungen
+
+Implementiert mit `src/train_forest.py`; Metriken mit demselben `sql/31_run_metrics.sql` wie die Lab-3-Regel.
+Diagramm oben (Pfeil `features.trips` → `ml.runs`).
+
+- **Baseline und Modell:** `RandomForestRegressor` mit den festen Einstellungen aus `labs/lab4.md`
+  (`n_estimators=100, max_samples=0.1, min_samples_leaf=50, max_features=0.5, n_jobs=2, random_state=42`), keine
+  **hyperparameter tuning** (das würde validation verbrauchen). Ein **ensemble** (Bagging): jeder Baum sieht 10 % von train.
+  Vergleich mit der Lab-3-Regel (Run 2) auf **denselben** 1,801,028 validation-Fahrten.
+- **Nur Feature-Spalten, explizite Liste:** das Skript nimmt die Spalten von `lake.features.trips` ohne Label, Split und
+  Slices (eine Definition: `NON_FEATURE_COLUMNS` in `src/build_features.py`) und lädt nur diese, als `float32`-Matrix.
+  Zonen-IDs sind keine Spalten der Feature-Tabelle, gehen also nicht ins Modell (Entscheidung 7).
+- **Data lineage und Reproduzierbarkeit:** Snapshot-ID zuerst, alle Daten `AT (VERSION => id)`; Zeilen in fester
+  Reihenfolge (`ORDER BY ALL`), damit `random_state=42` bei gleichem Snapshot denselben Wald gibt. Der Run-Datensatz in
+  `lake.ml.runs` hält zusätzlich Modellname, Einstellungen und Feature-Liste; `n_validation_fallback` = validation-Fahrten
+  ohne Zonenpaar im Vormonat. Ohne `--allow-dirty` läuft kein Run mit uncommitted Code.
+- **Ressourcen (gemessen auf dem Mac, Test-Lake, ein Lauf):** volles train (3,657,774 Zeilen, 13 Features): laden 3 s,
+  fit 78 s, validation laden und vorhersagen 21 s; maximaler Speicher des Prozesses 1.6 GB. Im Lab-Container (2 CPUs, NFS)
+  langsamer; ein Run zur Zeit, Notebook-Kernel vorher schließen.
+- **Für die nächsten Steps:** `--table` (andere Feature-Tabelle, z. B. Leakage-Tabellen in Step 4) und `--features`
+  (Teilmenge der Feature-Spalten); `--dev-sample N` nur zum Testen (`USING SAMPLE reservoir(N ROWS) REPEATABLE (42)`
+  auf train, im Run-Datensatz als `DEV` markiert).
+
 ## Abweichungen vom Design — Lab 4
 
 - Wetter: zusätzlich zu den drei Pflichtvariablen `rain` und `wind_speed_10m` (labs/lab4.md erlaubt mehr Variablen).

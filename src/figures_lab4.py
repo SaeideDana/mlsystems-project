@@ -74,10 +74,14 @@ def feature_counts() -> str:
     try:
         con.execute("SET memory_limit='3GB'; SET threads=2; INSTALL ducklake; LOAD ducklake;")
         con.execute(f"ATTACH 'ducklake:{lake_dir}/catalog.ducklake' AS lake (DATA_PATH '{lake_dir}/files/', READ_ONLY)")
-        snapshot = con.execute("SELECT id FROM lake.current_snapshot()").fetchone()[0]
+        # der Snapshot, in dem features.trips zuletzt (neu) gebaut wurde, nicht der aktuelle (danach kommen Runs)
+        snapshot = con.execute("""
+            SELECT max(snapshot_id) FROM lake.snapshots()
+            WHERE list_contains(changes['tables_created'], 'features.trips')
+        """).fetchone()[0]
         rows = dict(con.execute("SELECT split, count(*) FROM lake.features.trips GROUP BY split").fetchall())
         return (f"train {rows.get('train', 0):,} · validation {rows.get('validation', 0):,} · "
-                f"test {rows.get('test', 0):,} Zeilen (Snapshot {snapshot})")
+                f"test {rows.get('test', 0):,} Zeilen (gebaut in Snapshot {snapshot})")
     except duckdb.Error:
         return "Zeilen: ? (keine Lake mit lake.features.trips)"
     finally:
@@ -194,7 +198,7 @@ def dataflow_step1() -> str:
 
         # ml
         box(0, 5, "ml.runs, ml.run_metrics",
-            ["Runs der Lab-3-Regel", "Snapshot, git commit, MAE je Slice"], COLORS["lake"]),
+            ["Runs: Lab-3-Regel und Random Forest", "Snapshot, commit, Features, MAE je Slice"], COLORS["lake"], new=True),
 
         # Pfeile: Datei und Funktion, die den Schritt ausführen
         arrow(COLS[0] + 50, 0, 1, ["src/D5_ingest.py:", "extract_sources(), load_raw()"]),
@@ -212,12 +216,15 @@ def dataflow_step1() -> str:
         arrow(COLS[0] + 200, 3, 4, ["src/build_features.py:", "build_features(), eine", "Transaktion: sql/40, 41"],
               x_to=COLS[1] + 40, label_x=COLS[1] + 5),
         arrow(COLS[0] + 50, 3, 5, ["src/run_rule.py:", "sql/30, sql/31", "(liest AT VERSION)"], label_x=COLS[0] + 59),
+        arrow(COLS[1] + 60, 4, 5, ["src/train_forest.py: RandomForestRegressor", "(feste Einstellungen), fit train, MAE",
+                                   "auf validation mit sql/31; liest AT VERSION"],
+              x_to=COLS[0] + 245, label_x=COLS[1] + 50),
 
         text(COLS[2] + 12, ROWS[5] + 26, ["Orange Rahmen: neu in Lab 4"], size=12, color=COLORS["new"]),
     ]
     return svg_document(
         "\n".join(parts),
-        "Lab 4: Datenfluss bis zur Feature-Tabelle (aktueller Code)",
+        "Lab 4: Datenfluss bis zur Feature-Tabelle und zu den Runs (aktueller Code)",
         "Zeilenzahlen: raw aus warehouse.duckdb, features aus der Lake (Snapshot), beim Zeichnen. Pfeile: Datei und Funktion. "
         "Erzeugt mit src/figures_lab4.py.",
     )
