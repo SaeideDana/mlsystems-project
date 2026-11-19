@@ -325,10 +325,18 @@ nichts übrig (−0.01).*
 
 | | train | validation | test |
 |---|---|---|---|
-| federal holiday days | | | |
-| school break days | | | |
-| share of trips on zone pairs without trips in the month before | | | |
-| hours with snowfall | | | |
+| federal holiday days | 2 (1. und 19. Januar) | **0** | 1 (16. Februar) |
+| school break days | 3 (1., 2., 19. Januar) | **0** | 5 (16.–20. Februar) |
+| share of trips on zone pairs without trips in the month before | 0.21 % (7,503) | 0.23 % (4,177) | 0.24 % (3,729) |
+| hours with snowfall (forecast / observed) | 33 / 63 | **0** / 11 | 39 / 44 |
+| hours with precipitation (forecast / observed) | 44 / 84 | **0** / 13 | 51 / 72 |
+| temperature range, forecast (°C) | −14.5 bis 11.0 | **−16.5** bis 8.3 | −6.9 bis 11.5 |
+
+Notebook `notebooks/lab4_features.ipynb`, Zelle V1 (Split-Zeiträume aus `lake.clean.splits`; Feiertage aus `raw.holidays`;
+ungesehenes Paar = `zone_pair_level` nicht `zone_pair` in `lake.features.trips`; Wetter-Stunden aus `staging.weather_hourly`
+mit `snowfall > 0` bzw. `precipitation > 0`). Für test nur Zählungen, keine Fehler. Zusammenhang mit Step 4: die
+permutation importance von `is_federal_holiday`, `is_school_break`, `forecast_precipitation`, `forecast_rain` und
+`forecast_snowfall` ist in validation 0.000 (Runs A und B).
 
 **Finding:**
 
