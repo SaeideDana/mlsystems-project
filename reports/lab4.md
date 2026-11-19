@@ -344,6 +344,9 @@ permutation importance von `is_federal_holiday`, `is_school_break`, `forecast_pr
    Feiertag und laut Vorhersage keine Stunde mit Schnee oder Niederschlag.
 2. Beurteilen kann validation die Fahrten mit ungesehenem Zonenpaar (Fallback; Anteil wie in train und test, etwa 0.2 %)
    und die Temperatur (Vorhersage).
+3. *(offen)*
+4. Für QuoteCab ist es besser, sich auf die Temperatur zu stützen als auf den Schnee, weil validation die Temperatur
+   sieht, den Schnee aber nicht.
 
 ## Interpretation
 
