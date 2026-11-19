@@ -1,7 +1,8 @@
 """Lab 4 Step 2: baut die Feature-Tabelle lake.features.trips in EINER Transaktion (= ein Snapshot mit Commit-Message).
 
 Liest lake.clean.trips und lake.clean.splits (DuckLake) sowie raw.holidays und staging.weather_hourly (warehouse.duckdb).
-SQL: sql/40_feature_history.sql (Statistiken aus dem Vormonat), sql/41_features_trips.sql (die Tabelle, explizite Spalten).
+SQL: sql/40_feature_history.sql (Statistiken aus dem Vormonat), sql/41_feature_rows.sql (TEMP: Zeilen und Berechnung),
+sql/42_features_trips.sql (die Tabelle, explizite Spaltenliste).
 Danach prüft es: Zeilen je Split = Modell-Fahrten je Split, NULLs je Feature und Split, Fallback-Ebene je Split.
 
 Aufruf aus dem Projektordner, nach src/D5_ingest.py und src/weather_etl.py:
@@ -54,11 +55,11 @@ def connect(lake_dir: str) -> duckdb.DuckDBPyConnection:
 
 
 def build_features(con: duckdb.DuckDBPyConnection, author: str, message: str) -> None:
-    """Run sql/40 and sql/41 inside one transaction with a commit message (= one snapshot)."""
+    """Run sql/40, 41 (TEMP) and 42 (the lake table) inside one transaction with a commit message (= one snapshot)."""
     con.execute("BEGIN")
     try:
         con.execute("CALL lake.set_commit_message(?, ?)", [author, message])
-        for name in ("40_feature_history.sql", "41_features_trips.sql"):
+        for name in ("40_feature_history.sql", "41_feature_rows.sql", "42_features_trips.sql"):
             print(f"Running sql/{name} ...")
             con.execute((ROOT / "sql" / name).read_text())
         con.execute("COMMIT")

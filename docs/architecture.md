@@ -1011,7 +1011,8 @@ Kein neuer Filter: Wetter und Feiertage werden vollständig geladen, die View `s
 ### Step 2: Feature-Tabelle `lake.features.trips`
 
 Implementiert mit `src/build_features.py` (eine Transaktion = ein Snapshot mit Commit-Message), `sql/40_feature_history.sql`
-(Statistiken aus dem Vormonat, TEMP-Tabelle) und `sql/41_features_trips.sql` (die Tabelle, explizite Spaltenliste).
+(Statistiken aus dem Vormonat, TEMP-Tabelle), `sql/41_feature_rows.sql` (TEMP: Zeilen und Berechnung aller Spalten)
+und `sql/42_features_trips.sql` (die Lake-Tabelle, explizite Spaltenliste).
 Allow-List: `docs/design/lab4.md`; Test: `tests/test_feature_allowlist.py`. Diagramm oben (Zeile `lake.features`).
 
 - **Booking-time features, explizite Spaltenliste:** 13 Features, dazu Label `duration_min`, `split` und die Slices
@@ -1032,7 +1033,7 @@ Allow-List: `docs/design/lab4.md`; Test: `tests/test_feature_allowlist.py`. Diag
 #### Features (erzeugt aus dem aktuellen SQL)
 
 <!-- features:start -->
-*Erzeugt von `src/doc_features.py` aus `sql/41_features_trips.sql` (nicht von Hand bearbeiten).*
+*Erzeugt von `src/doc_features.py` aus `sql/42_features_trips.sql` (nicht von Hand bearbeiten).*
 
 | Feature | Quellspalten | verfügbar | berechnet auf welchen Zeilen |
 |---|---|---|---|
@@ -1087,6 +1088,33 @@ Diagramm oben (Pfeil `features.trips` → `ml.runs`).
 - **Für die nächsten Steps:** `--table` (andere Feature-Tabelle, z. B. Leakage-Tabellen in Step 4) und `--features`
   (Teilmenge der Feature-Spalten); `--dev-sample N` nur zum Testen (`USING SAMPLE reservoir(N ROWS) REPEATABLE (42)`
   auf train, im Run-Datensatz als `DEV` markiert).
+
+### Step 4: Leakage-Versuch (Runs B, C, D)
+
+Implementiert mit `src/build_leakage.py` (eine Transaktion = ein Snapshot) und `sql/43_leakage_own_period_history.sql`,
+`sql/50_leakage_trips_fare.sql`, `sql/51_leakage_trips_own_period_median.sql`, `sql/52_leakage_trips_observed_weather.sql`;
+trainiert mit `src/train_forest.py --table lake.leakage.<tabelle>`. Diagramm oben (gestrichelter Kasten `leakage.*`).
+
+- **Data leakage, absichtlich und getrennt:** Die drei Tabellen liegen im eigenen Schema `lake.leakage`, nie in
+  `lake.features`; sie werden nur für den Leakage-Versuch gebaut (labs/lab4.md Step 4). Der Allow-List-Test prüft nur
+  `lake.features.trips` und bleibt grün.
+- **Genau eine Änderung je Run:** Alle Tabellen kommen aus derselben TEMP-Tabelle `feature_rows` wie `lake.features.trips`
+  (`sql/41`), deshalb sind Zeilen und alle übrigen Spalten gleich. `src/build_leakage.py` prüft das (Summen der gleichen
+  Spalten gegen `lake.features.trips`): B = Run A + `fare_amount` (erst am Ende der Fahrt bekannt); C = `zone_pair_median`
+  aus dem **eigenen** Zeitraum (train: Januar, validation: 1.–14. Februar), also ohne **statistics from the past only**
+  und ohne **point-in-time correctness** (enthält die Fahrt selbst und spätere Fahrten); D = gemessenes statt
+  vorhergesagtes Wetter (zur **booking time** noch nicht bekannt).
+- **Feature importance:** `src/train_forest.py --importance N` rechnet die **permutation importance** auf einem
+  Reservoir-Sample von N validation-Fahrten (`USING SAMPLE reservoir(N ROWS) REPEATABLE (42)`, 5 Wiederholungen,
+  `random_state=42`): um wie viele Minuten die MAE steigt, wenn eine Spalte gemischt wird. Gespeichert in
+  `lake.ml.run_feature_importance` (eine Zeile je Run und Feature), im selben Snapshot wie der Run.
+- **Was die importance nicht sagt:** ein Feature, das in validation konstant ist (z. B. `is_federal_holiday`: kein
+  Bundesfeiertag zwischen 1. und 14. Februar), hat dort immer importance 0, egal was das Modell gelernt hat
+  (**generalization**: validation kann es nicht beurteilen; Step 6).
+- **Umbau ohne Änderung der Daten:** `sql/41_features_trips.sql` wurde in `sql/41_feature_rows.sql` (TEMP, Berechnung)
+  und `sql/42_features_trips.sql` (explizite Auswahl) geteilt, damit Feature- und Leakage-Tabellen denselben Code
+  benutzen. Geprüft auf der Test-Lake: die neu gebaute `lake.features.trips` hat 0 Zeilen Unterschied zur alten
+  (`EXCEPT ALL` in beide Richtungen). Run A (Snapshot 9) bleibt gültig; sein Code steht in seinem git commit.
 
 ## Abweichungen vom Design — Lab 4
 

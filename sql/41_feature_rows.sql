@@ -1,26 +1,10 @@
--- Lab 4 Step 2: die Feature-Tabelle lake.features.trips. Explizite Spaltenliste = genau die Allow-List in
--- docs/design/lab4.md, dazu Label, Split und Slice-Spalten. Kein SELECT *. tests/test_feature_allowlist.py prüft das.
+-- Lab 4: die Zeilen und Spalten, aus denen die Feature-Tabelle UND (nur auf Wunsch) die Leakage-Tabellen gebaut werden.
+-- TEMP-Tabelle: lebt nur in der Verbindung von src/build_features.py bzw. src/build_leakage.py, nie in der Lake.
 -- Zeilen: alle Modell-Fahrten (exclusion_reason IS NULL) mit einem Split (train, validation, test); Dezember hat keinen Split.
--- Buchungszeit = Pickup-Zeit. Braucht die TEMP-Tabelle feature_history (sql/40_feature_history.sql) und aus dem
--- Warehouse raw.holidays und staging.weather_hourly. Ausgeführt von src/build_features.py in einer Transaktion.
---
--- Dokumentation (src/doc_features.py liest diese Zeilen und schreibt die Feature-Tabelle in docs/architecture.md):
--- @feature hour_of_day | pickup_datetime | bei der Buchung | pro Zeile
--- @feature day_of_week | pickup_datetime | bei der Buchung | pro Zeile
--- @feature is_rush_hour | pickup_datetime, raw.holidays (federal) | bei der Buchung | pro Zeile
--- @feature is_federal_holiday | pickup_datetime, raw.holidays (federal) | bei der Buchung (Kalender steht vorher fest) | pro Zeile
--- @feature is_school_break | pickup_datetime, raw.holidays (nyc_schools) | bei der Buchung (Kalender steht vorher fest) | pro Zeile
--- @feature zone_pair_median | pickup_location_id, dropoff_location_id, pickup/dropoff_borough; duration_min anderer Fahrten | bei der Buchung | Modell-Fahrten des Vormonats, die vor dem 1. des Pickup-Monats geendet haben (Fallback: Borough-Paar, dann alle)
--- @feature trip_distance | trip_distance (Taxameter, Stellvertreter für die geplante Route) | bei der Buchung (Annahme) | pro Zeile
--- @feature is_flex_fare | payment_type = 0 (nur das Flag) | bei der Buchung | pro Zeile
--- @feature forecast_temperature_2m | staging.weather_hourly (forecast) | bei der Buchung (Vorhersage) | pro Zeile (Pickup-Stunde)
--- @feature forecast_precipitation | staging.weather_hourly (forecast) | bei der Buchung (Vorhersage) | pro Zeile (Pickup-Stunde)
--- @feature forecast_rain | staging.weather_hourly (forecast) | bei der Buchung (Vorhersage) | pro Zeile (Pickup-Stunde)
--- @feature forecast_snowfall | staging.weather_hourly (forecast) | bei der Buchung (Vorhersage) | pro Zeile (Pickup-Stunde)
--- @feature forecast_wind_speed_10m | staging.weather_hourly (forecast) | bei der Buchung (Vorhersage) | pro Zeile (Pickup-Stunde)
-CREATE SCHEMA IF NOT EXISTS lake.features;
-
-CREATE OR REPLACE TABLE lake.features.trips AS
+-- Buchungszeit = Pickup-Zeit. Braucht feature_history (sql/40_feature_history.sql), raw.holidays und staging.weather_hourly.
+-- Enthält neben den Booking-time-Features auch Spalten, die KEINE Features sind (Schlüssel für Joins und fare_amount für
+-- den Leakage-Run B). In lake.features.trips kommen nur die Spalten der expliziten Liste in sql/42_features_trips.sql.
+CREATE OR REPLACE TEMP TABLE feature_rows AS
 WITH split_trips AS (
     SELECT
         t.pickup_datetime,
@@ -33,6 +17,7 @@ WITH split_trips AS (
         COALESCE(t.dropoff_borough, 'unbekannt') AS dropoff_borough,
         t.trip_distance,
         t.payment_type,
+        t.fare_amount,
         t.service_type,
         t.duration_min,
         s.split
@@ -50,7 +35,7 @@ forecast AS (
     WHERE source = 'forecast'
 )
 SELECT
-    -- Features (Allow-List, docs/design/lab4.md)
+    -- Booking-time-Features (docs/design/lab4.md)
     hour(t.pickup_datetime)                                        AS hour_of_day,
     isodow(t.pickup_datetime)                                      AS day_of_week,
     CAST(hour(t.pickup_datetime) BETWEEN 15 AND 18
@@ -66,17 +51,21 @@ SELECT
     w.rain                                                         AS forecast_rain,
     w.snowfall                                                     AS forecast_snowfall,
     w.wind_speed_10m                                               AS forecast_wind_speed_10m,
-    -- Label
+    -- Label, Split, Slices
     t.duration_min                                                 AS duration_min,
-    -- Split
     t.split                                                        AS split,
-    -- Slices (kein Feature): Borough, Taxi-Typ, Fahrtart, und welche Fallback-Ebene zone_pair_median geliefert hat
     t.pickup_borough                                               AS pickup_borough,
     t.service_type                                                 AS service_type,
     CASE WHEN t.payment_type = 0 THEN 'Flex Fare' ELSE 'übrige Fahrten' END AS fahrtart,
     CASE WHEN hp.median_min IS NOT NULL THEN 'zone_pair'
          WHEN hb.median_min IS NOT NULL THEN 'borough_pair'
-         ELSE 'all_trips' END                                      AS zone_pair_level
+         ELSE 'all_trips' END                                      AS zone_pair_level,
+    -- Keine Features: Schlüssel für die Leakage-Tabellen und die Leakage-Spalte für Run B
+    t.pickup_hour                                                  AS pickup_hour,
+    t.pickup_location_id                                           AS pickup_location_id,
+    t.dropoff_location_id                                          AS dropoff_location_id,
+    t.dropoff_borough                                              AS dropoff_borough,
+    t.fare_amount                                                  AS fare_amount
 FROM split_trips AS t
 LEFT JOIN federal AS f  ON f.date  = t.pickup_date
 LEFT JOIN school  AS sb ON sb.date = t.pickup_date

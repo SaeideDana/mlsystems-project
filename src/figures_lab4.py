@@ -27,6 +27,7 @@ COLORS = {
     "lake": "#eaf7ee",       # DuckLake
     "border": "#8c959f",
     "new": "#bf5700",        # neu in Lab 4
+    "leak": "#fdecea",       # Leakage-Tabellen (nur für den Leakage-Versuch)
 }
 
 # Spalten (linker Rand) und Zeilen (oberer Rand) des Rasters
@@ -80,8 +81,8 @@ def feature_counts() -> str:
             WHERE list_contains(changes['tables_created'], 'features.trips')
         """).fetchone()[0]
         rows = dict(con.execute("SELECT split, count(*) FROM lake.features.trips GROUP BY split").fetchall())
-        return (f"train {rows.get('train', 0):,} · validation {rows.get('validation', 0):,} · "
-                f"test {rows.get('test', 0):,} Zeilen (gebaut in Snapshot {snapshot})")
+        return (f"train {rows.get('train', 0):,} · val. {rows.get('validation', 0):,} · "
+                f"test {rows.get('test', 0):,} (Snapshot {snapshot})")
     except duckdb.Error:
         return "Zeilen: ? (keine Lake mit lake.features.trips)"
     finally:
@@ -193,8 +194,11 @@ def dataflow_step1() -> str:
 
         # features
         box(1, 4, "features.trips (explizite Spaltenliste)",
-            ["13 Features + Label duration_min, split, Slices; nur Modell-Fahrten mit Split",
-             feature_counts()], COLORS["lake"], span=3, new=True),
+            ["13 Features + Label, split, Slices; Modell-Fahrten mit Split",
+             feature_counts()], COLORS["lake"], span=2, new=True),
+        box(3, 4, "leakage.* (nur Step 4)",
+            ["B: + fare_amount · C: Median eigener", "Zeitraum · D: observed statt forecast"],
+            COLORS["leak"], new=True, dashed=True),
 
         # ml
         box(0, 5, "ml.runs, ml.run_metrics",
@@ -211,13 +215,17 @@ def dataflow_step1() -> str:
         arrow(COLS[0] + 50, 2, 3, ["sql/20 bis 23 in einer Transaktion", "(D5_ingest.py: write_clean_layer_to_lake())"]),
         arrow(COLS[1] + 50, 1, 3, ["Lookups", "(sql/21)"], x_to=COLS[0] + 240, label_x=COLS[1] + 30),
         arrow(COLS[1] + 200, 1, 4, ["raw.holidays: federal,", "nyc_schools (sql/41)"], label_x=COLS[1] + 209),
-        arrow(COLS[2] + 150, 2, 4, ["Wetter (forecast) je Pickup-Stunde", "(sql/41_features_trips.sql)"],
+        arrow(COLS[2] + 150, 2, 4, ["Wetter (forecast) je Pickup-Stunde", "(sql/41_feature_rows.sql)"],
               label_x=COLS[2] + 159),
-        arrow(COLS[0] + 200, 3, 4, ["src/build_features.py:", "build_features(), eine", "Transaktion: sql/40, 41"],
+        arrow(COLS[0] + 200, 3, 4, ["src/build_features.py:", "build_features(), eine", "Transaktion: sql/40, 41, 42"],
               x_to=COLS[1] + 40, label_x=COLS[1] + 5),
         arrow(COLS[0] + 50, 3, 5, ["src/run_rule.py:", "sql/30, sql/31", "(liest AT VERSION)"], label_x=COLS[0] + 59),
-        arrow(COLS[1] + 60, 4, 5, ["src/train_forest.py: RandomForestRegressor", "(feste Einstellungen), fit train, MAE",
-                                   "auf validation mit sql/31; liest AT VERSION"],
+        arrow(COLS[0] + 262, 3, 4, ["src/build_leakage.py:", "sql/40, 41, 43, 50–52"],
+              x_to=COLS[3] + 40, label_x=COLS[3] + 8),
+        arrow(COLS[3] + 150, 2, 4, ["observed", "(nur Run D)"], label_x=COLS[3] + 159),
+        arrow(COLS[3] + 60, 4, 5, ["train_forest.py --table lake.leakage.*", "(Runs B, C, D)"],
+              x_to=COLS[0] + 262, label_x=COLS[2] + 175),
+        arrow(COLS[1] + 60, 4, 5, ["src/train_forest.py", "(Run A, feste", "Einstellungen)"],
               x_to=COLS[0] + 245, label_x=COLS[1] + 50),
 
         text(COLS[2] + 12, ROWS[5] + 26, ["Orange Rahmen: neu in Lab 4"], size=12, color=COLORS["new"]),

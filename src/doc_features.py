@@ -1,7 +1,7 @@
 """Lab 4: schreibt die Feature-Dokumentation in docs/architecture.md, erzeugt aus dem aktuellen SQL (AGENTS.md).
 
 Quelle: die Zeilen "-- @feature name | Quellspalten | verfügbar | berechnet auf welchen Zeilen" in
-sql/41_features_trips.sql. Das Skript prüft, dass jedes dokumentierte Feature im SELECT als "AS name" vorkommt und
+sql/42_features_trips.sql. Das Skript prüft, dass jedes dokumentierte Feature in der expliziten Spaltenliste vorkommt und
 umgekehrt, und ersetzt den Abschnitt zwischen den Markern <!-- features:start --> und <!-- features:end -->.
 
 Aufruf aus dem Projektordner:  uv run python src/doc_features.py
@@ -13,7 +13,7 @@ from build_features import NON_FEATURE_COLUMNS   # eine Definition: Label, Split
 
 
 ROOT = Path(__file__).resolve().parent.parent
-SQL = ROOT / "sql" / "41_features_trips.sql"
+SQL = ROOT / "sql" / "42_features_trips.sql"
 ARCHITECTURE = ROOT / "docs" / "architecture.md"
 START, END = "<!-- features:start -->", "<!-- features:end -->"
 
@@ -28,10 +28,10 @@ def documented_features(sql: str) -> list[list[str]]:
 
 
 def selected_columns(sql: str) -> list[str]:
-    """Output column names of the final SELECT in the CREATE TABLE statement ("AS name" at the end of a line)."""
+    """Column names of the explicit column list in the CREATE TABLE statement (one name per line)."""
     body = sql.split("CREATE OR REPLACE TABLE lake.features.trips AS", 1)[1]
-    final_select = body.rsplit("\nSELECT\n", 1)[1].split("\nFROM split_trips", 1)[0]
-    return re.findall(r"\bAS (\w+),?\s*$", final_select, flags=re.MULTILINE)
+    select_list = body.split("SELECT", 1)[1].split("\nFROM ", 1)[0]
+    return re.findall(r"^\s+(\w+),?\s*$", select_list, flags=re.MULTILINE)
 
 
 def markdown_table(rows: list[list[str]]) -> str:
@@ -50,7 +50,7 @@ def main() -> None:
     assert documented == features_in_select, (
         f"Dokumentation und SELECT passen nicht zusammen:\n  @feature: {documented}\n  SELECT:   {features_in_select}")
 
-    section = (f"{START}\n*Erzeugt von `src/doc_features.py` aus `sql/41_features_trips.sql` (nicht von Hand bearbeiten).*\n\n"
+    section = (f"{START}\n*Erzeugt von `src/doc_features.py` aus `sql/42_features_trips.sql` (nicht von Hand bearbeiten).*\n\n"
                f"{markdown_table(rows)}\n{END}")
     text = ARCHITECTURE.read_text(encoding="utf-8")
     if START in text:

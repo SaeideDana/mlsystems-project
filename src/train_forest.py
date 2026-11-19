@@ -10,7 +10,8 @@ Ablauf:
 Aufruf aus dem Projektordner (Notebook-Kernel vorher schließen: ein Run braucht rund 2 GB):
     uv run python src/train_forest.py --note "run A: alle Booking-time-Features"
 Optionen für die nächsten Steps: --table (andere Feature-Tabelle, z. B. eine Leakage-Tabelle in Step 4),
---features (nur diese Feature-Spalten), --dev-sample N (Reservoir-Sample von train, nur zum Testen).
+--features (nur diese Feature-Spalten), --dev-sample N (Reservoir-Sample von train, nur zum Testen),
+--importance N (Permutation importance auf einem Reservoir-Sample von N validation-Fahrten, Step 4).
 """
 import argparse
 import os
@@ -21,6 +22,7 @@ from pathlib import Path
 import duckdb
 import numpy as np
 from sklearn.ensemble import RandomForestRegressor
+from sklearn.inspection import permutation_importance
 
 from build_features import NON_FEATURE_COLUMNS   # Label, Split, Slices: eine Definition (src/ liegt im sys.path)
 
@@ -35,6 +37,7 @@ SLICE_COLUMNS = ["pickup_borough", "service_type", "fahrtart", "zone_pair_level"
 MODEL = "RandomForestRegressor"
 FOREST_SETTINGS = {"n_estimators": 100, "max_samples": 0.1, "min_samples_leaf": 50, "max_features": 0.5,
                    "n_jobs": 2, "random_state": 42}
+IMPORTANCE_REPEATS = 5   # jede Spalte 5-mal mischen; Mittelwert und Standardabweichung der MAE-Zunahme
 
 
 def parse_args() -> argparse.Namespace:
@@ -46,6 +49,8 @@ def parse_args() -> argparse.Namespace:
                         help="Comma-separated feature columns. Default: all feature columns of the table")
     parser.add_argument("--dev-sample", type=int, default=None,
                         help="Train on a reservoir sample of N train rows (development only, not for the report)")
+    parser.add_argument("--importance", type=int, default=None,
+                        help="Permutation importance on a reservoir sample of N validation rows (Step 4)")
     parser.add_argument("--author", default=None, help="Author of the lake snapshot. Default: git config user.name")
     parser.add_argument("--lake-dir", default=DEFAULT_LAKE_DIR,
                         help="DuckLake folder relative to the project root. Default: data/lake (other folders only for tests)")
@@ -101,6 +106,17 @@ def as_matrix(data: dict[str, np.ndarray], features: list[str]) -> np.ndarray:
     return np.column_stack([np.asarray(data[f], dtype=np.float32) for f in features])
 
 
+def permutation_scores(con: duckdb.DuckDBPyConnection, forest: RandomForestRegressor, table: str, version: int,
+                       features: list[str], n_rows: int) -> list[tuple[str, float, float]]:
+    """Permutation importance on a repeatable validation sample: how much the MAE (min) grows when one column is shuffled."""
+    sample = load_split(con, table, version, "validation", features + [LABEL], n_rows)
+    result = permutation_importance(forest, as_matrix(sample, features), np.asarray(sample[LABEL], dtype=np.float64),
+                                    scoring="neg_mean_absolute_error", n_repeats=IMPORTANCE_REPEATS,
+                                    random_state=42, n_jobs=1)
+    scores = [(f, float(m), float(sd)) for f, m, sd in zip(features, result.importances_mean, result.importances_std)]
+    return sorted(scores, key=lambda row: -row[1])
+
+
 def split_definition(con: duckdb.DuckDBPyConnection, version: int) -> str:
     """The split definition as text, read from lake.clean.splits in the same snapshot (same text as Lab 3 runs)."""
     return con.execute(f"""
@@ -149,6 +165,16 @@ def write_run_record(con: duckdb.DuckDBPyConnection, author: str, record: dict) 
             INSERT INTO lake.ml.run_metrics
             SELECT ?, 'validation', slice_type, slice, n, mae_min, mae_usd, mean_error_min FROM run_metrics
         """, [run_id])
+        if record.get("importance"):
+            con.execute("""
+                CREATE TABLE IF NOT EXISTS lake.ml.run_feature_importance (
+                    run_id INTEGER, feature VARCHAR, importance_mae_min DOUBLE, importance_std_min DOUBLE,
+                    n_validation_sample BIGINT, n_repeats INTEGER
+                )
+            """)
+            for feature, mean, std in record["importance"]:
+                con.execute("INSERT INTO lake.ml.run_feature_importance VALUES (?, ?, ?, ?, ?, ?)",
+                            [run_id, feature, mean, std, record["importance_rows"], IMPORTANCE_REPEATS])
         con.execute("COMMIT")
     except Exception:
         con.execute("ROLLBACK")
@@ -195,6 +221,9 @@ def main() -> None:
 
         validation = load_split(con, args.table, version, "validation", features + [LABEL] + SLICE_COLUMNS)
         prediction = forest.predict(as_matrix(validation, features))                     # 3. validation
+        importance = None
+        if args.importance:
+            importance = permutation_scores(con, forest, args.table, version, features, args.importance)
         del forest
         mae = evaluate(con, validation, prediction)
         n_validation = len(prediction)
@@ -210,11 +239,17 @@ def main() -> None:
             "snapshot_id": version, "git_commit": git_commit, "git_dirty": git_dirty,
             "split_definition": split_definition(con, version), "data_definition": data_definition,
             "n_train": n_train, "n_validation": n_validation, "n_fallback": n_fallback, "mae": mae,
+            "importance": importance, "importance_rows": args.importance,
         })
         print(f"\nRun {run_id}: train {n_train:,} Fahrten, validation {n_validation:,} Fahrten "
               f"({n_fallback:,} ohne Zonenpaar im Vormonat)")
         print(f"MAE validation: {mae:.2f} min ({mae * 0.70:.2f} $)")
         print_metrics(con)
+        if importance:
+            print(f"\nPermutation importance (validation-Sample, {args.importance:,} Fahrten, reservoir REPEATABLE (42), "
+                  f"{IMPORTANCE_REPEATS} Wiederholungen): Zunahme der MAE in Minuten, wenn die Spalte gemischt wird")
+            for feature, mean, std in importance:
+                print(f"  {feature:<28}{mean:>8.3f}  ± {std:.3f}")
     finally:
         con.close()
 
