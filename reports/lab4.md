@@ -276,6 +276,8 @@ Test-Lake auf dem Mac, alle übrigen Zahlen dort identisch (4.64).
   keinen Feiertag und keine Schulferien.
 - **Welchen Run würde QuoteCab im Betrieb bereuen?** Run B, um 1.91 min (2.70 auf validation, im Betrieb aber nur
   4.61 wie Run A, weil `fare_amount` bei der Buchung nicht bekannt ist).
+- **Welchen Leak hätten wir ohne Run A daneben nicht bemerkt?** Run C, weil 4.18 min vernünftig aussieht und nicht
+  auffällig ist.
 
 ## Features of your own
 
