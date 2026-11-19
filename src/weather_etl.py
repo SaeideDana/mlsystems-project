@@ -13,7 +13,8 @@ Zeitstempel: angefragt in GMT (timeformat=unixtime, OHNE timezone-Parameter), we
 Sommerzeit ignoriert (labs/lab4.md, AGENTS.md).
 
 Aufruf aus dem Projektordner (nach src/D5_ingest.py):
-    uv run python src/weather_etl.py
+    uv run python src/weather_etl.py 
+    oder mit Run
 """
 import json
 import urllib.parse
