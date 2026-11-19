@@ -274,6 +274,8 @@ Test-Lake auf dem Mac, alle übrigen Zahlen dort identisch (4.64).
   voraus, gemessen 11 Stunden Schnee mit zusammen 1.0 cm; in train, Januar, 33 Stunden Schnee laut Vorhersage.)
 - **Permutation importance von `is_federal_holiday` und `is_school_break` = 0:** Zwischen dem 1. und 14. Februar gibt es
   keinen Feiertag und keine Schulferien.
+- **Welchen Run würde QuoteCab im Betrieb bereuen?** Run B, um 1.91 min (2.70 auf validation, im Betrieb aber nur
+  4.61 wie Run A, weil `fare_amount` bei der Buchung nicht bekannt ist).
 
 ## Features of your own
 
