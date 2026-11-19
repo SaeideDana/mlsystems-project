@@ -166,10 +166,10 @@ Gebaut mit `uv run python src/build_features.py --commit-message "build features
 | Run | Run ID | Snapshot | Validation MAE (min) | Manhattan | Brooklyn | Queens | Bronx | Staten Island | Flex Fare / other |
 |---|---|---|---|---|---|---|---|---|---|
 | rule (latest Lab 3 rule run) | 2 | 6 | 5.48 | 4.80 | 8.81 | 9.82 | 12.52 | 13.93 (201 Fahrten) | 5.01 / 5.70 |
-| A (Random Forest, 13 Features) | 3 | 9 | **4.61** | 4.15 | 7.36 | 7.25 | 9.68 | 7.24 (201 Fahrten) | 4.25 / 4.78 |
-| B | | | | | | | | | |
-| C | | | | | | | | | |
-| D | | | | | | | | | |
+| A (Random Forest, 13 Features) | 3 (Step 3), 4 (Step 4, mit importance) | 9 / 11 | **4.61** | 4.15 | 7.36 | 7.25 | 9.68 | 7.24 (201 Fahrten) | 4.25 / 4.78 |
+| B (A + `fare_amount`) | 5 | 12 | **2.70** | 2.06 | 6.58 | 6.51 | 8.90 | 6.04 (201 Fahrten) | 3.73 / 2.21 |
+| C (Median aus dem eigenen Zeitraum) | 6 | 13 | **4.18** | 3.79 | 6.09 | 6.76 | 7.64 | 4.42 (201 Fahrten) | 3.85 / 4.33 |
+| D (observed statt forecast) | 7 | 14 | **4.64** | 4.17 | 7.41 | 7.37 | 9.77 | 7.26 (201 Fahrten) | 4.28 / 4.82 |
 
 Run A: `uv run python src/train_forest.py --note "run A: Random Forest, 13 Booking-time-Features (docs/design/lab4.md)"`,
 liest `lake.features.trips` in Snapshot 9; train 3,657,774 Fahrten, validation 1,801,028 Fahrten (dieselben wie in Run 2),
@@ -210,9 +210,55 @@ Lab). Weitere Slices von Run A: N/A (121 Fahrten) 12.05, Unknown (2,016) 5.64, E
 
 Permutation importance, runs A and B (top features):
 
-| Run | Feature | Importance |
+| Run | Feature | Importance (Zunahme der MAE in min, ± Standardabweichung) |
 |---|---|---|
-| | | |
+| A (Run 4) | `trip_distance` | 3.765 ± 0.015 |
+| A | `zone_pair_median` | 2.809 ± 0.012 |
+| A | `hour_of_day` | 0.778 ± 0.005 |
+| A | `day_of_week` | 0.402 ± 0.002 |
+| A | `is_rush_hour` | 0.120 ± 0.004 |
+| A | `is_flex_fare` | 0.087 ± 0.002 |
+| A | `is_federal_holiday`, `is_school_break`, `forecast_precipitation`, `forecast_rain`, `forecast_snowfall` | 0.000 ± 0.000 |
+| A | `forecast_wind_speed_10m` | −0.006 ± 0.001 |
+| A | `forecast_temperature_2m` | −0.109 ± 0.001 |
+| B (Run 5) | **`fare_amount`** | **6.163 ± 0.016** |
+| B | `trip_distance` | 1.917 ± 0.006 |
+| B | `zone_pair_median` | 1.600 ± 0.003 |
+| B | `is_flex_fare` | 1.243 ± 0.007 |
+| B | `hour_of_day` | 0.485 ± 0.006 |
+| B | `day_of_week` | 0.165 ± 0.004 |
+| B | `is_rush_hour` | 0.075 ± 0.002 |
+| B | `is_federal_holiday`, `is_school_break`, `forecast_precipitation`, `forecast_rain`, `forecast_snowfall` | 0.000 ± 0.000 |
+| B | `forecast_wind_speed_10m` | −0.000 ± 0.000 |
+| B | `forecast_temperature_2m` | −0.048 ± 0.001 |
+
+Permutation importance: `src/train_forest.py --importance 100000`, auf einem Sample von 100,000 validation-Fahrten
+(`USING SAMPLE reservoir(100000 ROWS) REPEATABLE (42)`), jede Spalte 5-mal gemischt (`random_state=42`); Wert = um wie
+viele Minuten die MAE steigt, wenn die Spalte gemischt wird (negativ = MAE sinkt). Gespeichert in
+`lake.ml.run_feature_importance`.
+
+Alle Leakage-Runs gegen Run A, dieselben 1,801,028 validation-Fahrten (MAE in min; in Klammern Differenz zu A):
+
+| Slice | A | B (+ fare) | C (eigener Zeitraum) | D (observed) |
+|---|---:|---:|---:|---:|
+| alle Validation-Fahrten | 4.61 | 2.70 (−1.91) | 4.18 (−0.43) | 4.64 (+0.03) |
+| Manhattan | 4.15 | 2.06 (−2.09) | 3.79 (−0.36) | 4.17 (+0.02) |
+| Brooklyn | 7.36 | 6.58 (−0.78) | 6.09 (−1.27) | 7.41 (+0.05) |
+| Queens | 7.25 | 6.51 (−0.74) | 6.76 (−0.49) | 7.37 (+0.12) |
+| Bronx | 9.68 | 8.90 (−0.78) | 7.64 (−2.04) | 9.77 (+0.09) |
+| Staten Island (201 Fahrten) | 7.24 | 6.04 (−1.20) | 4.42 (−2.82) | 7.26 (+0.02) |
+| yellow | 4.61 | 2.70 (−1.91) | 4.18 (−0.43) | 4.64 (+0.03) |
+| green | 4.46 | 2.56 (−1.90) | 4.19 (−0.27) | 4.55 (+0.09) |
+| Flex Fare | 4.25 | 3.73 (−0.52) | 3.85 (−0.40) | 4.28 (+0.03) |
+| übrige Fahrten | 4.78 | 2.21 (−2.57) | 4.33 (−0.45) | 4.82 (+0.04) |
+| **mittlerer Fehler (alle)** | −2.77 | −1.07 | −1.03 | −2.66 |
+
+Runs: `src/train_forest.py --table lake.leakage.trips_fare` (B), `--table lake.leakage.trips_own_period_median` (C),
+`--table lake.leakage.trips_observed_weather` (D); Tabellen gebaut mit `src/build_leakage.py` (Snapshot 11; jede Tabelle
+unterscheidet sich von `lake.features.trips` nur in der einen Änderung, geprüft). Snapshot = Snapshot, den der Run gelesen
+hat (jeder Run-Datensatz ist ein eigener Snapshot). Run C: 0 Fahrten ohne Zonenpaar (im eigenen Zeitraum hat jedes Paar
+mindestens die Fahrt selbst). Run D, Zeile Flex Fare (in der Lab-Ausgabe abgeschnitten): aus demselben Lauf auf der
+Test-Lake auf dem Mac, alle übrigen Zahlen dort identisch (4.64).
 
 **Findings** (every gap compared with run A, overall and per slice, explained; which run would QuoteCab regret in production?):
 
