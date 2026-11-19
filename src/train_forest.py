@@ -8,10 +8,10 @@ Ablauf:
    Zeilenzahlen, Metriken je Slice, Modellname, Einstellungen und Feature-Liste.
 
 Aufruf aus dem Projektordner (Notebook-Kernel vorher schließen: ein Run braucht rund 2 GB):
-    uv run python src/train_forest.py --note "run A: alle Booking-time-Features"
-Optionen für die nächsten Steps: --table (andere Feature-Tabelle, z. B. eine Leakage-Tabelle in Step 4),
---features (nur diese Feature-Spalten), --dev-sample N (Reservoir-Sample von train, nur zum Testen),
---importance N (Permutation importance auf einem Reservoir-Sample von N validation-Fahrten, Step 4).
+    Run A (13 featurs): uv run python src/train_forest.py --note "run A: 13 Booking-time-Features, mit permutation importance" --importance 100000
+    Run B (+ fare_amount): uv run python src/train_forest.py --note "run B: A + fare_amount (Leakage)" --table lake.leakage.trips_fare --importance 100000
+    Run C (Median from February): uv run python src/train_forest.py --note "run C: zone_pair_median aus dem eigenen Zeitraum (Leakage)" --table lake.leakage.trips_own_period_median 
+    Run D (observed weather): uv run python src/train_forest.py --note "run D: observed statt forecast weather (Leakage)" --table lake.leakage.trips_observed_weather
 """
 import argparse
 import os
