@@ -265,6 +265,15 @@ Test-Lake auf dem Mac, alle übrigen Zahlen dort identisch (4.64).
 - **B (+ `fare_amount`, 4.61 → 2.70 min):** Bei den übrigen Fahrten (Taxameter) wird die MAE viel besser (4.78 → 2.21),
   bei Flex Fare nur wenig (4.25 → 3.73), weil bei Flex Fare der Preis gleich am Anfang gezeigt wird und sich mit der Zeit
   nicht ändert.
+- **C (Median aus dem eigenen Zeitraum, 4.61 → 4.18 min):** Der Median kommt aus demselben Zeitraum wie die Fahrt.
+  Am meisten gewinnen Bronx (9.68 → 7.64) und Staten Island (7.24 → 4.42), weil dort pro Zonenpaar nur wenige Fahrten
+  liegen: dann ist der Median nah an der Dauer der Fahrt selbst.
+- **D (gemessenes Wetter, 4.61 → 4.64 min):** Die Hypothese war falsch: D ist nicht besser, sondern ein wenig schlechter.
+  Das Modell lernt aus dem Wetter nicht viel; ob gemessen oder vorhergesagt, macht kaum einen Unterschied. (Wetter je
+  Zeitraum, `staging.weather_hourly`: in validation, 1.–14. Februar, sagt die Vorhersage 0 Stunden mit Schnee oder Regen
+  voraus, gemessen 11 Stunden Schnee mit zusammen 1.0 cm; in train, Januar, 33 Stunden Schnee laut Vorhersage.)
+- **Permutation importance von `is_federal_holiday` und `is_school_break` = 0:** Zwischen dem 1. und 14. Februar gibt es
+  keinen Feiertag und keine Schulferien.
 
 ## Features of your own
 
