@@ -27,6 +27,14 @@ Slice-Spalten. Ein Test in `tests/` prüft das.
 | `forecast_wind_speed_10m` | Wind in 10 m Höhe (km/h) aus `staging.weather_hourly` mit `source = 'forecast'` (Historical Forecast API), Stunde = Pickup-Stunde (Ortszeit) | bei der Buchung (Vorhersage für die Pickup-Stunde) | — (pro Zeile, Join über die Pickup-Stunde) | Das Wetter ändert die Geschwindigkeit und die Zahl der Autos; das Modell kann beides lernen |
 
 
+### Eigene Features (Step 5, je ein Run gegen Run A)
+
+| Feature | Built from | Known when? | Computed on which rows? | Why it should help |
+|---|---|---|---|---|
+| `zone_pair_hour_median` | Dauer früherer Modell-Fahrten mit demselben Zonenpaar **und** derselben Tageszeit-Spanne; Fallback: `zone_pair_median` | bei der Buchung | Kalendermonat vor dem Pickup-Monat, nur Fahrten, die vor dem 1. des Pickup-Monats geendet haben | Weil wir die Uhrzeit brauchen |
+| `zone_pair_median_speed` | Median-Geschwindigkeit (`trip_distance` / Dauer) früherer Modell-Fahrten mit demselben Zonenpaar; Fallback: Borough-Paar, dann alle | bei der Buchung | wie oben (Vormonat, vor dem 1. geendet) | Aus Distanz und Ein- und Aussteigezeit der früheren Fahrten kann man die Geschwindigkeit berechnen und für spätere Vorhersagen benutzen |
+| `zone_pair_trip_count` | Anzahl früherer Modell-Fahrten mit demselben Zonenpaar (0, wenn keine) | bei der Buchung | wie oben (Vormonat, vor dem 1. geendet) | Die Anzahl hat Einfluss: bei vielen Fahrten ist der Einfluss kleiner, bei wenigen Fahrten sehr groß |
+
 ## Entscheidungen
 
 ### 1. Rush hour
