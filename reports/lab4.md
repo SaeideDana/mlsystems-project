@@ -283,7 +283,33 @@ Test-Lake auf dem Mac, alle übrigen Zahlen dort identisch (4.64).
 
 | Run | Feature (built from) | Why it should help | Run ID | Validation MAE (min) | Gain vs. A | Slice that gains most |
 |---|---|---|---|---|---|---|
-| E1 | | | | | | |
+| E1 | `zone_pair_hour_median` (Median-Dauer je Zonenpaar und Tageszeit-Spanne, Vormonat) | Weil wir die Uhrzeit brauchen | 8 | 4.60 | −0.01 | Brooklyn (7.36 → 7.31) |
+| E2 | `zone_pair_median_speed` (Median-Geschwindigkeit je Zonenpaar, Vormonat) | Aus Distanz und Ein- und Aussteigezeit der früheren Fahrten kann man die Geschwindigkeit berechnen und für spätere Vorhersagen benutzen | 9 | **4.53** | **−0.08** | Brooklyn (7.36 → 7.19); Staten Island 7.24 → 6.82 (201 Fahrten) |
+| E3 | `zone_pair_trip_count` (Anzahl Fahrten je Zonenpaar, Vormonat) | Bei vielen Fahrten ist der Einfluss kleiner, bei wenigen Fahrten sehr groß | 10 | 4.60 | −0.01 | Bronx (9.68 → 9.16) |
+
+Gebaut mit `uv run python src/build_features.py --commit-message "build features: + 3 eigene Features aus Step 5 ..."`
+(Snapshot 16; 16 Features, 0 NULLs, die 13 Features von Run A unverändert). Jeder Run = die 13 Features von Run A plus
+genau ein neues Feature (`src/train_forest.py --features "$A,<feature>"`), gleiche Einstellungen, dieselben
+1,801,028 validation-Fahrten. Run A = Run 3/4 (4.61). Gelesene Snapshots: E1 16, E2 17, E3 18.
+Hypothese vor den Läufen: keine geschrieben.
+
+MAE je Slice (min), in Klammern Differenz zu Run A:
+
+| Slice | A | E1 (+ hour median) | E2 (+ median speed) | E3 (+ trip count) |
+|---|---:|---:|---:|---:|
+| alle Validation-Fahrten | 4.61 | 4.60 (−0.01) | 4.53 (−0.08) | 4.60 (−0.01) |
+| Manhattan | 4.15 | 4.13 (−0.02) | 4.08 (−0.07) | 4.14 (−0.01) |
+| Brooklyn | 7.36 | 7.31 (−0.05) | 7.19 (−0.17) | 6.89 (−0.47) |
+| Queens | 7.25 | 7.34 (+0.09) | 7.15 (−0.10) | 7.65 (+0.40) |
+| Bronx | 9.68 | 9.79 (+0.11) | 9.56 (−0.12) | 9.16 (−0.52) |
+| Staten Island (201 Fahrten) | 7.24 | 7.39 (+0.15) | 6.82 (−0.42) | 7.24 (0.00) |
+| yellow | 4.61 | 4.60 (−0.01) | 4.53 (−0.08) | 4.60 (−0.01) |
+| green | 4.46 | 4.46 (0.00) | 4.38 (−0.08) | 4.51 (+0.05) |
+| Flex Fare | 4.25 | 4.25 (0.00) | 4.16 (−0.09) | 4.22 (−0.03) |
+| übrige Fahrten | 4.78 | 4.76 (−0.02) | 4.70 (−0.08) | 4.78 (0.00) |
+| **mittlerer Fehler (alle)** | −2.77 | −2.78 | −2.83 | −2.71 |
+
+*Korrektur der Spalte "Slice that gains most" für E3: Bronx −0.52 und Brooklyn −0.47, aber Queens +0.40 (schlechter).*
 
 **Findings** (why did each feature help or not? which would you keep for QuoteCab?):
 
