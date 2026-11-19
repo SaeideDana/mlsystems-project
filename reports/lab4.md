@@ -309,7 +309,8 @@ MAE je Slice (min), in Klammern Differenz zu Run A:
 | übrige Fahrten | 4.78 | 4.76 (−0.02) | 4.70 (−0.08) | 4.78 (0.00) |
 | **mittlerer Fehler (alle)** | −2.77 | −2.78 | −2.83 | −2.71 |
 
-*Korrektur der Spalte "Slice that gains most" für E3: Bronx −0.52 und Brooklyn −0.47, aber Queens +0.40 (schlechter).*
+*Hinweis zu E3: Bronx (−0.52) und Brooklyn (−0.47) gewinnen, Queens wird schlechter (+0.40); insgesamt bleibt fast
+nichts übrig (−0.01).*
 
 **Findings** (why did each feature help or not? which would you keep for QuoteCab?):
 
