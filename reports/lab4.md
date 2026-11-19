@@ -339,6 +339,11 @@ permutation importance von `is_federal_holiday`, `is_school_break`, `forecast_pr
 `forecast_snowfall` ist in validation 0.000 (Runs A und B).
 
 **Finding:**
+1. Validation kann die Feiertage (`is_federal_holiday`, `is_school_break`) und Schnee und Niederschlag
+   (`forecast_snowfall`, `forecast_rain`, `forecast_precipitation`) nicht beurteilen: in validation gibt es keinen
+   Feiertag und laut Vorhersage keine Stunde mit Schnee oder Niederschlag.
+2. Beurteilen kann validation die Fahrten mit ungesehenem Zonenpaar (Fallback; Anteil wie in train und test, etwa 0.2 %)
+   und die Temperatur (Vorhersage).
 
 ## Interpretation
 
