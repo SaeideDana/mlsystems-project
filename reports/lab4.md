@@ -314,6 +314,13 @@ nichts übrig (−0.01).*
 
 **Findings** (why did each feature help or not? which would you keep for QuoteCab?):
 
+1. **E1 (`zone_pair_hour_median`, −0.01 min):** hilft kaum, weil das Modell `hour_of_day` schon hatte.
+2. **E2 (`zone_pair_median_speed`, −0.08 min, alle Slices besser):** hilft am meisten, weil das Modell jetzt den Wert der
+   Geschwindigkeit hat.
+3. **E3 (`zone_pair_trip_count`, −0.01 min):** bei wenigen Fahrten ist der Einfluss groß: die Bronx wird viel besser
+   (9.68 → 9.16). Insgesamt bleibt fast nichts übrig, weil Queens schlechter wird (7.25 → 7.65).
+4. **Für QuoteCab behalten wir E2** (`zone_pair_median_speed`).
+
 ## What validation can judge
 
 | | train | validation | test |
