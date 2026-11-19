@@ -1015,7 +1015,7 @@ Implementiert mit `src/build_features.py` (eine Transaktion = ein Snapshot mit C
 und `sql/42_features_trips.sql` (die Lake-Tabelle, explizite Spaltenliste).
 Allow-List: `docs/design/lab4.md`; Test: `tests/test_feature_allowlist.py`. Diagramm oben (Zeile `lake.features`).
 
-- **Booking-time features, explizite Spaltenliste:** 13 Features, dazu Label `duration_min`, `split` und die Slices
+- **Booking-time features, explizite Spaltenliste:** 13 Features (seit Step 5: 16, siehe unten), dazu Label `duration_min`, `split` und die Slices
   `pickup_borough`, `service_type`, `fahrtart`, `zone_pair_level`; kein `SELECT *`. Der Test schlägt fehl, wenn die
   Tabelle eine Spalte hat, die nicht in der Allow-List steht, oder eine Leakage-Spalte (`fare_amount`, `payment_type`,
   Dropoff-Zeit, ...). Von `payment_type` geht nur das Flag `is_flex_fare` ein (**Encoding** als 0/1).
