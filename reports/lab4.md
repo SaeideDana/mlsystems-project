@@ -355,11 +355,13 @@ Which of your features would you defend in front of the regulator, and which wou
 
 **Verteidigen** würden wir die Zeit-Features und `zone_pair_median` mit unserem eigenen Feature `zone_pair_median_speed` (E2):
 
-1. **`trip_distance`: weglassen**, weil der Stellvertreter optimistisch ist (Step 2: das Modell kennt die wirklich
-   gefahrene Distanz schon vorher).
+1. **`trip_distance` (Taxameter): weglassen**, weil der Stellvertreter optimistisch ist (Step 2: das Modell kennt die
+   wirklich gefahrene Distanz schon vorher). Im Betrieb benutzen wir die Distanz des Kartendienstes; nur das
+   `trip_distance` des Taxameters lassen wir weg, weil es ein optimistischer Stellvertreter ist.
 2. **`zone_pair_median` und `zone_pair_median_speed` (E2): verteidigen**; mit E2 werden alle Slices besser.
 3. **Zeit-Features (`hour_of_day`, `day_of_week`, `is_rush_hour`): verteidigen**, weil sie bei der Eingabe, also zur
-   Buchungszeit (booking time), bekannt sind. **`is_flex_fare`: weglassen.**
+   Buchungszeit (booking time), bekannt sind. **`is_flex_fare`: weglassen**, weil wir viele Daten verlieren, wenn wir
+   die Bedingung `is_flex_fare` prüfen wollen.
 4. **Feiertage und Wetter: weglassen**, weil wir sie in validation nicht haben: validation kann sie nicht beurteilen.
 5. **E1 (`zone_pair_hour_median`) und E3 (`zone_pair_trip_count`): nicht behalten**, weil sie nicht geholfen haben.
 6. **Leakage-Spalten (`fare_amount`, Median aus dem eigenen Zeitraum, gemessenes Wetter): nie**, weil sie manchmal
