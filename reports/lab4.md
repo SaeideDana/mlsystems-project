@@ -262,6 +262,10 @@ Test-Lake auf dem Mac, alle übrigen Zahlen dort identisch (4.64).
 
 **Findings** (every gap compared with run A, overall and per slice, explained; which run would QuoteCab regret in production?):
 
+- **B (+ `fare_amount`, 4.61 → 2.70 min):** Bei den übrigen Fahrten (Taxameter) wird die MAE viel besser (4.78 → 2.21),
+  bei Flex Fare nur wenig (4.25 → 3.73), weil bei Flex Fare der Preis gleich am Anfang gezeigt wird und sich mit der Zeit
+  nicht ändert.
+
 ## Features of your own
 
 | Run | Feature (built from) | Why it should help | Run ID | Validation MAE (min) | Gain vs. A | Slice that gains most |
