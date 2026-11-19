@@ -1050,6 +1050,9 @@ Allow-List: `docs/design/lab4.md`; Test: `tests/test_feature_allowlist.py`. Diag
 | `forecast_rain` | staging.weather_hourly (forecast) | bei der Buchung (Vorhersage) | pro Zeile (Pickup-Stunde) |
 | `forecast_snowfall` | staging.weather_hourly (forecast) | bei der Buchung (Vorhersage) | pro Zeile (Pickup-Stunde) |
 | `forecast_wind_speed_10m` | staging.weather_hourly (forecast) | bei der Buchung (Vorhersage) | pro Zeile (Pickup-Stunde) |
+| `zone_pair_hour_median` | duration_min anderer Fahrten, Zonenpaar und Tageszeit-Spanne (nacht/morgen/tag/rush/abend) | bei der Buchung | Modell-Fahrten des Vormonats, die vor dem 1. des Pickup-Monats geendet haben (Fallback: zone_pair_median) |
+| `zone_pair_median_speed` | trip_distance / Dauer anderer Fahrten, Zonenpaar | bei der Buchung | Modell-Fahrten des Vormonats, die vor dem 1. des Pickup-Monats geendet haben (Fallback: Borough-Paar, dann alle) |
+| `zone_pair_trip_count` | Anzahl anderer Fahrten, Zonenpaar | bei der Buchung | Modell-Fahrten des Vormonats, die vor dem 1. des Pickup-Monats geendet haben (0, wenn keine) |
 <!-- features:end -->
 
 #### Zeilen und Filter
@@ -1115,6 +1118,24 @@ trainiert mit `src/train_forest.py --table lake.leakage.<tabelle>`. Diagramm obe
   und `sql/42_features_trips.sql` (explizite Auswahl) geteilt, damit Feature- und Leakage-Tabellen denselben Code
   benutzen. Geprüft auf der Test-Lake: die neu gebaute `lake.features.trips` hat 0 Zeilen Unterschied zur alten
   (`EXCEPT ALL` in beide Richtungen). Run A (Snapshot 9) bleibt gültig; sein Code steht in seinem git commit.
+
+### Step 5: eigene Features (Runs E1, E2, E3)
+
+Implementiert in denselben Dateien wie die übrigen Features: `sql/40_feature_history.sql` (neue Ebene `zone_pair_band`,
+neue Spalte `median_speed_mph`), `sql/41_feature_rows.sql` (Tageszeit-Spanne und die drei Spalten),
+`sql/42_features_trips.sql` (explizite Liste, jetzt 16 Features); Allow-List in `docs/design/lab4.md`, Abschnitt
+"Eigene Features". Trainiert mit `src/train_forest.py --features "<13 Features von Run A>,<ein neues Feature>"`.
+
+- **Aggregate und feature crossing aus dem Vormonat:** `zone_pair_hour_median` kreuzt Zonenpaar und Tageszeit-Spanne
+  (nacht 0–5, morgen 6–9, tag 10–14, rush 15–18, abend 19–23; Fallback: `zone_pair_median`); `zone_pair_median_speed` ist
+  die Median-Geschwindigkeit des Paars (Fallback Borough-Paar, dann alle); `zone_pair_trip_count` die Anzahl der Fahrten
+  des Paars (0, wenn keine). Alle drei folgen **statistics from the past only** und **point-in-time correctness** wie
+  `zone_pair_median` (Vormonat, nur Fahrten, die vor dem 1. des Pickup-Monats geendet haben).
+- **Ein Feature je Run:** E1, E2, E3 = die 13 Features von Run A plus genau ein neues Feature, damit jeder Gewinn eine
+  Ursache hat. Run A muss dafür nicht neu laufen: die 13 alten Spalten sind nach dem Umbau unverändert (Test-Lake: 0
+  Unterschiede gegen den alten Snapshot, `EXCEPT ALL`).
+- **Leakage-Tabellen unverändert:** `sql/50`–`52` wählen weiterhin genau die 13 Features von Run A plus ihre eine Änderung.
+- **Prüfungen:** keine NULLs in den drei neuen Spalten (alle Splits); Allow-List-Test mit 16 Features grün (4 passed).
 
 ## Abweichungen vom Design — Lab 4
 

@@ -17,6 +17,9 @@
 -- @feature forecast_rain | staging.weather_hourly (forecast) | bei der Buchung (Vorhersage) | pro Zeile (Pickup-Stunde)
 -- @feature forecast_snowfall | staging.weather_hourly (forecast) | bei der Buchung (Vorhersage) | pro Zeile (Pickup-Stunde)
 -- @feature forecast_wind_speed_10m | staging.weather_hourly (forecast) | bei der Buchung (Vorhersage) | pro Zeile (Pickup-Stunde)
+-- @feature zone_pair_hour_median | duration_min anderer Fahrten, Zonenpaar und Tageszeit-Spanne (nacht/morgen/tag/rush/abend) | bei der Buchung | Modell-Fahrten des Vormonats, die vor dem 1. des Pickup-Monats geendet haben (Fallback: zone_pair_median)
+-- @feature zone_pair_median_speed | trip_distance / Dauer anderer Fahrten, Zonenpaar | bei der Buchung | Modell-Fahrten des Vormonats, die vor dem 1. des Pickup-Monats geendet haben (Fallback: Borough-Paar, dann alle)
+-- @feature zone_pair_trip_count | Anzahl anderer Fahrten, Zonenpaar | bei der Buchung | Modell-Fahrten des Vormonats, die vor dem 1. des Pickup-Monats geendet haben (0, wenn keine)
 CREATE SCHEMA IF NOT EXISTS lake.features;
 
 CREATE OR REPLACE TABLE lake.features.trips AS
@@ -35,6 +38,10 @@ SELECT
     forecast_rain,
     forecast_snowfall,
     forecast_wind_speed_10m,
+    -- Eigene Features (Step 5)
+    zone_pair_hour_median,
+    zone_pair_median_speed,
+    zone_pair_trip_count,
     -- Label
     duration_min,
     -- Split

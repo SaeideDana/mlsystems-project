@@ -1,4 +1,4 @@
--- Lab 4: die Zeilen und Spalten, aus denen die Feature-Tabelle UND (nur auf Wunsch) die Leakage-Tabellen gebaut werden.
+-- Lab 4 (Step 2, Step 5): die Zeilen und Spalten, aus denen die Feature-Tabelle UND (nur auf Wunsch) die Leakage-Tabellen gebaut werden.
 -- TEMP-Tabelle: lebt nur in der Verbindung von src/build_features.py bzw. src/build_leakage.py, nie in der Lake.
 -- Zeilen: alle Modell-Fahrten (exclusion_reason IS NULL) mit einem Split (train, validation, test); Dezember hat keinen Split.
 -- Buchungszeit = Pickup-Zeit. Braucht feature_history (sql/40_feature_history.sql), raw.holidays und staging.weather_hourly.
@@ -20,6 +20,12 @@ WITH split_trips AS (
         t.fare_amount,
         t.service_type,
         t.duration_min,
+        -- Tageszeit-Spanne für zone_pair_hour_median (Step 5), gleiche Grenzen wie in sql/40_feature_history.sql
+        CASE WHEN hour(t.pickup_datetime) <= 5  THEN 'nacht'
+             WHEN hour(t.pickup_datetime) <= 9  THEN 'morgen'
+             WHEN hour(t.pickup_datetime) <= 14 THEN 'tag'
+             WHEN hour(t.pickup_datetime) <= 18 THEN 'rush'
+             ELSE 'abend' END                  AS time_band,
         s.split
     FROM lake.clean.trips AS t
     JOIN lake.clean.splits AS s
@@ -51,6 +57,10 @@ SELECT
     w.rain                                                         AS forecast_rain,
     w.snowfall                                                     AS forecast_snowfall,
     w.wind_speed_10m                                               AS forecast_wind_speed_10m,
+    -- Eigene Features (Step 5), ebenfalls aus dem Vormonat
+    COALESCE(hpb.median_min, hp.median_min, hb.median_min, ha.median_min) AS zone_pair_hour_median,
+    COALESCE(hp.median_speed_mph, hb.median_speed_mph, ha.median_speed_mph) AS zone_pair_median_speed,
+    COALESCE(hp.n_trips, 0)                                        AS zone_pair_trip_count,
     -- Label, Split, Slices
     t.duration_min                                                 AS duration_min,
     t.split                                                        AS split,
@@ -73,6 +83,10 @@ LEFT JOIN forecast AS w ON w.hour_local = t.pickup_hour
 LEFT JOIN feature_history AS hp
     ON hp.level = 'zone_pair' AND hp.used_for_month = t.pickup_month
    AND hp.pickup_location_id = t.pickup_location_id AND hp.dropoff_location_id = t.dropoff_location_id
+LEFT JOIN feature_history AS hpb
+    ON hpb.level = 'zone_pair_band' AND hpb.used_for_month = t.pickup_month
+   AND hpb.pickup_location_id = t.pickup_location_id AND hpb.dropoff_location_id = t.dropoff_location_id
+   AND hpb.time_band = t.time_band
 LEFT JOIN feature_history AS hb
     ON hb.level = 'borough_pair' AND hb.used_for_month = t.pickup_month
    AND hb.pickup_borough = t.pickup_borough AND hb.dropoff_borough = t.dropoff_borough

@@ -194,7 +194,7 @@ def dataflow_step1() -> str:
 
         # features
         box(1, 4, "features.trips (explizite Spaltenliste)",
-            ["13 Features + Label, split, Slices; Modell-Fahrten mit Split",
+            ["16 Features (13 + 3 eigene aus Step 5) + Label, split, Slices",
              feature_counts()], COLORS["lake"], span=2, new=True),
         box(3, 4, "leakage.* (nur Step 4)",
             ["B: + fare_amount · C: Median eigener", "Zeitraum · D: observed statt forecast"],
