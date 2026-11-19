@@ -201,6 +201,12 @@ Lab). Weitere Slices von Run A: N/A (121 Fahrten) 12.05, Unknown (2,016) 5.64, E
 3. Hypothese 3 war falsch: Der mittlere Fehler bleibt negativ (−2.77 min). Die Distanz sagt nicht, dass der Februar
    langsamer ist als der Januar.
 
+**Hypothesen vor den Leakage-Runs (Step 4, geschrieben vor den Läufen):**
+- B (+ `fare_amount`): Die MAE wird besser, weil `fare_amount` den Verkehr und die Zeit enthält.
+- C (Median aus dem eigenen Zeitraum): Wenn der Median aus dem Februar kommt, wird die MAE viel besser, weil der Februar
+  langsamer war als der Januar.
+- D (gemessenes Wetter): Wenn das Modell das gemessene Wetter sieht, wird es sicher besser, und der Abstand zu A wird groß.
+
 Permutation importance, runs A and B (top features):
 
 | Run | Feature | Importance |
