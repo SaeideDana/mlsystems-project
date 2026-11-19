@@ -205,7 +205,8 @@ Lab). Weitere Slices von Run A: N/A (121 Fahrten) 12.05, Unknown (2,016) 5.64, E
 - B (+ `fare_amount`): Die MAE wird besser, weil `fare_amount` den Verkehr und die Zeit enthält.
 - C (Median aus dem eigenen Zeitraum): Wenn der Median aus dem Februar kommt, wird die MAE viel besser, weil der Februar
   langsamer war als der Januar.
-- D (gemessenes Wetter): Wenn das Modell das gemessene Wetter sieht, wird es sicher besser, und der Abstand zu A wird groß.
+- D (gemessenes Wetter): Wenn das Modell das gemessene Wetter sieht, wird es sicher besser: die MAE von D wird deutlich
+  kleiner als die MAE von A (4.61).
 
 Permutation importance, runs A and B (top features):
 
