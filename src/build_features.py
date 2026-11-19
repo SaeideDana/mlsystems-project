@@ -6,7 +6,12 @@ sql/42_features_trips.sql (die Tabelle, explizite Spaltenliste).
 Danach prüft es: Zeilen je Split = Modell-Fahrten je Split, NULLs je Feature und Split, Fallback-Ebene je Split.
 
 Aufruf aus dem Projektordner, nach src/D5_ingest.py und src/weather_etl.py:
-    uv run python src/build_features.py --commit-message "build features: ..."
+    uv run python src/build_features.py --commit-message "build features: + 3 eigene Features aus Step 5 (docs/design/lab4.md)"
+    Run E1: uv run python src/train_forest.py --note "run E1: A + zone_pair_hour_median" --features "$A,zone_pair_hour_median"
+    Run E2: uv run python src/train_forest.py --note "run E2: A + zone_pair_median_speed" --features "$A,zone_pair_median_speed"
+    Run E3: uv run python src/train_forest.py --note "run E3: A + zone_pair_trip_count" --features "$A,zone_pair_trip_count"
+    $A = die 13 Features von Run A:
+    A="hour_of_day,day_of_week,is_rush_hour,is_federal_holiday,is_school_break,zone_pair_median,trip_distance,is_flex_fare,forecast_temperature_2m,forecast_precipitation,forecast_rain,forecast_snowfall,forecast_wind_speed_10m"
 """
 import argparse
 import os

@@ -14,6 +14,7 @@ Sommerzeit ignoriert (labs/lab4.md, AGENTS.md).
 
 Aufruf aus dem Projektordner (nach src/D5_ingest.py):
     uv run python src/weather_etl.py
+    oder mit dem Run-Knopf (▶) in VS Code (das Skript braucht keine Argumente)
 """
 import json
 import urllib.parse
