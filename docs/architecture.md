@@ -802,7 +802,7 @@ sequenceDiagram
     I->>L: print_exclusion_summary(), print_snapshots()
 ```
 
-### Snapshots im Lab-Container (2026-11-17)
+### Snapshots im Lab-Container (Stand 2026-11-19)
 
 | Snapshot | Commit-Message | Geladene Monate | `lake.clean.trips` | `lake.clean.trips_model` |
 |---:|---|---|---:|---:|
@@ -811,6 +811,16 @@ sequenceDiagram
 | 2 | append 2026-02: Februar dazu | 2026-01, 2026-02 | 7,202,400 | 7,007,203 |
 | 8 | load 2025-12 as history: Lab 4 statistics come from the month before | 2025-12, 2026-01, 2026-02 | 11,555,642 | 11,217,423 |
 | 9 | build features: 13 booking-time features (docs/design/lab4.md), statistics from the month before | (unverändert) | 11,555,642 | 11,217,423 |
+| 10 | run 3: run A: Random Forest, 13 Booking-time-Features (liest Snapshot 9) | (unverändert) | 11,555,642 | 11,217,423 |
+| 11 | leakage tables for runs B, C, D (Lab 4 Step 4) | (unverändert) | 11,555,642 | 11,217,423 |
+| 12 | run 4: run A: 13 Booking-time-Features, mit permutation importance (liest Snapshot 11) | (unverändert) | 11,555,642 | 11,217,423 |
+| 13 | run 5: run B: A + fare_amount (Leakage) (liest Snapshot 12) | (unverändert) | 11,555,642 | 11,217,423 |
+| 14 | run 6: run C: zone_pair_median aus dem eigenen Zeitraum (Leakage) (liest Snapshot 13) | (unverändert) | 11,555,642 | 11,217,423 |
+| 15 | run 7: run D: observed statt forecast weather (Leakage) (liest Snapshot 14) | (unverändert) | 11,555,642 | 11,217,423 |
+| 16 | build features: + 3 eigene Features aus Step 5 (docs/design/lab4.md) | (unverändert) | 11,555,642 | 11,217,423 |
+| 17 | run 8: run E1: A + zone_pair_hour_median (liest Snapshot 16) | (unverändert) | 11,555,642 | 11,217,423 |
+| 18 | run 9: run E2: A + zone_pair_median_speed (liest Snapshot 17) | (unverändert) | 11,555,642 | 11,217,423 |
+| 19 | run 10: run E3: A + zone_pair_trip_count (liest Snapshot 18) | (unverändert) | 11,555,642 | 11,217,423 |
 
 - `pickup_outside_months` hängt von den geladenen Monaten ab (`requested_months`): in Snapshot 1 sind es 29 Fahrten
   (darunter 19 mit Pickup im Februar aus den Januar-Dateien), in Snapshot 2 sind es 17.
