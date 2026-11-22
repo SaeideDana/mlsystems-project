@@ -61,7 +61,7 @@ Im Lab-Container (2 CPUs).
 
 | Run | Run ID | Validation MAE (best trial, 300k rows) | Validation MAE (refit, all of January) | Gain vs. H1 | Gain vs. A | Seed noise |
 |---|---|---|---|---|---|---|
-| H2 (tuned) | 14 (seed 0: 15) | *(offen: aus der Study)* | 4.78 | +0.01 (H1 4.79) | −0.17 (A 4.61; schlechter) | 4.78 (seed 42) / 4.78 (seed 0) |
+| H2 (tuned) | 14 (seed 0: 15) | *(offen: aus der Study)* | 4.7782 | −0.0074 (H1 4.7856) | +0.1677 (A 4.6105; H2 schlechter) | 0.0037 (seed 42: 4.7782, seed 0: 4.7819) |
 
 H2 = bester Trial der Study `lab5_hgb_tpe`, neu gefittet auf allen 3,657,774 train-Fahrten
 (`src/train_model.py --model h2 --study-name lab5_hgb_tpe --features "$A"`), validation 1,801,028 Fahrten.
