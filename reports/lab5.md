@@ -33,14 +33,24 @@ Kosten aus `lake.ml.run_costs`: Spitzenspeicher = ganzer Prozess (inkl. Laden vo
 `joblib`, unkomprimiert; eine Quote = eine validation-Zeile, 1,000-mal vorhergesagt (nur das Modell, 2 Threads).
 Im Lab-Container (2 CPUs).
 
-- **Loss** (what does each loss predict?):
+- **Loss** (what does each loss predict?): `squared_error` (H0) sagt den Mittelwert voraus, `absolute_error` (H1) den Median.
 - **Early stopping** (which rows does it hold out by default, and why is that a problem?): Mit `early_stopping="auto"`
   (H0) hält scikit-learn zufällig 10 % der Trainingszeilen zurück (`validation_fraction=0.1`, bei mehr als 10,000 Zeilen).
   Das ist ein Problem, weil die Zeiten nicht durcheinandergemischt werden sollten (zufällige 10 % aus dem Januar sind
   Nachbarn der Trainingsfahrten), und weil wir einen Teil der Daten (10 %) für das Lernen verlieren.
 - **Zone IDs as categories** (the error, and what it means): Fehler (Notebook `notebooks/lab5_models.ipynb`, Zelle K1, alle
   3,657,774 train-Fahrten): `Categorical feature at index 0 is expected to have a cardinality <= 255 but actually has a
-  cardinality of 261.`
+  cardinality of 261.` Gradient Boosting nimmt höchstens 255 Kategorien an (jedes Feature wird in höchstens 255
+  Bins eingeteilt); train hat 261 Pickup-Zonen.
+
+**Findings (Step 1):**
+- **H1 schlechter als H0 (4.79 gegen 4.59 min), Hypothese 1 falsch:** Die Fahrten im Februar sind langsamer als im
+  Januar, wir haben eine Verschiebung der Datenverteilung (distribution shift). Dann ist eine größere Zahl besser, und das
+  macht der Mittelwert (H0, mittlerer Fehler −2.74 gegen −3.42 bei H1).
+- **Eine Quote beim Random Forest langsamer (34.76 gegen 1.02 bzw. 2.82 ms), Hypothese 3 falsch:** Die Bäume im Random
+  Forest sind größer (Modelldatei 71.0 MB gegen 0.4 bzw. 2.1 MB), und weil der Forest für jede Quote 2 Threads öffnet,
+  wird er langsamer.
+- **R4 (300 ms):** Alle Modelle antworten unter 300 ms; am schnellsten ist H0 mit 1.02 ms.
 
 ## Tuning
 
