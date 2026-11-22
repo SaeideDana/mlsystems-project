@@ -14,7 +14,10 @@ Modelle (MODELS unten; Einstellungen explizit, AGENTS.md "Model development"):
 - h1: HistGradientBoostingRegressor, absolute_error, ohne early stopping (labs/lab5.md, Step 1)
 
 Aufruf aus dem Projektordner (Notebook-Kernel vorher schließen; ein Fit braucht bis zu 3 GB):
-    uv run python src/train_model.py --model h1 --note "run H1: gradient boosting, absolute error"
+    Run1 : uv run python src/train_model.py --model rf --note "run A (Kosten): Random Forest, 13 Features" --features "$A"
+    Run 2: uv run python src/train_model.py --model h0 --note "run H0: gradient boosting, defaults" --features "$A"
+    Run 3: uv run python src/train_model.py --model h1 --note "run H1: gradient boosting, absolute error" --features "$A"
+    
 Run A hat die 13 Features aus Lab 4; mit 16 Features in lake.features.trips braucht es --features "$A" (siehe
 src/build_features.py).
 """
