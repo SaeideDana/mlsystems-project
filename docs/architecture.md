@@ -1150,3 +1150,36 @@ neue Spalte `median_speed_mph`), `sql/41_feature_rows.sql` (Tageszeit-Spanne und
 ## Abweichungen vom Design — Lab 4
 
 - Wetter: zusätzlich zu den drei Pflichtvariablen `rain` und `wind_speed_10m` (labs/lab4.md erlaubt mehr Variablen).
+
+## Lab 5 — Step 1: zweite Modellfamilie und Kosten
+
+Implementiert mit `src/train_model.py` (Modell-Voreinstellungen `rf`, `h0`, `h1`; benutzt Laden, Auswertung und
+`write_run_record()` aus `src/train_forest.py`); Versuch mit Zonen-IDs als Kategorie: `notebooks/lab5_models.ipynb`,
+Zelle K1. Diagramm: `src/figures_lab5.py`.
+
+![Lab 5: Feature-Tabelle, Trainings-Skript, Run-Tabellen, Kosten und Modelldateien](figures/lab5_models.svg)
+
+- **Model selection gegen eine Baseline:** dieselben 13 Features wie Run A (Lab 4), dieselben Splits und dieselbe
+  Auswertung je Slice (`sql/31_run_metrics.sql`) für Random Forest (`rf`, **bagging**), H0 und H1
+  (HistGradientBoosting, **boosting**). Vergleichsmaßstab bleibt die Regel (Run 2, 5.48 min) und Run A (4.61 min).
+- **Explizite Einstellungen (AGENTS.md):** `loss`, `early_stopping` und `random_state` stehen bei jedem
+  HistGradientBoosting-Modell im Code und im Run-Datensatz, auch bei H0 (`loss="squared_error", early_stopping="auto"`
+  = die Voreinstellungen). H1: `loss="absolute_error", early_stopping=False, max_iter=300, learning_rate=0.1,
+  max_leaf_nodes=63`. Merkmale als `float64`-Matrix; höchstens 2 Threads (`threadpool_limits`, auch für OpenMP).
+- **Kosten (R4) als Teil des Run-Datensatzes, experiment tracking:** `lake.ml.run_costs` (im selben Snapshot wie der Run):
+  Fit-Zeit, Spitzenspeicher des **ganzen Prozesses** (inkl. Laden von train und validation, gemessen mit
+  `getrusage`), Größe der Modelldatei (`joblib`, unkomprimiert, `data/models/run_<id>.joblib`, git-ignoriert) und die Zeit
+  für **eine** Quote: eine validation-Zeile 1,000-mal vorhersagen, Median und 95. Perzentil in ms (nach einem
+  Aufwärm-Aufruf, 2 Threads). Gemessen wird nur das Modell, nicht die ganze Quote (Laden der Features, Netz).
+- **Gespeicherte Modelle:** jede Modelldatei trägt die Run-ID; die Tests in Step 4 laden das Modell von dort, das
+  Deployment (Lab 6) ebenso. Rebuild aus dem Run-Datensatz (R5): Snapshot, git commit, Modell und Einstellungen stehen in
+  `lake.ml.runs`.
+- **Zonen-IDs als Kategorie (ein Versuch, kein Run):** `HistGradientBoostingRegressor(categorical_features=...)` mit
+  `pickup_location_id` scheitert: Kategorien dürfen höchstens `max_bins` = 255 verschiedene Werte haben, train hat 261
+  Pickup-Zonen (alle 3,657,774 train-Fahrten, Zelle K1).
+
+## Abweichungen vom Design — Lab 5
+
+- **Zonen-IDs:** `labs/lab5.md` sagt "Zone IDs go in as numbers (as in Lab 4)". In unserem Lab 4 gehen die Zonen-IDs
+  nicht ins Modell (docs/design/lab4.md, Entscheidung 7: nur über `zone_pair_median`). H0 und H1 benutzen deshalb genau
+  die 13 Features von Run A, ohne Zonen-IDs; der Versuch mit `categorical_features` läuft nur einmal im Notebook.

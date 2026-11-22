@@ -157,11 +157,17 @@ def write_run_record(con: duckdb.DuckDBPyConnection, author: str, record: dict) 
                 mae_validation_min DOUBLE
             )
         """)
+        con.execute("""
+            CREATE TABLE IF NOT EXISTS lake.ml.run_metrics (
+                run_id INTEGER, split VARCHAR, slice_type VARCHAR, slice VARCHAR,
+                n BIGINT, mae_min DOUBLE, mae_usd DOUBLE, mean_error_min DOUBLE
+            )
+        """)   # gleiches Schema wie in src/run_rule.py; nötig, wenn noch kein Regel-Run in dieser Lake liegt
         run_id = con.execute("SELECT COALESCE(MAX(run_id), 0) + 1 FROM lake.ml.runs").fetchone()[0]
         con.execute("CALL lake.set_commit_message(?, ?)",
                     [author, f"run {run_id}: {record['note']} (liest Snapshot {record['snapshot_id']})"])
         con.execute("INSERT INTO lake.ml.runs VALUES (?, now()::TIMESTAMP, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                    [run_id, record["note"], MODEL, record["settings"], record["features"],
+                    [run_id, record["note"], record.get("model", MODEL), record["settings"], record["features"],
                      record["snapshot_id"], record["git_commit"], record["git_dirty"],
                      record["split_definition"], record["data_definition"],
                      record["n_train"], record["n_validation"], record["n_fallback"], record["mae"]])
@@ -169,6 +175,8 @@ def write_run_record(con: duckdb.DuckDBPyConnection, author: str, record: dict) 
             INSERT INTO lake.ml.run_metrics
             SELECT ?, 'validation', slice_type, slice, n, mae_min, mae_usd, mean_error_min FROM run_metrics
         """, [run_id])
+        if record.get("after_insert"):   # z. B. Kosten eines Runs (src/train_model.py), im selben Snapshot
+            record["after_insert"](con, run_id)
         if record.get("importance"):
             con.execute("""
                 CREATE TABLE IF NOT EXISTS lake.ml.run_feature_importance (
