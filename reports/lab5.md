@@ -106,6 +106,15 @@ Wiederholung `lab5_hgb_tpe_rerun` (gleicher Seed 42): dieselben Wichtigkeiten.
 
 **Findings** (was the tuning worth it, compared with Lab 4's features and with the seed noise?):
 
+1. **Das Tuning hat sich nicht gelohnt:** H2 (4.7782) ist nicht besser als H0 (4.5946), und der Unterschied zu H1 (4.7856)
+   ist klein (0.0074 min, etwa das Doppelte des Seed-Rauschens). Ein besseres Feature hilft mehr (Lab 4: E2, −0.08 min).
+2. **Bester gegen zehntbesten Trial:** Der Abstand (0.0240 min) ist etwa 6.5-mal so groß wie das Seed-Rauschen
+   (0.0037 min); wir denken, dass es ein echter Unterschied ist.
+3. **Wiederholung der Study:** gleiche Ergebnisse, weil wir genau dieselben Bedingungen benutzt haben (TPE-Seed 42,
+   dasselbe Sample mit `REPEATABLE (42)`, `random_state=42`), und wir haben Zugriff auf alles, was wir für ein Audit
+   brauchen (R5).
+4. **Warum ist H2s validation-MAE optimistisch?** Weil das Tuning auf validation optimistisch ist.
+
 ## Learning curve
 
 | Training rows | 50,000 | 100,000 | 200,000 | 500,000 | 1,000,000 | 2,000,000 | all |
