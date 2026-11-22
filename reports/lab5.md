@@ -24,7 +24,10 @@ run A: [reports/lab4.md](lab4.md)
 | H1 | | | | |
 
 - **Loss** (what does each loss predict?):
-- **Early stopping** (which rows does it hold out by default, and why is that a problem?):
+- **Early stopping** (which rows does it hold out by default, and why is that a problem?): Mit `early_stopping="auto"`
+  (H0) hält scikit-learn zufällig 10 % der Trainingszeilen zurück (`validation_fraction=0.1`, bei mehr als 10,000 Zeilen).
+  Das ist ein Problem, weil die Zeiten nicht durcheinandergemischt werden sollten (zufällige 10 % aus dem Januar sind
+  Nachbarn der Trainingsfahrten), und weil wir einen Teil der Daten (10 %) für das Lernen verlieren.
 - **Zone IDs as categories** (the error, and what it means):
 
 ## Tuning
