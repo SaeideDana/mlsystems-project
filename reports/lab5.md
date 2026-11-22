@@ -6,6 +6,11 @@ run A: [reports/lab4.md](lab4.md)
 
 ## A second model family
 
+**Hypothesen vor den Runs (geschrieben vor dem Lauf):**
+1. H1 wird besser als H0, weil H1 den Median vorhersagt.
+2. H0 und H1 werden besser als Run A, weil die Fehler jedes Mal (mit jedem Baum) besser werden. Der Random Forest ist
+   bei einer Quote vielleicht schneller, weil er parallel arbeitet.
+
 | Run | Model, settings | Run ID | Validation MAE (min) | Signed error | Manhattan | Brooklyn | Queens | Bronx | Staten Island | Flex Fare / other |
 |---|---|---|---|---|---|---|---|---|---|---|
 | rule | zone-pair median | | | | | | | | | |
