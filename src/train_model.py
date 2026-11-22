@@ -12,6 +12,8 @@ Modelle (MODELS unten; Einstellungen explizit, AGENTS.md "Model development"):
 - rf: Random Forest mit den festen Einstellungen aus Lab 4 (= Run A)
 - h0: HistGradientBoostingRegressor mit den Voreinstellungen von scikit-learn (loss, early_stopping explizit = Default)
 - h1: HistGradientBoostingRegressor, absolute_error, ohne early stopping (labs/lab5.md, Step 1)
+- h2: HistGradientBoostingRegressor mit den Parametern des besten Trials einer Optuna-Study (--study-name, Step 2);
+  Study-Name steht in data_definition des Run-Datensatzes. --random-state N ändert nur den Seed (Seed-Rauschen).
 
 Aufruf aus dem Projektordner (Notebook-Kernel vorher schließen; ein Fit braucht bis zu 3 GB):
     Run1 : uv run python src/train_model.py --model rf --note "run A (Kosten): Random Forest, 13 Features" --features "$A"
@@ -44,6 +46,13 @@ MODEL_DIR = Path("data/models")
 N_QUOTES = 1000
 THREADS = 2   # AGENTS.md: höchstens 2 Jobs/Threads (gilt auch für OpenMP in HistGradientBoosting)
 
+# Die 13 Features von Run A (Lab 4); dieselbe Liste wie "$A" in src/build_features.py
+RUN_A_FEATURES = ["hour_of_day", "day_of_week", "is_rush_hour", "is_federal_holiday", "is_school_break",
+                  "zone_pair_median", "trip_distance", "is_flex_fare", "forecast_temperature_2m",
+                  "forecast_precipitation", "forecast_rain", "forecast_snowfall", "forecast_wind_speed_10m"]
+STUDY_STORAGE = "sqlite:///data/optuna/lab5.sqlite"   # dieselbe Datei wie in src/tune_hgb.py
+H2_FIXED = {"loss": "absolute_error", "early_stopping": False, "random_state": 42}   # wie beim Tuning
+
 MODELS = {
     "rf": (RandomForestRegressor, FOREST_SETTINGS),
     "h0": (HistGradientBoostingRegressor, {"loss": "squared_error", "early_stopping": "auto", "random_state": 42}),
@@ -55,8 +64,13 @@ MODELS = {
 def parse_args() -> argparse.Namespace:
     """Parse the model, the run note, the feature table and an optional feature subset."""
     parser = argparse.ArgumentParser(description="Train one model of a fixed list, measure its cost, record the run.")
-    parser.add_argument("--model", required=True, choices=sorted(MODELS), help="Model preset (see MODELS)")
+    parser.add_argument("--model", required=True, choices=sorted(MODELS) + ["h2"],
+                        help="Model preset (see MODELS); h2 = best parameters of --study-name")
     parser.add_argument("--note", required=True, help="Why this run, e.g. 'run H1: gradient boosting, absolute error'")
+    parser.add_argument("--study-name", default=None,
+                        help="Only for --model h2: Optuna study whose best parameters are refitted on all of train")
+    parser.add_argument("--random-state", type=int, default=None,
+                        help="Override random_state (e.g. 0 for the seed-noise check of H2)")
     parser.add_argument("--table", default=DEFAULT_TABLE, help=f"Feature table in the lake. Default: {DEFAULT_TABLE}")
     parser.add_argument("--features", default=None,
                         help="Comma-separated feature columns. Default: all feature columns of the table")
@@ -68,6 +82,29 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--allow-dirty", action="store_true",
                         help="Allow a run with uncommitted code (recorded as git_dirty = true). Not for report runs.")
     return parser.parse_args()
+
+
+def best_params_from_study(study_name: str) -> dict:
+    """The best trial's parameters of an Optuna study (data/optuna/lab5.sqlite), plus the fixed settings."""
+    import optuna   # nur für H2 nötig
+    study = optuna.load_study(study_name=study_name, storage=STUDY_STORAGE)
+    return {**H2_FIXED, **study.best_trial.params}
+
+
+def model_and_settings(args: argparse.Namespace) -> tuple[type, dict, str]:
+    """Model class, explicit settings and where they come from (preset, or the best trial of a study for h2)."""
+    if args.model == "h2":
+        if not args.study_name:
+            raise SystemExit("--model h2 braucht --study-name (die Optuna-Study aus src/tune_hgb.py)")
+        settings, origin = best_params_from_study(args.study_name), f"bester Trial der Study {args.study_name}"
+        model_class = HistGradientBoostingRegressor
+    else:
+        model_class, settings = MODELS[args.model]
+        settings, origin = dict(settings), f"Voreinstellung {args.model}"
+    if args.random_state is not None:
+        settings["random_state"] = args.random_state
+        origin += f", random_state={args.random_state}"
+    return model_class, settings, origin
 
 
 def as_matrix64(data: dict[str, np.ndarray], features: list[str]) -> np.ndarray:
@@ -126,14 +163,14 @@ def main() -> None:
     if git_dirty and not args.allow_dirty:
         raise SystemExit("Uncommitted changes: commit the code first, so the run can name its exact code (git_commit).")
     author = args.author or git("config", "user.name") or "unknown"
-    model_class, settings = MODELS[args.model]
+    model_class, settings, origin = model_and_settings(args)
 
     con = connect(args.lake_dir)
     try:
         version = con.execute("SELECT id FROM lake.current_snapshot()").fetchone()[0]   # 1. Snapshot zuerst
         features = choose_features(con, args.table, version, args.features)
         print(f"Run liest {args.table} in Snapshot {version}, Code {git_commit[:7]}{' (dirty)' if git_dirty else ''}")
-        print(f"Modell {model_class.__name__} {settings}")
+        print(f"Modell {model_class.__name__} {settings} ({origin})")
         print(f"{len(features)} Features: {', '.join(features)}")
 
         train = load_split(con, args.table, version, "train", features + [LABEL], args.dev_sample)
@@ -164,7 +201,8 @@ def main() -> None:
                 "quote_p95_ms": quote_p95}
         del model
 
-        data_definition = f"{args.table} AT VERSION {version}: fit auf train, Auswertung auf validation"
+        data_definition = (f"{args.table} AT VERSION {version}: fit auf train, Auswertung auf validation; "
+                           f"Einstellungen: {origin}")
         if args.dev_sample:
             data_definition += f"; DEV: train als reservoir({args.dev_sample} ROWS) REPEATABLE (42)"
         run_id = write_run_record(con, author, {                                          # 4. Run-Datensatz

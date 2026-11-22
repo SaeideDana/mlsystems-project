@@ -1178,6 +1178,28 @@ Zelle K1. Diagramm: `src/figures_lab5.py`.
   `pickup_location_id` scheitert: Kategorien dürfen höchstens `max_bins` = 255 verschiedene Werte haben, train hat 261
   Pickup-Zonen (alle 3,657,774 train-Fahrten, Zelle K1).
 
+## Lab 5 — Step 2: Tuning mit Optuna
+
+Implementiert mit `src/tune_hgb.py` (Study, Trials, Aufzeichnung) und `src/train_model.py --model h2 --study-name <study>`
+(Refit des besten Trials auf ganz Januar; `--random-state 0` für das Seed-Rauschen). Suchraum: `docs/design/lab5.md`.
+Diagramm oben (`ml.tuning_trials`, `data/optuna/lab5.sqlite`).
+
+- **Hyperparameter tuning auf validation:** `TPESampler(seed=42)`, 30 Trials, einer nach dem anderen (`n_jobs=1`,
+  das Modell mit höchstens 2 Threads). Jeder Trial wird auf einem **Sample** von 300,000 train-Fahrten gefittet
+  (`USING SAMPLE reservoir(300000 ROWS) REPEATABLE (42)`, einmal geladen) und auf **allen** validation-Fahrten bewertet.
+  Fest: `loss="absolute_error"`, `early_stopping=False`, `random_state=42`. test wird nicht gelesen.
+- **Validation ist danach "verbraucht":** der beste Trial wurde wegen seiner validation-MAE ausgewählt, seine MAE (und die
+  von H2) ist darum optimistisch. Ehrlich misst erst der test-Split, einmal, im Deployment-Lab (**model selection**).
+- **Experiment tracking und data lineage:** die Study liegt in SQLite (`data/optuna/lab5.sqlite`, git-ignoriert, ein Neustart
+  setzt sie fort: `load_if_exists=True`, bis 30 Trials fertig sind); zusätzlich schreibt jeder fertige Trial sofort eine
+  Zeile in `lake.ml.tuning_trials` (eigene Transaktion mit Commit-Message): Study, Trial-Nummer, Sampler, gelesener
+  Snapshot, git commit, Feature-Liste, Sample-Definition, feste Einstellungen, Parameter, MAE, Fit-Zeit.
+- **H2 und Seed-Rauschen:** `--model h2` liest den besten Trial der Study (`best_params_from_study()`) und fittet ihn auf
+  allen 3,657,774 train-Fahrten; Run-Datensatz mit allen Parametern, die Study steht in `data_definition`. Derselbe Refit
+  mit `--random-state 0` zeigt, wie viel der MAE nur am Zufall hängt (Vergleich mit dem Abstand der besten Trials).
+- **Wiederholbarkeit:** eine zweite Study mit demselben Seed (`--study-name lab5_hgb_tpe_rerun`) zeigt, ob dieselbe
+  Suche dieselben Trials und denselben Bestwert liefert.
+
 ## Abweichungen vom Design — Lab 5
 
 - **Zonen-IDs:** `labs/lab5.md` sagt "Zone IDs go in as numbers (as in Lab 4)". In unserem Lab 4 gehen die Zonen-IDs
