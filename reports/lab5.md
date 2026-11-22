@@ -61,7 +61,28 @@ Im Lab-Container (2 CPUs).
 
 | Run | Run ID | Validation MAE (best trial, 300k rows) | Validation MAE (refit, all of January) | Gain vs. H1 | Gain vs. A | Seed noise |
 |---|---|---|---|---|---|---|
-| H2 (tuned) | | | | | | |
+| H2 (tuned) | 14 (seed 0: 15) | *(offen: aus der Study)* | 4.7782 | −0.0074 (H1 4.7856) | +0.1677 (A 4.6105; H2 schlechter) | 0.0037 (seed 42: 4.7782, seed 0: 4.7819) |
+
+H2 = bester Trial der Study `lab5_hgb_tpe`, neu gefittet auf allen 3,657,774 train-Fahrten
+(`src/train_model.py --model h2 --study-name lab5_hgb_tpe --features "$A"`), validation 1,801,028 Fahrten.
+
+| Slice | H0 | H1 | H2 (seed 42, Run 14) | H2 (seed 0, Run 15) |
+|---|---:|---:|---:|---:|
+| alle Validation-Fahrten | 4.59 | 4.79 | 4.78 | 4.78 |
+| Manhattan | 4.13 | 4.28 | 4.27 | 4.28 |
+| Brooklyn | 7.41 | 7.74 | 7.71 | 7.74 |
+| Queens | 7.27 | 7.83 | 7.85 | 7.80 |
+| Bronx | 9.60 | 9.91 | 9.94 | 9.88 |
+| Staten Island (201) | 7.38 | 7.29 | 7.23 | 7.22 |
+| yellow / green | 4.60 / 4.46 | 4.79 / 4.59 | 4.78 / 4.57 | 4.78 / 4.59 |
+| Flex Fare / übrige | 4.25 / 4.76 | 4.32 / 5.01 | 4.31 / 5.00 | 4.31 / 5.00 |
+| mittlerer Fehler (alle) | −2.74 | −3.42 | −3.37 | −3.40 |
+
+Kosten H2 (Run 14): fit 120.8 s, Spitzenspeicher 2,092 MB, Modelldatei 1.9 MB, eine Quote 5.36 ms (Median von 1,000).
+
+Parameter-Wichtigkeiten (`optuna.importance.get_param_importances`, Study `lab5_hgb_tpe`): `max_iter` 0.283,
+`learning_rate` 0.220, `max_leaf_nodes` 0.179, `l2_regularization` 0.134, `max_features` 0.114, `min_samples_leaf` 0.070.
+Wiederholung `lab5_hgb_tpe_rerun` (gleicher Seed 42): dieselben Wichtigkeiten.
 
 - **Your expectation for the test split** (higher or lower than H2's validation MAE, and why):
 
