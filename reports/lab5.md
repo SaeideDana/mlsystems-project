@@ -54,14 +54,32 @@ Im Lab-Container (2 CPUs).
 
 ## Tuning
 
-- Search space (or link to `docs/design/lab5.md`), budget, sample size, sampler and seed:
-- Best trial (number, parameters, validation MAE):
-- Parameter importances:
-- Rerun of the same study (same result?):
+- Search space (or link to `docs/design/lab5.md`), budget, sample size, sampler and seed: Suchraum in
+  [docs/design/lab5.md](../docs/design/lab5.md); 30 Trials, einer nach dem anderen; 300,000 train-Fahrten je Trial
+  (`reservoir(300000 ROWS) REPEATABLE (42)`), bewertet auf allen 1,801,028 validation-Fahrten; `TPESampler(seed=42)`;
+  fest `loss="absolute_error"`, `early_stopping=False`, `random_state=42`. Script: `src/tune_hgb.py`.
+- Best trial (number, parameters, validation MAE): Trial 22, MAE 4.7707 min (auf 300,000 train-Fahrten gefittet);
+  `learning_rate` 0.1135, `max_iter` 574, `max_leaf_nodes` 29, `min_samples_leaf` 126, `l2_regularization` 0.00625,
+  `max_features` 0.706.
+- Parameter importances: `max_iter` 0.283, `learning_rate` 0.220, `max_leaf_nodes` 0.179, `l2_regularization` 0.134,
+  `max_features` 0.114, `min_samples_leaf` 0.070.
+- Rerun of the same study (same result?): Study `lab5_hgb_tpe_rerun` mit demselben Seed: dieselben zehn besten Trials mit
+  denselben MAE (bester: Trial 22, 4.7707), dieselben Parameter, dieselben Wichtigkeiten; nur die Fit-Zeiten weichen um
+  bis zu 1 s ab.
 
 | Run | Run ID | Validation MAE (best trial, 300k rows) | Validation MAE (refit, all of January) | Gain vs. H1 | Gain vs. A | Seed noise |
 |---|---|---|---|---|---|---|
-| H2 (tuned) | 14 (seed 0: 15) | *(offen: aus der Study)* | 4.7782 | −0.0074 (H1 4.7856) | +0.1677 (A 4.6105; H2 schlechter) | 0.0037 (seed 42: 4.7782, seed 0: 4.7819) |
+| H2 (tuned) | 14 (seed 0: 15) | 4.7707 (Trial 22) | 4.7782 | −0.0074 (H1 4.7856) | +0.1677 (A 4.6105; H2 schlechter) | 0.0037 (seed 42: 4.7782, seed 0: 4.7819) |
+
+Die zehn besten Trials (Study `lab5_hgb_tpe`, aus `lake.ml.tuning_trials`; die Wiederholung hat dieselben Zahlen):
+
+| Rang | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Trial | 22 | 19 | 16 | 18 | 15 | 24 | 23 | 9 | 20 | 28 |
+| MAE (min) | 4.7707 | 4.7835 | 4.7842 | 4.7864 | 4.7874 | 4.7885 | 4.7892 | 4.7901 | 4.7927 | 4.7947 |
+| Fit (s) | 14 | 10 | 13 | 12 | 15 | 14 | 14 | 12 | 10 | 11 |
+
+Abstand bester zu zehntbestem Trial: 0.0240 min; Seed-Rauschen von H2 (random_state 42 gegen 0): 0.0037 min.
 
 H2 = bester Trial der Study `lab5_hgb_tpe`, neu gefittet auf allen 3,657,774 train-Fahrten
 (`src/train_model.py --model h2 --study-name lab5_hgb_tpe --features "$A"`), validation 1,801,028 Fahrten.
