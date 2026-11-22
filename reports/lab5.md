@@ -13,22 +13,34 @@ run A: [reports/lab4.md](lab4.md)
 
 | Run | Model, settings | Run ID | Validation MAE (min) | Signed error | Manhattan | Brooklyn | Queens | Bronx | Staten Island | Flex Fare / other |
 |---|---|---|---|---|---|---|---|---|---|---|
-| rule | zone-pair median | | | | | | | | | |
-| A | random forest (Lab 4) | | | | | | | | | |
-| H0 | gradient boosting, defaults | | | | | | | | | |
-| H1 | gradient boosting, absolute error | | | | | | | | | |
+| rule | zone-pair median (Lab 3, Run 2) | 2 | 5.48 | −2.83 | 4.80 | 8.81 | 9.82 | 12.52 | 13.93 | 5.01 / 5.70 |
+| A | random forest (Lab 4), 13 Features | 11 (= Run 3/4 aus Lab 4) | 4.61 | −2.77 | 4.15 | 7.36 | 7.25 | 9.68 | 7.24 | 4.25 / 4.78 |
+| H0 | gradient boosting, defaults (`loss="squared_error"`, `early_stopping="auto"`) | 12 | **4.59** | −2.74 | 4.13 | 7.41 | 7.27 | 9.60 | 7.38 | 4.25 / 4.76 |
+| H1 | gradient boosting, absolute error (`max_iter=300`, `learning_rate=0.1`, `max_leaf_nodes=63`, kein early stopping) | 13 | 4.79 | −3.42 | 4.28 | 7.74 | 7.83 | 9.91 | 7.29 | 4.32 / 5.01 |
 
 | Model | Fit time (s) | Peak memory (MB) | Model file (MB) | One quote, median of 1,000 (ms) |
 |---|---|---|---|---|
-| random forest (A) | | | | |
-| H1 | | | | |
+| random forest (A, Run 11) | 44.3 | 2,176 | 71.0 | 34.76 (95. Perzentil 35.82) |
+| H1 (Run 13) | 73.7 | 2,113 | 2.1 | 2.82 (95. Perzentil 2.89) |
+| *H0 (Run 12), zum Vergleich* | 21.0 | 2,106 | 0.4 | 1.02 (95. Perzentil 1.04) |
+
+Runs mit `uv run python src/train_model.py --model rf|h0|h1 --features "$A"` (die 13 Features von Run A), alle auf
+denselben 1,801,028 validation-Fahrten; Signed error = mittlerer Fehler (Vorhersage − Ist, negativ = zu kurz).
+Snapshot der Feature-Tabelle: 16 (die 13 Spalten wie in Lab 4). Run A ist hier neu gelaufen (Run 11), um die Kosten zu
+messen: gleiche MAE (4.61) wie Run 3/4 in Lab 4.
+
+Kosten aus `lake.ml.run_costs`: Spitzenspeicher = ganzer Prozess (inkl. Laden von train und validation); Modelldatei =
+`joblib`, unkomprimiert; eine Quote = eine validation-Zeile, 1,000-mal vorhergesagt (nur das Modell, 2 Threads).
+Im Lab-Container (2 CPUs).
 
 - **Loss** (what does each loss predict?):
 - **Early stopping** (which rows does it hold out by default, and why is that a problem?): Mit `early_stopping="auto"`
   (H0) hält scikit-learn zufällig 10 % der Trainingszeilen zurück (`validation_fraction=0.1`, bei mehr als 10,000 Zeilen).
   Das ist ein Problem, weil die Zeiten nicht durcheinandergemischt werden sollten (zufällige 10 % aus dem Januar sind
   Nachbarn der Trainingsfahrten), und weil wir einen Teil der Daten (10 %) für das Lernen verlieren.
-- **Zone IDs as categories** (the error, and what it means):
+- **Zone IDs as categories** (the error, and what it means): Fehler (Notebook `notebooks/lab5_models.ipynb`, Zelle K1, alle
+  3,657,774 train-Fahrten): `Categorical feature at index 0 is expected to have a cardinality <= 255 but actually has a
+  cardinality of 261.`
 
 ## Tuning
 
