@@ -22,6 +22,9 @@ Aufruf aus dem Projektordner (Notebook-Kernel vorher schließen; ein Fit braucht
     
 Run A hat die 13 Features aus Lab 4; mit 16 Features in lake.features.trips braucht es --features "$A" (siehe
 src/build_features.py).
+
+Run H2: uv run python src/train_model.py --model h2 --study-name lab5_hgb_tpe --note "run H2: bester Trial aus lab5_hgb_tpe, ganzer Januar" --features "$A"
+Run H2, mit random_state=0: uv run python src/train_model.py --model h2 --study-name lab5_hgb_tpe --random-state 0 --note "run H2 seed 0: Seed-Rauschen" --features "$A"
 """
 import argparse
 import os
