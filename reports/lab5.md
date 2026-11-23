@@ -149,9 +149,9 @@ nur wenig schlechter. (3) Der Taxi-Typ ändert die Quote nicht, weil `service_ty
 
 | Test | Measured effect | Passes? |
 |---|---|---|
-| +1 mile of `trip_distance` | H2 (Run 14): kürzer bei 13.10 % der Fahrten | **nein** (erlaubt ≤ 5 %) |
-| ±10 % noise on `trip_distance` | | |
-| taxi type swapped | | |
+| +1 mile of `trip_distance` | H2 (Run 14): Quote im Mittel +2.643 min, Median +2.528 min; kürzer bei 13.10 % der Fahrten; kürzeste Änderung −14.808 min | **nein** (erlaubt ≤ 5 %) |
+| ±10 % noise on `trip_distance` | H2: MAE 4.7844 → 4.7938 min (+0.0094); erlaubt < 0.1398 (= (5.4774 − 4.7782) / 5) | ja |
+| taxi type swapped | H2: 0.000 min für jede Fahrt (`service_type` ist kein Feature); MAE je Taxi-Typ auf dem Ausschnitt: yellow 17,833 Fahrten 4.777 min (mittlerer Fehler −3.379), green 178 Fahrten 5.488 min (−3.201) | (nur berichtet) |
 | if a test failed: the fix you tried (e.g. `monotonic_cst`) and its MAE | H2m (Run 16, H2 + `monotonic_cst` +1 für `trip_distance`): MAE 4.8261 statt 4.7782 (+0.0479 min); +1 Meile: im Mittel +2.793 min, Median +2.501 min, kürzer bei 3.02 % der Fahrten, kürzeste Änderung −8.051 min; Rauschen ±10 %: MAE 4.8298 → 4.8382 (+0.0084, erlaubt < 0.1302); Taxi-Typ: 0.000 min | ja (alle 3 Tests bestanden) |
 
 Tests: `uv run pytest tests/test_behaviour.py -s -v` auf 18,011 validation-Fahrten (`trip_id % 100 = 0`, Feature-Tabelle
@@ -162,6 +162,13 @@ H2m auf dem 1 %-Ausschnitt je Taxi-Typ: yellow 17,833 Fahrten, MAE 4.824, mittle
 MAE 5.454, mittlerer Fehler −3.412 min.
 
 **Finding** (is the taxi-type effect fair?):
+1. **Directional (H2 fällt durch, 13.10 %):** weil wir das Modell nicht gezwungen haben, dass eine größere Distanz eine
+   längere Fahrt bedeutet.
+2. **`monotonic_cst` (H2m):** H2m (MAE 4.8261) ist immer noch nicht besser als H0 (4.5946) und hat eine größere MAE als H2
+   ohne Bedingung (4.7782), ist also nicht genauer. Das Rauschen kostet mit Bedingung nur 0.0084 min (Grenze < 0.13),
+   also sehr wenig.
+3. **Taxi-Typ:** *(offen, siehe Hinweis im Gespräch)*
+
 
 ## Recommendation (Step 5)
 
