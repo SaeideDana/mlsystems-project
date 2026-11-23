@@ -149,10 +149,17 @@ nur wenig schlechter. (3) Der Taxi-Typ ändert die Quote nicht, weil `service_ty
 
 | Test | Measured effect | Passes? |
 |---|---|---|
-| +1 mile of `trip_distance` | | |
+| +1 mile of `trip_distance` | H2 (Run 14): kürzer bei 13.10 % der Fahrten | **nein** (erlaubt ≤ 5 %) |
 | ±10 % noise on `trip_distance` | | |
 | taxi type swapped | | |
-| if a test failed: the fix you tried (e.g. `monotonic_cst`) and its MAE | | |
+| if a test failed: the fix you tried (e.g. `monotonic_cst`) and its MAE | H2m (Run 16, H2 + `monotonic_cst` +1 für `trip_distance`): MAE 4.8261 statt 4.7782 (+0.0479 min); +1 Meile: im Mittel +2.793 min, Median +2.501 min, kürzer bei 3.02 % der Fahrten, kürzeste Änderung −8.051 min; Rauschen ±10 %: MAE 4.8298 → 4.8382 (+0.0084, erlaubt < 0.1302); Taxi-Typ: 0.000 min | ja (alle 3 Tests bestanden) |
+
+Tests: `uv run pytest tests/test_behaviour.py -s -v` auf 18,011 validation-Fahrten (`trip_id % 100 = 0`, Feature-Tabelle
+mit `trip_id`); H2m mit `LAB5_MODEL_RUN=16`. Run H2m (`src/train_model.py --model h2 --study-name lab5_hgb_tpe --monotonic
+trip_distance`) auf allen validation-Fahrten: MAE 4.83 min; Manhattan 4.31, Brooklyn 7.98, Queens 7.82, Bronx 9.99,
+Staten Island 7.43 (201 Fahrten), yellow 4.83 / green 4.66, Flex Fare 4.36 / übrige 5.05, mittlerer Fehler −3.41 min.
+H2m auf dem 1 %-Ausschnitt je Taxi-Typ: yellow 17,833 Fahrten, MAE 4.824, mittlerer Fehler −3.403 min; green 178 Fahrten,
+MAE 5.454, mittlerer Fehler −3.412 min.
 
 **Finding** (is the taxi-type effect fair?):
 
