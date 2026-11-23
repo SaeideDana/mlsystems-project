@@ -122,7 +122,15 @@ Wiederholung `lab5_hgb_tpe_rerun` (gleicher Seed 42): dieselben Wichtigkeiten.
 
 | Training rows | 50,000 | 100,000 | 200,000 | 500,000 | 1,000,000 | 2,000,000 | all |
 |---|---|---|---|---|---|---|---|
-| Validation MAE | | | | | | | |
+| Validation MAE | 4.8601 | 4.8458 | 4.8221 | 4.7956 | **4.7656** | 4.7908 | 4.7782 |
+| Fit (s) | 4 | 5 | 11 | 20 | 35 | 68 | 122 |
+
+Learning curve: `uv run python src/learning_curve.py --study-name lab5_hgb_tpe` (Snapshot 84, Code `fea6736`):
+H2-Einstellungen (bester Trial 22), gefittet auf `reservoir(n ROWS) REPEATABLE (42)` aus train (letzter Punkt: alle
+3,657,774 Fahrten), bewertet auf allen 1,801,028 validation-Fahrten; alle Punkte in `lake.ml.learning_curve`.
+Die validation-MAE ist optimistisch (Einstellungen auf validation gewählt).
+
+*Hypothese (abgegeben, als das Ergebnis schon lief):* Kurve B (flach): bessere Features helfen mehr.
 
 **Finding** (more data or better features?):
 
