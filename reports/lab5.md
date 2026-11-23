@@ -102,7 +102,9 @@ Parameter-Wichtigkeiten (`optuna.importance.get_param_importances`, Study `lab5_
 `learning_rate` 0.220, `max_leaf_nodes` 0.179, `l2_regularization` 0.134, `max_features` 0.114, `min_samples_leaf` 0.070.
 Wiederholung `lab5_hgb_tpe_rerun` (gleicher Seed 42): dieselben Wichtigkeiten.
 
-- **Your expectation for the test split** (higher or lower than H2's validation MAE, and why):
+- **Your expectation for the test split** (higher or lower than H2's validation MAE, and why): Höher: Der test-Split
+  sind neue Daten. Im test-Zeitraum gibt es Schnee und Feiertage, in validation nicht, also hat das Modell das nicht
+  gelernt. Und train ist weiterhin der Januar, der schneller war als der Februar. (Auch in docs/design/lab5.md.)
 
 **Findings** (was the tuning worth it, compared with Lab 4's features and with the seed noise?):
 
@@ -113,7 +115,8 @@ Wiederholung `lab5_hgb_tpe_rerun` (gleicher Seed 42): dieselben Wichtigkeiten.
 3. **Wiederholung der Study:** gleiche Ergebnisse, weil wir genau dieselben Bedingungen benutzt haben (TPE-Seed 42,
    dasselbe Sample mit `REPEATABLE (42)`, `random_state=42`), und wir haben Zugriff auf alles, was wir für ein Audit
    brauchen (R5).
-4. **Warum ist H2s validation-MAE optimistisch?** Weil das Tuning auf validation optimistisch ist.
+4. **Warum ist H2s validation-MAE optimistisch?** Das Tuning kann eine gute Kombination auswählen, aber das beweist nicht,
+   dass diese Kombination auch auf neuen Daten gut ist, weil auch Zufall (Glück auf dem 1.–14. Februar) darin stecken kann.
 
 ## Learning curve
 

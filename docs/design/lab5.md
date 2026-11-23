@@ -25,7 +25,12 @@ Fest: `loss="absolute_error"`, `early_stopping=False`, `random_state=42` (AGENTS
 
 ### Erwartung für den test-Split
 
-*(noch offen: vor dem Öffnen des test-Splits in Lab 6 aufschreiben)*
+Aufgeschrieben in Lab 5, vor dem Öffnen des test-Splits (Lab 6 prüft sie). H2s validation-MAE: 4.7782 min.
+
+- **Erwartung:** Die test-MAE von H2 wird **höher** als 4.7782 min.
+- **Begründung:** Der test-Split sind neue Daten; das Tuning hat eine Kombination ausgewählt, die auf validation gut war,
+  auch durch Zufall. Im test-Zeitraum (15.–28. Februar) gibt es Schnee und Feiertage, in validation nicht, also hat das
+  Modell das nicht gelernt. Und train ist weiterhin der Januar, der schneller war als der Februar.
 
 ## Empfehlung (Step 5)
 
