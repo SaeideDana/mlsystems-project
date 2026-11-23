@@ -80,7 +80,7 @@ def parse_args() -> argparse.Namespace:
                         help="Override random_state (e.g. 0 for the seed-noise check of H2)")
     parser.add_argument("--table", default=DEFAULT_TABLE, help=f"Feature table in the lake. Default: {DEFAULT_TABLE}")
     parser.add_argument("--features", default=None,
-                        help="Comma-separated feature columns. Default: all feature columns of the table")
+                        help="Comma-separated feature columns. Default: the 13 features of run A (RUN_A_FEATURES)")
     parser.add_argument("--dev-sample", type=int, default=None,
                         help="Train on a reservoir sample of N train rows (development only, not for the report)")
     parser.add_argument("--author", default=None, help="Author of the lake snapshot. Default: git config user.name")
@@ -175,7 +175,8 @@ def main() -> None:
     con = connect(args.lake_dir)
     try:
         version = con.execute("SELECT id FROM lake.current_snapshot()").fetchone()[0]   # 1. Snapshot zuerst
-        features = choose_features(con, args.table, version, args.features)
+        features = choose_features(con, args.table, version,
+                                   args.features if args.features is not None else ",".join(RUN_A_FEATURES))
         if args.monotonic:                                                               # Step 4: monotone Features
             if model_class is not HistGradientBoostingRegressor:
                 raise SystemExit("--monotonic gibt es nur für HistGradientBoosting (h0, h1, h2)")

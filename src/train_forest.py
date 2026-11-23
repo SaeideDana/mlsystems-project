@@ -86,6 +86,8 @@ def choose_features(con: duckdb.DuckDBPyConnection, table: str, version: int, re
     if requested is None:
         return available
     features = [c.strip() for c in requested.split(",") if c.strip()]
+    if not features:
+        raise SystemExit("--features ist leer (ist die Shell-Variable $A gesetzt? Siehe src/build_features.py)")
     unknown = [c for c in features if c not in available]
     if unknown:
         raise SystemExit(f"Keine Feature-Spalten von {table}: {unknown}")

@@ -144,6 +144,9 @@ Die validation-MAE ist optimistisch (Einstellungen auf validation gewählt).
 
 ## Behavioural tests (Step 4)
 
+**Hypothesen vor den Tests:** (1) Der directional-Test schlägt fehl. (2) Das Rauschen auf `trip_distance` macht die MAE
+nur wenig schlechter. (3) Der Taxi-Typ ändert die Quote nicht, weil `service_type` kein Feature des Modells ist.
+
 | Test | Measured effect | Passes? |
 |---|---|---|
 | +1 mile of `trip_distance` | | |
