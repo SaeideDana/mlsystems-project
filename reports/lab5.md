@@ -167,7 +167,8 @@ MAE 5.454, mittlerer Fehler −3.412 min.
 2. **`monotonic_cst` (H2m):** H2m (MAE 4.8261) ist immer noch nicht besser als H0 (4.5946) und hat eine größere MAE als H2
    ohne Bedingung (4.7782), ist also nicht genauer. Das Rauschen kostet mit Bedingung nur 0.0084 min (Grenze < 0.13),
    also sehr wenig.
-3. **Taxi-Typ:** *(offen, siehe Hinweis im Gespräch)*
+3. **Taxi-Typ (R3):** Ja, das ist fair, weil der mittlere Fehler bei beiden fast gleich ist (yellow −3.379, green −3.201 min
+   auf dem 1 %-Ausschnitt): keine Gruppe wird systematisch mehr oder weniger zu kurz geschätzt.
 
 
 ## Recommendation (Step 5)
