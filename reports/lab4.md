@@ -4,7 +4,7 @@ Numbers, tables and queries may be transferred by the agent (ask it to). Finding
 Instructions: [labs/lab4.md](../labs/lab4.md) · your feature table: [docs/design/lab4.md](../docs/design/lab4.md) ·
 splits and run 1: [reports/lab3.md](lab3.md)
 
-## New data
+## New data (Step 1)
 
 - **December as history:** rows loaded, rows per split before and after (and how many trips joined train):
   - *Hypothese (vor dem Laden):* train wird größer, weil in den Dezember-Dateien auch einige Fahrten mit Pickup im Januar liegen.
@@ -109,7 +109,7 @@ Gitterpunkt laut API (angefragt: 40.7812, −73.9665):
   Und weil wir die Fahrtdaten als Parquet bekommen (schon als Tabelle), ist es besser, das Wetter in dieselbe Form zu
   bringen wie unsere Fahrtdaten. Die Original-Antwort in `data/raw/weather/` bleibt unverändert, für ein Audit.
 
-## Feature table
+## Feature table (Step 2)
 
 | Split | Rows in `clean.trips_model` | Rows in the feature table |
 |---|---|---|
@@ -156,7 +156,7 @@ Gebaut mit `uv run python src/build_features.py --commit-message "build features
   - Flex Fare: `is_flex_fare` (nur das Flag) ist ein Feature, weil wir mit Flex Fare arbeiten wollen.
   - Zonen-IDs: nur über `zone_pair_median`, weil One-hot nicht möglich ist und die Zonennummer ein Name ist, kein Wert.
 
-## Runs
+## Runs (Step 3 und Step 4)
 
 **Hypothesen vor Run A (Step 3, geschrieben vor dem Lauf):**
 1. Der Random Forest wird sicher besser als die Regel (Run 2, 5.48 min), vielleicht um etwa 1 Minute.
@@ -279,7 +279,7 @@ Test-Lake auf dem Mac, alle übrigen Zahlen dort identisch (4.64).
 - **Welchen Leak hätten wir ohne Run A daneben nicht bemerkt?** Run C, weil 4.18 min vernünftig aussieht und nicht
   auffällig ist.
 
-## Features of your own
+## Features of your own (Step 5)
 
 | Run | Feature (built from) | Why it should help | Run ID | Validation MAE (min) | Gain vs. A | Slice that gains most |
 |---|---|---|---|---|---|---|
@@ -321,7 +321,7 @@ nichts übrig (−0.01).*
    (9.68 → 9.16). Insgesamt bleibt fast nichts übrig, weil Queens schlechter wird (7.25 → 7.65).
 4. **Für QuoteCab behalten wir E2** (`zone_pair_median_speed`).
 
-## What validation can judge
+## What validation can judge (Step 6)
 
 | | train | validation | test |
 |---|---|---|---|

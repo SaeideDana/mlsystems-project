@@ -4,7 +4,7 @@ Numbers, tables and queries may be transferred by the agent (ask it to). Finding
 Instructions: [labs/lab5.md](../labs/lab5.md) · your design: [docs/design/lab5.md](../docs/design/lab5.md) ·
 run A: [reports/lab4.md](lab4.md)
 
-## A second model family
+## A second model family (Step 1)
 
 **Hypothesen vor den Runs (geschrieben vor dem Lauf):**
 1. H1 wird besser als H0, weil H1 den Median vorhersagt.
@@ -52,7 +52,7 @@ Im Lab-Container (2 CPUs).
   wird er langsamer.
 - **R4 (300 ms):** Alle Modelle antworten unter 300 ms; am schnellsten ist H0 mit 1.02 ms.
 
-## Tuning
+## Tuning (Step 2)
 
 - Search space (or link to `docs/design/lab5.md`), budget, sample size, sampler and seed: Suchraum in
   [docs/design/lab5.md](../docs/design/lab5.md); 30 Trials, einer nach dem anderen; 300,000 train-Fahrten je Trial
@@ -118,7 +118,7 @@ Wiederholung `lab5_hgb_tpe_rerun` (gleicher Seed 42): dieselben Wichtigkeiten.
 4. **Warum ist H2s validation-MAE optimistisch?** Das Tuning kann eine gute Kombination auswählen, aber das beweist nicht,
    dass diese Kombination auch auf neuen Daten gut ist, weil auch Zufall (Glück auf dem 1.–14. Februar) darin stecken kann.
 
-## Learning curve
+## Learning curve (Step 3)
 
 | Training rows | 50,000 | 100,000 | 200,000 | 500,000 | 1,000,000 | 2,000,000 | all |
 |---|---|---|---|---|---|---|---|
@@ -126,7 +126,7 @@ Wiederholung `lab5_hgb_tpe_rerun` (gleicher Seed 42): dieselben Wichtigkeiten.
 
 **Finding** (more data or better features?):
 
-## Behavioural tests
+## Behavioural tests (Step 4)
 
 | Test | Measured effect | Passes? |
 |---|---|---|
@@ -137,7 +137,7 @@ Wiederholung `lab5_hgb_tpe_rerun` (gleicher Seed 42): dieselben Wichtigkeiten.
 
 **Finding** (is the taxi-type effect fair?):
 
-## Recommendation
+## Recommendation (Step 5)
 
 Which model goes into deployment, and why? Use chapter-6 terms (baseline, model selection, tuning, experiment tracking,
 learning curve, perturbation / directional tests, slices). What does the validation split not tell you
