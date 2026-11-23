@@ -185,6 +185,13 @@ Which model goes into deployment, and why? Use chapter-6 terms (baseline, model 
 learning curve, perturbation / directional tests, slices). What does the validation split not tell you
 about it?
 
+Zusätzlicher Run H0m (Run 17, `src/train_model.py --model h0 --monotonic trip_distance`): H0 mit `monotonic_cst` +1 für
+`trip_distance`, sonst gleich (`loss="squared_error"`, `early_stopping="auto"`, 100 Iterationen). validation-MAE
+4.67 min (H0: 4.59, also +0.08); Manhattan 4.20, Brooklyn 7.56, Queens 7.37, Bronx 9.67, Staten Island 7.45 (201
+Fahrten), yellow 4.67 / green 4.53, Flex Fare 4.35 / übrige 4.82, mittlerer Fehler −2.89 min. Kosten: fit 22.5 s,
+Spitzenspeicher 2,054 MB, Modelldatei 0.4 MB, eine Quote 1.23 ms. Diese MAE ist optimistisch (das Modell wurde nach
+dem Blick auf validation dazugenommen).
+
 **Empfehlung: H0** (HistGradientBoostingRegressor mit den Voreinstellungen, Run 12), weil es am genauesten war
 (validation-MAE 4.5946 min), die kürzeste Fit-Zeit hatte (21.0 s), die kleinste Modelldatei (0.4 MB) und die kürzeste Zeit
 für eine Quote (1.02 ms).
