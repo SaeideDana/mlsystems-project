@@ -13,6 +13,8 @@ Die validation-MAE ist optimistisch (die Einstellungen wurden auf validation gew
 
 Aufruf aus dem Projektordner (Notebook-Kernel vorher schließen):
     uv run python src/learning_curve.py --study-name lab5_hgb_tpe
+Nur die Abbildung neu zeichnen (aus lake.ml.learning_curve, ohne neuen Fit):
+    uv run python src/learning_curve.py --study-name lab5_hgb_tpe --plot-only
 """
 import argparse
 import json
@@ -24,6 +26,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib.ticker import NullFormatter
 from sklearn.ensemble import HistGradientBoostingRegressor
 from threadpoolctl import threadpool_limits
 
@@ -44,6 +47,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--study-name", required=True, help="Optuna study (data/optuna/lab5.sqlite); its best trial = H2")
     parser.add_argument("--sizes", default=None,
                         help="Comma-separated train sizes, 'all' for the whole train split. Default: 50k … 2M and all")
+    parser.add_argument("--plot-only", action="store_true",
+                        help="Only redraw the figure from the latest curve in lake.ml.learning_curve (no fit, no write)")
     parser.add_argument("--author", default=None, help="Author of the lake snapshot. Default: git config user.name")
     parser.add_argument("--lake-dir", default=DEFAULT_LAKE_DIR,
                         help="DuckLake folder relative to the project root. Default: data/lake (other folders only for tests)")
@@ -97,6 +102,27 @@ def record_curve(con, author: str, rows: list[dict]) -> None:
         raise
 
 
+def size_label(n: int, is_all: bool) -> str:
+    """Readable tick label: 50,000 -> '50,000'; the last point also says that it is all train rows."""
+    return f"{n:,}\n(alle)" if is_all else f"{n:,}"
+
+
+def rows_from_lake(con, study: str) -> tuple[list[dict], int]:
+    """The points of the latest curve of a study from lake.ml.learning_curve (for --plot-only, no new fit)."""
+    result = con.execute("""
+        SELECT n_train, mae_validation_min, n_validation, snapshot_id, train_definition
+        FROM lake.ml.learning_curve
+        WHERE study_name = ?
+          AND curve_time = (SELECT max(curve_time) FROM lake.ml.learning_curve WHERE study_name = ?)
+        ORDER BY n_train
+    """, [study, study]).fetchall()
+    if not result:
+        raise SystemExit(f"Keine Learning curve der Study {study} in lake.ml.learning_curve")
+    rows = [{"n_train": n, "mae": mae, "n_validation": n_val, "train_definition": definition}
+            for n, mae, n_val, _, definition in result]
+    return rows, result[0][3]
+
+
 def plot_curve(rows: list[dict], study: str, version: int) -> None:
     """MAE over training rows (log x-axis) with title, units and a caption with N and the sample definition."""
     x = [r["n_train"] for r in rows]
@@ -106,6 +132,9 @@ def plot_curve(rows: list[dict], study: str, version: int) -> None:
     for xi, yi in zip(x, y):
         ax.annotate(f"{yi:.3f}", (xi, yi), textcoords="offset points", xytext=(0, 8), ha="center", fontsize=8)
     ax.set_xscale("log")
+    ax.set_xticks(x)                                    # jede Stichprobengröße bekommt ihre eigene Beschriftung
+    ax.set_xticklabels([size_label(r["n_train"], r["train_definition"] == "alle train-Fahrten") for r in rows])
+    ax.xaxis.set_minor_formatter(NullFormatter())       # keine Zwischenmarken wie 10^5, 10^6
     ax.set_xlabel("Trainingsfahrten (Anzahl, log-Skala)")
     ax.set_ylabel("MAE auf validation (Minuten)")
     ax.set_title(f"Learning curve: H2-Einstellungen (bester Trial der Study {study})")
@@ -125,6 +154,15 @@ def main() -> None:
     """Snapshot first, fit H2's settings on growing samples of train, score on validation, record and plot."""
     args = parse_args()
     os.chdir(ROOT)   # die Lake-Pfade, data/optuna und reports/figures sind relativ zum Projektordner
+    if args.plot_only:                                   # nur neu zeichnen, aus den gespeicherten Punkten
+        con = connect(args.lake_dir)
+        try:
+            rows, version = rows_from_lake(con, args.study_name)
+        finally:
+            con.close()
+        plot_curve(rows, args.study_name, version)
+        print(f"Abbildung neu gezeichnet aus lake.ml.learning_curve: {FIGURE}")
+        return
     git_commit, git_dirty = git("rev-parse", "HEAD"), bool(git("status", "--porcelain"))
     if git_dirty and not args.allow_dirty:
         raise SystemExit("Uncommitted changes: commit the code first, so the curve can name its exact code.")
