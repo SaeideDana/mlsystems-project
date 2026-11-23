@@ -161,6 +161,14 @@ Staten Island 7.43 (201 Fahrten), yellow 4.83 / green 4.66, Flex Fare 4.36 / üb
 H2m auf dem 1 %-Ausschnitt je Taxi-Typ: yellow 17,833 Fahrten, MAE 4.824, mittlerer Fehler −3.403 min; green 178 Fahrten,
 MAE 5.454, mittlerer Fehler −3.412 min.
 
+Dieselben Tests auf H0 (Run 12) und Random Forest A (Run 11), für die Empfehlung (`LAB5_MODEL_RUN=12` bzw. `=11`):
+
+| Test | A (Run 11) | H0 (Run 12) |
+|---|---|---|
+| +1 Meile | im Mittel +2.717 min, kürzer bei **7.66 %** (kürzeste −7.273 min): **nicht bestanden** | im Mittel +2.823 min, kürzer bei **5.74 %** (kürzeste −7.988 min): **nicht bestanden** |
+| ±10 % Rauschen | MAE 4.5965 → 4.6113 (+0.0148), erlaubt < 0.1734: bestanden | MAE 4.5766 → 4.5929 (+0.0163), erlaubt < 0.1765: bestanden |
+| Taxi-Typ | 0.000 min; yellow MAE 4.589 (mittlerer Fehler −2.772), green 5.341 (−2.369) | 0.000 min; yellow MAE 4.570 (−2.747), green 5.227 (−2.321) |
+
 **Finding** (is the taxi-type effect fair?):
 1. **Directional (H2 fällt durch, 13.10 %):** weil wir das Modell nicht gezwungen haben, dass eine größere Distanz eine
    längere Fahrt bedeutet.
@@ -176,3 +184,18 @@ MAE 5.454, mittlerer Fehler −3.412 min.
 Which model goes into deployment, and why? Use chapter-6 terms (baseline, model selection, tuning, experiment tracking,
 learning curve, perturbation / directional tests, slices). What does the validation split not tell you
 about it?
+
+**Empfehlung: H0** (HistGradientBoostingRegressor mit den Voreinstellungen, Run 12), weil es am genauesten war
+(validation-MAE 4.5946 min), die kürzeste Fit-Zeit hatte (21.0 s), die kleinste Modelldatei (0.4 MB) und die kürzeste Zeit
+für eine Quote (1.02 ms).
+
+- **R2 (besser als die Regel):** ja (4.5946 gegen 5.4774 min, Baseline).
+- **R3 (alle Boroughs, beide Taxi-Typen):** ja (Slices: Manhattan 4.13, Brooklyn 7.41, Queens 7.27, Bronx 9.60,
+  Staten Island 7.38; yellow 4.60, green 4.46; mittlerer Fehler auf dem 1 %-Ausschnitt yellow −2.747, green −2.321 min).
+- **R4 (300 ms):** ja (1.02 ms für das Modell).
+- **Tests:** den directional-Test besteht H0 nicht (5.74 % der Fahrten werden mit einer Meile mehr kürzer, erlaubt 5 %);
+  Rauschen und Taxi-Typ bestanden.
+- **R5 (Rebuild aus dem Run-Datensatz):** ja (Run 12: Snapshot, git commit, Einstellungen, Features und Modelldatei in
+  `lake.ml.runs` und `lake.ml.run_costs`).
+- **Was validation nicht sagt:** In validation gibt es keinen Schnee und keine Feiertage, also lernt (und prüft) das
+  Modell das nicht.

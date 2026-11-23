@@ -34,4 +34,6 @@ Aufgeschrieben in Lab 5, vor dem Öffnen des test-Splits (Lab 6 prüft sie). H2s
 
 ## Empfehlung (Step 5)
 
-*(noch offen)*
+- **Modell für das Deployment: H0** (`HistGradientBoostingRegressor`, Voreinstellungen, Run 12), weil es am genauesten
+  war (validation-MAE 4.5946 min), am schnellsten trainiert (21.0 s), die kleinste Modelldatei hat (0.4 MB) und am
+  schnellsten eine Quote liefert (1.02 ms). Details und Belege: [reports/lab5.md](../../reports/lab5.md), Step 5.
