@@ -1200,6 +1200,21 @@ Diagramm oben (`ml.tuning_trials`, `data/optuna/lab5.sqlite`).
 - **Wiederholbarkeit:** eine zweite Study mit demselben Seed (`--study-name lab5_hgb_tpe_rerun`) zeigt, ob dieselbe
   Suche dieselben Trials und denselben Bestwert liefert.
 
+## Lab 5 — Step 3: Learning curve
+
+Implementiert mit `src/learning_curve.py`; Diagramm oben (`ml.learning_curve`). Abbildung:
+`reports/figures/lab5_learning_curve.png`.
+
+- **Learning curve:** die H2-Einstellungen (bester Trial der Study, `best_params_from_study()`) werden auf Reservoir-Samples
+  von train gefittet (50,000, 100,000, 200,000, 500,000, 1,000,000, 2,000,000 Fahrten: `USING SAMPLE reservoir(n ROWS)
+  REPEATABLE (42)`, nicht verschachtelt) und auf allen 3,657,774 Fahrten; jeder Punkt wird auf denselben 1,801,028
+  validation-Fahrten bewertet. Ein Fit nach dem anderen, höchstens 2 Threads; test wird nicht gelesen.
+- **Wozu:** zeigt, ob mehr Daten (ein weiterer Monat) oder bessere Features der nächste Schritt sind (fällt die Kurve bei
+  3.6 Mio. noch, oder ist sie flach?). Die validation-MAE aller Punkte ist optimistisch (Einstellungen auf validation
+  gewählt), für den Verlauf der Kurve gilt das für alle Punkte gleich.
+- **Experiment tracking:** alle Punkte in einer Transaktion in `lake.ml.learning_curve` (gelesener Snapshot, git commit,
+  Einstellungen, Feature-Liste, Größe, Sample-Definition, MAE, Fit-Zeit).
+
 ## Abweichungen vom Design — Lab 5
 
 - **Zonen-IDs:** `labs/lab5.md` sagt "Zone IDs go in as numbers (as in Lab 4)". In unserem Lab 4 gehen die Zonen-IDs

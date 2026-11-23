@@ -17,7 +17,7 @@ def set_grid() -> None:
     """A two-row grid for this diagram (the drawing functions read the module's grid at call time)."""
     fig.ROWS = [60, 330]
     fig.WIDTH = fig.COLS[-1] + fig.COL_W + 20
-    fig.HEIGHT = fig.ROWS[-1] + fig.BOX_H + 110
+    fig.HEIGHT = fig.ROWS[-1] + fig.BOX_H + 130
 
 
 def models_step2() -> str:
@@ -36,20 +36,22 @@ def models_step2() -> str:
                 ["A, H0, H1; H2 = bester Trial,", "neu gefittet auf ganz Januar"], fig.COLORS["lake"], new=True),
         fig.box(1, 1, "data/models/run_<id>.joblib",
                 ["gespeichertes Modell (Tests in", "Step 4, Deployment)"], fig.COLORS["source"], new=True),
-        fig.box(2, 1, "ml.tuning_trials",
-                ["ein Snapshot je Trial: commit,", "Parameter, MAE, Fit-Zeit"], fig.COLORS["lake"], new=True),
+        fig.box(2, 1, "ml.tuning_trials, learning_curve",
+                ["Trials (ein Snapshot je Trial) und", "Kurve: Größe, MAE, Fit-Zeit"], fig.COLORS["lake"], new=True),
         fig.box(3, 1, "data/optuna/lab5.sqlite",
                 ["Optuna-Study (TPE, seed 42),", "übersteht einen Neustart"], fig.COLORS["source"], new=True),
 
         fig.arrow(c[0] + 50, 0, 1, ["src/train_model.py --model", "rf | h0 | h1 | h2:", "fit, predict, sql/31,",
                                     "write_run_record(), cost_writer()"]),
         fig.arrow(c[1] + 50, 0, 1, ["train_model.py:", "save_model()"]),
-        fig.arrow(c[2] + 50, 0, 1, ["src/tune_hgb.py:", "objective(), record_trial()", "(30 Trials, einer nach", "dem anderen)"]),
+        fig.arrow(c[2] + 50, 0, 1, ["src/tune_hgb.py: objective(),", "record_trial() (30 Trials);", "src/learning_curve.py:",
+                                    "record_curve(), plot_curve()"]),
         fig.arrow(c[3] + 50, 0, 1, ["tune_hgb.py:", "optuna.create_study()"]),
 
         fig.text(c[0] + 12, r[1] + fig.BOX_H + 30,
                  ["H2: src/train_model.py --model h2 --study-name <study> liest den besten Trial aus data/optuna/lab5.sqlite",
-                  "(best_params_from_study()); --random-state 0 für das Seed-Rauschen. Orange Rahmen: neu in Lab 5."],
+                  "(best_params_from_study()); --random-state 0 für das Seed-Rauschen. learning_curve.py fittet dieselben Einstellungen",
+                  "auf 50,000 … 3.6 Mio. train-Fahrten; Abbildung reports/figures/lab5_learning_curve.png. Orange Rahmen: neu in Lab 5."],
                  size=12, color=fig.COLORS["muted"]),
     ]
     return fig.svg_document(
