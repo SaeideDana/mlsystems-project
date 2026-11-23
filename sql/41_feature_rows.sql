@@ -41,6 +41,11 @@ forecast AS (
     WHERE source = 'forecast'
 )
 SELECT
+    -- Schlüssel (kein Feature, Lab 5 Step 4): fortlaufende Nummer über alle Modell-Fahrten mit Split, in einer festen
+    -- Reihenfolge, damit dieselben Daten immer dieselben trip_id bekommen (z. B. trip_id % 100 = 0 = fester 1 %-Ausschnitt).
+    -- Fahrten, die in allen Sortierspalten gleich sind, sind auch in allen Features gleich; ihre Reihenfolge ist egal.
+    row_number() OVER (ORDER BY t.pickup_datetime, t.service_type, t.pickup_location_id, t.dropoff_location_id,
+                                t.trip_distance, t.duration_min, t.payment_type, t.fare_amount) AS trip_id,
     -- Booking-time-Features (docs/design/lab4.md)
     hour(t.pickup_datetime)                                        AS hour_of_day,
     isodow(t.pickup_datetime)                                      AS day_of_week,

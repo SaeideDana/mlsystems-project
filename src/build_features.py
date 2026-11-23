@@ -27,7 +27,9 @@ DEFAULT_LAKE_DIR = "data/lake"
 SPLIT_ORDER = "CASE split WHEN 'train' THEN 1 WHEN 'validation' THEN 2 ELSE 3 END"
 
 # Spalten der Feature-Tabelle, die KEINE Features sind (Label, Split, Slices); alle anderen sind Features.
-NON_FEATURE_COLUMNS = ["duration_min", "split", "pickup_borough", "service_type", "fahrtart", "zone_pair_level"]
+# trip_id (Lab 5 Step 4) ist ein Schlüssel, kein Feature.
+NON_FEATURE_COLUMNS = ["trip_id", "duration_min", "split", "pickup_borough", "service_type", "fahrtart",
+                       "zone_pair_level"]
 
 
 def parse_args() -> argparse.Namespace:

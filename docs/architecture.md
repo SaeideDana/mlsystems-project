@@ -1215,6 +1215,28 @@ Implementiert mit `src/learning_curve.py`; Diagramm oben (`ml.learning_curve`). 
 - **Experiment tracking:** alle Punkte in einer Transaktion in `lake.ml.learning_curve` (gelesener Snapshot, git commit,
   Einstellungen, Feature-Liste, Größe, Sample-Definition, MAE, Fit-Zeit).
 
+## Lab 5 — Step 4: Verhaltenstests (behavioural tests)
+
+Implementiert mit `tests/test_behaviour.py` (`uv run pytest tests/test_behaviour.py -s -v`), `trip_id` in
+`sql/41_feature_rows.sql` und `sql/42_features_trips.sql`, und `src/train_model.py --monotonic trip_distance`.
+
+- **Fester 1 %-Ausschnitt über `trip_id`:** `trip_id` = `row_number()` über alle Modell-Fahrten mit Split, in einer festen
+  Reihenfolge (Pickup-Zeit, Taxi-Typ, Zonen, Distanz, Dauer, Zahlungsart, Fahrpreis); ein Schlüssel, kein Feature
+  (`NON_FEATURE_COLUMNS`). Die Tests lesen die validation-Fahrten mit `trip_id % 100 = 0` (18,011 Fahrten). Der Umbau ändert
+  keine Feature-Werte (neuer Snapshot der Feature-Tabelle, gleiche 13 Spalten, gleiche Zeilen).
+- **Directional / perturbation / invariance tests:** (1) +1 Meile `trip_distance` darf die Quote im Mittel nicht kürzer
+  machen und für höchstens 5 % der Fahrten; (2) ±10 % Rauschen auf `trip_distance` (gleichverteilt, Seed 42; die geplante
+  Route passt nicht genau zum Taxameter) darf die MAE um weniger als ein Fünftel des Gewinns über die Regel erhöhen (Regel
+  und Modell-MAE aus `lake.ml.runs`); (3) Taxi-Typ-Wechsel: nur berichtet. Der Taxi-Typ ist kein Feature, die Quote kann
+  sich durch ihn nicht ändern; der Test berichtet MAE und mittleren Fehler je Taxi-Typ (**slices**, R3).
+- **Getestetes Modell aus dem Run-Datensatz:** Standard ist der letzte Run mit der note `run H2:`; Modelldatei und
+  Feature-Liste kommen aus `lake.ml.run_costs` und `lake.ml.runs` (**experiment tracking**), ein anderer Run mit
+  `LAB5_MODEL_RUN=<id>`. test wird nicht gelesen.
+- **`monotonic_cst`:** `--monotonic trip_distance` setzt `monotonic_cst` = +1 für `trip_distance` (sonst 0), sonst dieselben
+  H2-Einstellungen; der Run-Datensatz hält die Liste. Hinweis aus dem scikit-learn-Code: bei `loss="absolute_error"`
+  werden die Blattwerte nach dem Wachsen jedes Baums durch den Median der Residuen ersetzt (`_update_leaves_values`);
+  dieser Schritt beachtet die Monotonie nicht, deshalb kann die Bedingung bei absolute_error verletzt werden.
+
 ## Abweichungen vom Design — Lab 5
 
 - **Zonen-IDs:** `labs/lab5.md` sagt "Zone IDs go in as numbers (as in Lab 4)". In unserem Lab 4 gehen die Zonen-IDs

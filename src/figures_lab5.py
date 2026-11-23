@@ -17,7 +17,7 @@ def set_grid() -> None:
     """A two-row grid for this diagram (the drawing functions read the module's grid at call time)."""
     fig.ROWS = [60, 330]
     fig.WIDTH = fig.COLS[-1] + fig.COL_W + 20
-    fig.HEIGHT = fig.ROWS[-1] + fig.BOX_H + 130
+    fig.HEIGHT = fig.ROWS[-1] + fig.BOX_H + 160
 
 
 def models_step2() -> str:
@@ -51,7 +51,9 @@ def models_step2() -> str:
         fig.text(c[0] + 12, r[1] + fig.BOX_H + 30,
                  ["H2: src/train_model.py --model h2 --study-name <study> liest den besten Trial aus data/optuna/lab5.sqlite",
                   "(best_params_from_study()); --random-state 0 für das Seed-Rauschen. learning_curve.py fittet dieselben Einstellungen",
-                  "auf 50,000 … 3.6 Mio. train-Fahrten; Abbildung reports/figures/lab5_learning_curve.png. Orange Rahmen: neu in Lab 5."],
+                  "auf 50,000 … 3.6 Mio. train-Fahrten; Abbildung reports/figures/lab5_learning_curve.png.",
+                  "Tests (Step 4): tests/test_behaviour.py lädt data/models/run_<id>.joblib (Pfad aus ml.run_costs) und 1 % von validation",
+                  "(features.trips: trip_id % 100 = 0). --monotonic trip_distance: H2 mit monotonic_cst. Orange Rahmen: neu in Lab 5."],
                  size=12, color=fig.COLORS["muted"]),
     ]
     return fig.svg_document(

@@ -14,6 +14,7 @@ Modelle (MODELS unten; Einstellungen explizit, AGENTS.md "Model development"):
 - h1: HistGradientBoostingRegressor, absolute_error, ohne early stopping (labs/lab5.md, Step 1)
 - h2: HistGradientBoostingRegressor mit den Parametern des besten Trials einer Optuna-Study (--study-name, Step 2);
   Study-Name steht in data_definition des Run-Datensatzes. --random-state N ändert nur den Seed (Seed-Rauschen).
+  --monotonic trip_distance: dieselben Einstellungen, aber eine längere Strecke darf die Vorhersage nie verkürzen (Step 4).
 
 Aufruf aus dem Projektordner (Notebook-Kernel vorher schließen; ein Fit braucht bis zu 3 GB):
     Run1 : uv run python src/train_model.py --model rf --note "run A (Kosten): Random Forest, 13 Features" --features "$A"
@@ -72,6 +73,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--note", required=True, help="Why this run, e.g. 'run H1: gradient boosting, absolute error'")
     parser.add_argument("--study-name", default=None,
                         help="Only for --model h2: Optuna study whose best parameters are refitted on all of train")
+    parser.add_argument("--monotonic", default=None,
+                        help="Comma-separated features whose effect must be non-decreasing (monotonic_cst = +1), "
+                             "e.g. trip_distance (Step 4; only for gradient boosting)")
     parser.add_argument("--random-state", type=int, default=None,
                         help="Override random_state (e.g. 0 for the seed-noise check of H2)")
     parser.add_argument("--table", default=DEFAULT_TABLE, help=f"Feature table in the lake. Default: {DEFAULT_TABLE}")
@@ -172,6 +176,15 @@ def main() -> None:
     try:
         version = con.execute("SELECT id FROM lake.current_snapshot()").fetchone()[0]   # 1. Snapshot zuerst
         features = choose_features(con, args.table, version, args.features)
+        if args.monotonic:                                                               # Step 4: monotone Features
+            if model_class is not HistGradientBoostingRegressor:
+                raise SystemExit("--monotonic gibt es nur für HistGradientBoosting (h0, h1, h2)")
+            increasing = [f.strip() for f in args.monotonic.split(",")]
+            unknown = [f for f in increasing if f not in features]
+            if unknown:
+                raise SystemExit(f"--monotonic: keine Feature-Spalten: {unknown}")
+            settings["monotonic_cst"] = [1 if f in increasing else 0 for f in features]
+            origin += f"; monotonic_cst +1 für {', '.join(increasing)}"
         print(f"Run liest {args.table} in Snapshot {version}, Code {git_commit[:7]}{' (dirty)' if git_dirty else ''}")
         print(f"Modell {model_class.__name__} {settings} ({origin})")
         print(f"{len(features)} Features: {', '.join(features)}")

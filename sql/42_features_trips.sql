@@ -24,6 +24,8 @@ CREATE SCHEMA IF NOT EXISTS lake.features;
 
 CREATE OR REPLACE TABLE lake.features.trips AS
 SELECT
+    -- Schlüssel (kein Feature): trip_id aus sql/41_feature_rows.sql
+    trip_id,
     -- Features (Allow-List, docs/design/lab4.md)
     hour_of_day,
     day_of_week,
