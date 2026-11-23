@@ -130,9 +130,17 @@ H2-Einstellungen (bester Trial 22), gefittet auf `reservoir(n ROWS) REPEATABLE (
 3,657,774 Fahrten), bewertet auf allen 1,801,028 validation-Fahrten; alle Punkte in `lake.ml.learning_curve`.
 Die validation-MAE ist optimistisch (Einstellungen auf validation gewählt).
 
+![Learning curve: validation-MAE über Trainingsfahrten (log-Skala), N validation = 1,801,028, train als Reservoir-Sample REPEATABLE (42)](figures/lab5_learning_curve.png)
+
 *Hypothese (abgegeben, als das Ergebnis schon lief):* Kurve B (flach): bessere Features helfen mehr.
 
 **Finding** (more data or better features?):
+1. Die Kurve fällt bei 3.6 Millionen Fahrten nicht mehr: von 50,000 bis 1,000,000 sinkt die MAE (4.8601 → 4.7656),
+   danach bleibt sie flach (4.7908 bei 2,000,000, 4.7782 bei allen). Die Hypothese (Kurve B) war richtig.
+2. Ein weiterer Monat Daten bringt nichts; ein besseres Feature hilft mehr (Lab 4, E2: −0.08 min).
+3. Dass 1,000,000 Fahrten etwas besser sind als alle: `min_samples_leaf` (126) ist für 3.6 Millionen Fahrten klein
+   (die Einstellungen wurden auf 300,000 Fahrten getunt).
+
 
 ## Behavioural tests (Step 4)
 
