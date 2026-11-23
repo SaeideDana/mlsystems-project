@@ -33,7 +33,7 @@ def models_step2() -> str:
                 fig.COLORS["lake"], span=4),
 
         fig.box(0, 1, "ml.runs, run_metrics, run_costs",
-                ["A, H0, H1; H2 = bester Trial,", "neu gefittet auf ganz Januar"], fig.COLORS["lake"], new=True),
+                ["A, H0, H1, H2 (bester Trial, ganz Januar);", "H0m, H2m mit monotonic_cst"], fig.COLORS["lake"], new=True),
         fig.box(1, 1, "data/models/run_<id>.joblib",
                 ["gespeichertes Modell (Tests in", "Step 4, Deployment)"], fig.COLORS["source"], new=True),
         fig.box(2, 1, "ml.tuning_trials, learning_curve",

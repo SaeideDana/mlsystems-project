@@ -34,6 +34,8 @@ Aufgeschrieben in Lab 5, vor dem Öffnen des test-Splits (Lab 6 prüft sie). H2s
 
 ## Empfehlung (Step 5)
 
-- **Modell für das Deployment: H0** (`HistGradientBoostingRegressor`, Voreinstellungen, Run 12), weil es am genauesten
-  war (validation-MAE 4.5946 min), am schnellsten trainiert (21.0 s), die kleinste Modelldatei hat (0.4 MB) und am
-  schnellsten eine Quote liefert (1.02 ms). Details und Belege: [reports/lab5.md](../../reports/lab5.md), Step 5.
+- **Modell für das Deployment: H0m** (Run 17: `HistGradientBoostingRegressor` mit den Voreinstellungen und
+  `monotonic_cst` +1 für `trip_distance`), weil H0m nie eine kürzere Quote für eine längere Fahrt gibt (directional-Test
+  0.00 %); dafür ist die validation-MAE 0.08 min größer als bei H0 (4.67 gegen 4.59 min). Zuerst war H0 gewählt; H0
+  besteht den directional-Test nicht (5.74 %). Early stopping (zufällige 10 %): trotzdem war H0 auf dem zeitlich
+  getrennten validation am besten. Details und Belege: [reports/lab5.md](../../reports/lab5.md), Step 5.

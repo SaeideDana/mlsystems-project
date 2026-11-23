@@ -192,17 +192,27 @@ Fahrten), yellow 4.67 / green 4.53, Flex Fare 4.35 / übrige 4.82, mittlerer Feh
 Spitzenspeicher 2,054 MB, Modelldatei 0.4 MB, eine Quote 1.23 ms. Diese MAE ist optimistisch (das Modell wurde nach
 dem Blick auf validation dazugenommen).
 
-**Empfehlung: H0** (HistGradientBoostingRegressor mit den Voreinstellungen, Run 12), weil es am genauesten war
-(validation-MAE 4.5946 min), die kürzeste Fit-Zeit hatte (21.0 s), die kleinste Modelldatei (0.4 MB) und die kürzeste Zeit
-für eine Quote (1.02 ms).
+Tests auf H0m (Run 17, `LAB5_MODEL_RUN=17`): +1 Meile im Mittel +2.862 min, Median +2.754 min, kürzer bei **0.00 %**
+der Fahrten (kürzeste Änderung +0.000 min): **bestanden**; ±10 % Rauschen: MAE 4.6563 → 4.6693 (+0.0130), erlaubt
+< 0.1614: bestanden; Taxi-Typ: 0.000 min, yellow 17,833 Fahrten MAE 4.650 (mittlerer Fehler −2.885), green 178 Fahrten
+MAE 5.262 (−2.528).
 
-- **R2 (besser als die Regel):** ja (4.5946 gegen 5.4774 min, Baseline).
-- **R3 (alle Boroughs, beide Taxi-Typen):** ja (Slices: Manhattan 4.13, Brooklyn 7.41, Queens 7.27, Bronx 9.60,
-  Staten Island 7.38; yellow 4.60, green 4.46; mittlerer Fehler auf dem 1 %-Ausschnitt yellow −2.747, green −2.321 min).
-- **R4 (300 ms):** ja (1.02 ms für das Modell).
-- **Tests:** den directional-Test besteht H0 nicht (5.74 % der Fahrten werden mit einer Meile mehr kürzer, erlaubt 5 %);
-  Rauschen und Taxi-Typ bestanden.
-- **R5 (Rebuild aus dem Run-Datensatz):** ja (Run 12: Snapshot, git commit, Einstellungen, Features und Modelldatei in
-  `lake.ml.runs` und `lake.ml.run_costs`).
+Zuerst hatten wir H0 gewählt (genaueste validation-MAE 4.5946, kürzeste Fit-Zeit 21.0 s, kleinste Modelldatei 0.4 MB,
+kürzeste Quote 1.02 ms); H0 besteht aber den directional-Test nicht (5.74 %).
+
+**Empfehlung: H0m** (Run 17: HistGradientBoostingRegressor mit den Voreinstellungen und `monotonic_cst` +1 für
+`trip_distance`), weil H0m nie eine kürzere Quote für eine längere Fahrt gibt (directional-Test: 0.00 %). Dafür ist die
+validation-MAE 0.08 min größer als bei H0 (4.67 gegen 4.59 min).
+
+- **R2 (besser als die Regel):** ja (4.67 gegen 5.48 min, Baseline).
+- **R3 (alle Boroughs, beide Taxi-Typen):** Slices Manhattan 4.20, Brooklyn 7.56, Queens 7.37, Bronx 9.67, Staten Island
+  7.45; yellow 4.67, green 4.53; mittlerer Fehler auf dem 1 %-Ausschnitt yellow −2.885, green −2.528 min.
+- **R4 (300 ms):** ja (1.23 ms für das Modell).
+- **Tests:** alle drei bestanden (directional 0.00 %, Rauschen +0.0130, Taxi-Typ 0.000 min).
+- **R5 (Rebuild aus dem Run-Datensatz):** Run 17: Snapshot, git commit, Einstellungen (mit `monotonic_cst`), Features und
+  Modelldatei in `lake.ml.runs` und `lake.ml.run_costs`.
+- **Early stopping (`early_stopping="auto"`, zufällige 10 % von train, siehe Step 1):** Trotzdem war H0 auf validation,
+  das nach der Zeit getrennt ist, am besten; in der Praxis funktioniert es also.
 - **Was validation nicht sagt:** In validation gibt es keinen Schnee und keine Feiertage, also lernt (und prüft) das
-  Modell das nicht.
+  Modell das nicht. Die validation-MAE von H0m ist optimistisch: H0m wurde nach dem Blick auf validation ausgewählt; die
+  ehrliche Zahl gibt der test-Split einmal in Lab 6.
