@@ -26,7 +26,7 @@ splits and run 1: [reports/lab3.md](lab3.md)
 
   Fahrten je Split, vorher (Snapshot 7) und nachher (Snapshot 8):
 
-  | Split | alle Fahrten vorher (mit und ohne Flag) | alle Fahrten nachher (mit und ohne Flag) | Differenz | Modell-Fahrten vorher (ohne Flag) | Modell-Fahrten nachher (ohne Flag) | Differenz |
+  | Split | alle Fahrten vorher | alle Fahrten nachher | Differenz | Modell-Fahrten vorher (ohne Flag) | Modell-Fahrten nachher (ohne Flag) | Differenz |
   |---|---:|---:|---:|---:|---:|---:|
   | train | 3,765,152 | 3,765,166 | **+14** | 3,657,760 | 3,657,774 | **+14** |
   | validation | 1,851,739 | 1,851,739 | 0 | 1,801,028 | 1,801,028 | 0 |
