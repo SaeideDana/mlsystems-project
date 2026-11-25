@@ -81,11 +81,11 @@ Gitterpunkt laut API (angefragt: 40.7812, −73.9665):
 
 - **Alignment check** (wettest hour in February vs. the same hour a week earlier: trips, median speed):
 
-  | Stunde (Ortszeit) | Niederschlag observed (mm) | Niederschlag forecast (mm) | Schnee observed (cm) | Modell-Fahrten | Median-Geschwindigkeit |
-  |---|---:|---:|---:|---:|---:|
-  | 2026-02-23 08:00 (nasseste Stunde im Februar, observed) | 2.7 | 2.9 | 1.89 | 394 | 11.37 mph (18.30 km/h) |
-  | 2026-02-16 08:00 (eine Woche vorher, **Feiertag**: Washington's Birthday) | 0.0 | 0.0 | 0.0 | 2,503 | 11.65 mph (18.75 km/h) |
-  | 2026-02-09 08:00 (zwei Wochen vorher, kein Feiertag) | 0.0 | 0.0 | 0.0 | 6,893 | 8.19 mph (13.18 km/h) |
+  | Stunde (Ortszeit) | Niederschlag observed (mm) | Niederschlag forecast (mm) | Schnee observed (cm) | Schnee forecast (cm) | Modell-Fahrten | Median-Geschwindigkeit |
+  |---|---:|---:|---:|---:|---:|---:|
+  | 2026-02-23 08:00 (nasseste Stunde im Februar, observed) | 2.7 | 2.9 | 1.89 | 1.40 | 394 | 11.37 mph (18.30 km/h) |
+  | 2026-02-16 08:00 (eine Woche vorher, **Feiertag**: Washington's Birthday) | 0.0 | 0.0 | 0.0 | 0.0 | 2,503 | 11.65 mph (18.75 km/h) |
+  | 2026-02-09 08:00 (zwei Wochen vorher, kein Feiertag) | 0.0 | 0.0 | 0.0 | 0.0 | 6,893 | 8.19 mph (13.18 km/h) |
 
   Fahrten = `lake.clean.trips` ohne `exclusion_reason` mit Pickup in dieser Stunde; Geschwindigkeit =
   `trip_distance / (duration_min / 60)`. Die Stunden am 23. und 16. Februar liegen im test-Split (nur Fahrten und

@@ -152,10 +152,12 @@ def check_alignment(con: duckdb.DuckDBPyConnection) -> None:
             SELECT hour_local,
                    max(precipitation) FILTER (WHERE source = 'observed') AS precip_observed_mm,
                    max(precipitation) FILTER (WHERE source = 'forecast') AS precip_forecast_mm,
-                   max(snowfall)      FILTER (WHERE source = 'observed') AS snow_observed_cm
+                   max(snowfall)      FILTER (WHERE source = 'observed') AS snow_observed_cm,
+                   max(snowfall)      FILTER (WHERE source = 'forecast') AS snow_forecast_cm
             FROM staging.weather_hourly GROUP BY hour_local
         )
         SELECT h.welche, h.hour_local, w.precip_observed_mm, w.precip_forecast_mm, w.snow_observed_cm,
+               w.snow_forecast_cm,
                count(t.pickup_datetime) AS model_trips,
                round(median({SPEED_MPH}), 2) AS median_speed_mph,
                round(median({SPEED_MPH}) * 1.609344, 2) AS median_speed_kmh
