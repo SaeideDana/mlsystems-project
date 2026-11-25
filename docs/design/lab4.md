@@ -99,8 +99,9 @@ Slice-Spalten. Ein Test in `tests/` prüft das.
   (`forecast_temperature_2m`, `forecast_precipitation`, `forecast_rain`, `forecast_snowfall`, `forecast_wind_speed_10m`)
   für die Pickup-Stunde. Das gemessene Wetter (observed) ist kein Feature; es wird nur im Leakage-Run D benutzt.
 - **Begründung Wetter:** Weil das Wetter sowohl die Geschwindigkeit als auch die Zahl der Autos ändert
-  (Step 1: in der nassesten Stunde, 23. Februar 08:00, 394 statt 2,503 Fahrten, Median-Geschwindigkeit kaum anders:
-  11.37 statt 11.65 mph).
+  (Step 1: in der nassesten Stunde, 23. Februar 08:00, 394 Fahrten mit Median-Geschwindigkeit 11.37 mph; am 9. Februar
+  08:00, kein Feiertag, 6,893 Fahrten mit 8.19 mph; am 16. Februar 08:00, Feiertag, 2,503 Fahrten mit 11.65 mph.
+  Der 9. Februar wurde später ergänzt, die Entscheidung ist unverändert).
 
 ### 7. Zonen-IDs im Modell (Step 3)
 
