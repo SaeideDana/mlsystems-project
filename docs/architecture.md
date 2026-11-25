@@ -1018,15 +1018,6 @@ Gerechnet mit `src/check_lab4_step1.py --before 7` auf der Lake im Lab-Container
 
 Kein neuer Filter: Wetter und Feiertage werden vollständig geladen, die View `staging.weather_hourly` filtert nichts.
 
-### Warum gibt es kein Wetter für Dezember? (Step 1)
-
-Das Wetter ist ein Feature der einzelnen Fahrt: Es wird über die Pickup-Stunde mit der Fahrt verbunden. Die
-Dezember-Fahrten liegen in keinem Split und stehen nicht in der Feature-Tabelle. Sie dienen nur als History für die
-Statistiken der Januar-Fahrten (z. B. `zone_pair_median`), und diese Statistiken benutzen kein Wetter. Deshalb lädt
-`src/weather_etl.py` nur das Wetter für Januar und Februar.
-
-**Buch (*Designing ML Systems*):** Chapter 3 (ETL) und Chapter 5 (point-in-time correctness).
-
 ### Step 2: Feature-Tabelle `lake.features.trips`
 
 Implementiert mit `src/build_features.py` (eine Transaktion = ein Snapshot mit Commit-Message), `sql/40_feature_history.sql`

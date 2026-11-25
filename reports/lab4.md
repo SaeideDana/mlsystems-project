@@ -62,8 +62,12 @@ Die übrigen 24 GMT-Stunden fallen auf den 31. Dezember abends (5) und den 1. M�
 `precipitation`, `rain`, `snowfall`, `wind_speed_10m`. `raw.holidays`: 33 Tage (federal 11, ny_state 2, nyc_schools 20;
 nyc_schools reicht nur bis 2026-06-19).
 
-Warum gibt es kein Wetter für Dezember? Siehe
-[docs/architecture.md](../docs/architecture.md#warum-gibt-es-kein-wetter-für-dezember-step-1).
+**Warum gibt es kein Wetter für Dezember?** Das Wetter ist ein Feature der einzelnen Fahrt: Es wird über die Pickup-Stunde mit der Fahrt verbunden. Die
+Dezember-Fahrten liegen in keinem Split und stehen nicht in der Feature-Tabelle. Sie dienen nur als History für die
+Statistiken der Januar-Fahrten (z. B. `zone_pair_median`), und diese Statistiken benutzen kein Wetter. Deshalb lädt
+`src/weather_etl.py` nur das Wetter für Januar und Februar.
+
+**Buch (*Designing ML Systems*):** Chapter 3 (ETL) und Chapter 5 (point-in-time correctness).
 
 Gitterpunkt laut API (angefragt: 40.7812, −73.9665):
 
