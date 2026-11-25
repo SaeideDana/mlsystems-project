@@ -1027,38 +1027,6 @@ Statistiken der Januar-Fahrten (z. B. `zone_pair_median`), und diese Statistiken
 
 **Buch (*Designing ML Systems*):** Chapter 3 (ETL) und Chapter 5 (point-in-time correctness).
 
-### Kurz erklärt: Zeiträume, Dezember und Splits (Step 1)
-
-Alle Zeiten sind New Yorker Ortszeit; ein Split folgt aus der **Pickup-Zeit** (`sql/23_splits.sql`), nie aus dem Dateinamen.
-
-| Daten | von | bis | Modell-Fahrten (ohne Flag) | wofür |
-|---|---|---|---:|---|
-| Dezember | 2025-12-01 | 2025-12-31 | 4,215,421 | nur History: Statistiken für train, in keinem Split |
-| train | 2026-01-01 | 2026-01-31 | 3,657,774 | Modell fitten; zugleich History für validation und test |
-| validation | 2026-02-01 | 2026-02-14 | 1,801,028 | Modelle vergleichen |
-| test | 2026-02-15 | 2026-02-28 | 1,543,200 | gesperrt bis Lab 6, nur zählen |
-| Wetter (observed, forecast) | 2026-01-01 00:00 | 2026-02-28 23:00 | – | je 1,416 Stunden |
-
-Fahrtenzahlen: Snapshot 8, aus `reports/lab4.md` (Step 1).
-
-- **Warum Dezember geladen ist:** `zone_pair_median` braucht den Monat **vor** dem Pickup. Für Januar (train) ist das der
-  Dezember, für Februar (validation, test) der Januar (**statistics from the past only**). Ohne Dezember käme die Statistik
-  für train aus dem Januar selbst, also aus der Fahrt selbst und späteren Fahrten (**data leakage**, wie in Run C).
-- **Warum Dezember nicht in train liegt:** Für Dezember-Fahrten fehlt der Vormonat November (höchstens 3 Monate Download),
-  und die Splits aus Lab 3 bleiben gleich, damit Ergebnisse vergleichbar sind.
-- **Vorher und nachher (Tabelle je Split in `reports/lab4.md`):** vorher = Snapshot 7, ohne die Dezember-Dateien;
-  nachher = Snapshot 8, mit ihnen. „Alle Fahrten“ = `clean.trips`, mit und ohne Flag; „Modell-Fahrten“ =
-  `clean.trips_model`, ohne Flag (`exclusion_reason IS NULL`).
-- **Kein Split:** vorher 17 Fahrten (10 mit Pickup im Dezember aus den Januar-Dateien, 7 im März), alle mit
-  `pickup_outside_months`, darum 0 Modell-Fahrten. Nachher 4,353,245 = 4,353,217 (Dezember) + 20 (November) + 7 (März) +
-  1 (2008); davon 137,824 mit Flag und 4,215,421 ohne. Die 10 Dezember-Fahrten haben das Flag `pickup_outside_months`
-  nicht mehr, weil Dezember jetzt ein geladener Monat ist.
-- **1,440 angefragte GMT-Stunden, 1,416 benutzte (ETL):** Angefragt sind 60 GMT-Tage (1. Januar bis 1. März), weil New York
-  im Winter 5 Stunden hinter GMT liegt und sonst der Abend des 28. Februar fehlt. Es bleiben 59 Tage × 24 = 1,416 Stunden
-  Ortszeit; die übrigen 24 (5 am 31. Dezember, 19 am 1. März) passen zu keiner Pickup-Stunde der Splits.
-- **Forecast statt observed (point-in-time correctness):** Zur **booking time** gibt es nur die Vorhersage; die Messung ist
-  erst später bekannt und steht nur in Run D.
-
 ### Step 2: Feature-Tabelle `lake.features.trips`
 
 Implementiert mit `src/build_features.py` (eine Transaktion = ein Snapshot mit Commit-Message), `sql/40_feature_history.sql`
