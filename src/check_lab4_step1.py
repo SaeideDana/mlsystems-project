@@ -3,7 +3,8 @@
 A. December als History: geladene Zeilen, Pickup-Monate in den Dezember-Dateien
 B. Splits vorher (Snapshot --before) und nachher (aktueller Snapshot): wie viele Fahrten kamen zu train?
 C. Wetter: Stunden je Quelle, NULLs, erste/letzte Ortszeit-Stunde, Gitterpunkt
-D. Alignment: nasseste Stunde im Februar (gemessen) und dieselbe Stunde eine Woche vorher: Fahrten, Median-Geschwindigkeit
+D. Alignment: nasseste Stunde im Februar (gemessen) und dieselbe Stunde ein und zwei Wochen vorher: Fahrten,
+   Median-Geschwindigkeit (eine Woche vorher = Feiertag, darum zusätzlich zwei Wochen vorher)
 E. Der 23. Februar: Fahrten je Tag und Wetter je Tag (beide Quellen)
 F. Feiertage: raw.holidays je Kalender
 
@@ -131,8 +132,8 @@ def check_weather(con: duckdb.DuckDBPyConnection) -> None:
 
 
 def check_alignment(con: duckdb.DuckDBPyConnection) -> None:
-    """D: the wettest February hour (observed) and the same hour a week earlier: trips and median speed."""
-    show(con, "D. Nasseste Stunde im Februar (gemessen) und dieselbe Stunde eine Woche vorher", f"""
+    """D: the wettest February hour (observed) and the same hour one (a holiday) and two weeks earlier: trips, median speed."""
+    show(con, "D. Nasseste Stunde im Februar (gemessen) und dieselbe Stunde ein und zwei Wochen vorher", f"""
         WITH wettest AS (
             SELECT hour_local
             FROM staging.weather_hourly
@@ -144,6 +145,8 @@ def check_alignment(con: duckdb.DuckDBPyConnection) -> None:
             SELECT 'nasseste Stunde' AS welche, hour_local FROM wettest
             UNION ALL
             SELECT 'eine Woche vorher', hour_local - INTERVAL 7 DAY FROM wettest
+            UNION ALL
+            SELECT 'zwei Wochen vorher', hour_local - INTERVAL 14 DAY FROM wettest
         ),
         weather AS (
             SELECT hour_local,

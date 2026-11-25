@@ -84,11 +84,13 @@ Gitterpunkt laut API (angefragt: 40.7812, −73.9665):
   | Stunde (Ortszeit) | Niederschlag observed (mm) | Niederschlag forecast (mm) | Schnee observed (cm) | Modell-Fahrten | Median-Geschwindigkeit |
   |---|---:|---:|---:|---:|---:|
   | 2026-02-23 08:00 (nasseste Stunde im Februar, observed) | 2.7 | 2.9 | 1.89 | 394 | 11.37 mph (18.30 km/h) |
-  | 2026-02-16 08:00 (eine Woche vorher) | 0.0 | 0.0 | 0.0 | 2,503 | 11.65 mph (18.75 km/h) |
+  | 2026-02-16 08:00 (eine Woche vorher, **Feiertag**: Washington's Birthday) | 0.0 | 0.0 | 0.0 | 2,503 | 11.65 mph (18.75 km/h) |
+  | 2026-02-09 08:00 (zwei Wochen vorher, kein Feiertag) | 0.0 | 0.0 | 0.0 | 6,893 | 8.19 mph (13.18 km/h) |
 
   Fahrten = `lake.clean.trips` ohne `exclusion_reason` mit Pickup in dieser Stunde; Geschwindigkeit =
-  `trip_distance / (duration_min / 60)`. Beide Stunden liegen im test-Split: gezählt werden nur Fahrten und
-  Geschwindigkeiten, keine Modellfehler.
+  `trip_distance / (duration_min / 60)`. Die Stunden am 23. und 16. Februar liegen im test-Split (nur Fahrten und
+  Geschwindigkeiten, keine Modellfehler), die am 9. Februar in validation. Die Zeile vom 9. Februar wurde später ergänzt
+  (berechnet auf der Test-Lake, die für den 23. und 16. Februar dieselben Zahlen liefert, `src/check_lab4_step1.py`, Teil D).
   - *Finding:* In der nassesten Stunde ist die Zahl der Fahrten gesunken (394 statt 2,503 eine Woche vorher).
     Die Geschwindigkeit hat sich kaum verändert, weil weniger Autos auf den Straßen waren.
     Der Rückgang der Fahrten liegt genau in der Stunde mit dem meisten Niederschlag: Wetter- und Fahrtstunden passen
