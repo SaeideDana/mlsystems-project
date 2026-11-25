@@ -123,6 +123,9 @@ Gitterpunkt laut API (angefragt: 40.7812, −73.9665):
 
 ## Feature table (Step 2)
 
+Beim Bauen der Features ist keine Fahrt verloren gegangen und keine doppelt vorgekommen: In jedem Split ist die Zahl der
+Zeilen vorher und nachher gleich.
+
 | Split | Rows in `clean.trips_model` | Rows in the feature table |
 |---|---|---|
 | train | 3,657,774 | 3,657,774 |
