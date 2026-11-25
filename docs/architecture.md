@@ -1018,7 +1018,16 @@ Gerechnet mit `src/check_lab4_step1.py --before 7` auf der Lake im Lab-Container
 
 Kein neuer Filter: Wetter und Feiertage werden vollständig geladen, die View `staging.weather_hourly` filtert nichts.
 
-### Kurz erklärt: Zeiträume, Dezember und Wetter (Step 1)
+### Warum gibt es kein Wetter für Dezember? (Step 1)
+
+Das Wetter ist ein Feature der einzelnen Fahrt: Es wird über die Pickup-Stunde mit der Fahrt verbunden. Die
+Dezember-Fahrten liegen in keinem Split und stehen nicht in der Feature-Tabelle. Sie dienen nur als History für die
+Statistiken der Januar-Fahrten (z. B. `zone_pair_median`), und diese Statistiken benutzen kein Wetter. Deshalb lädt
+`src/weather_etl.py` nur das Wetter für Januar und Februar.
+
+**Buch (*Designing ML Systems*):** Chapter 3 (ETL) und Chapter 5 (point-in-time correctness).
+
+### Kurz erklärt: Zeiträume, Dezember und Splits (Step 1)
 
 Alle Zeiten sind New Yorker Ortszeit; ein Split folgt aus der **Pickup-Zeit** (`sql/23_splits.sql`), nie aus dem Dateinamen.
 
@@ -1044,10 +1053,6 @@ Fahrtenzahlen: Snapshot 8, aus `reports/lab4.md` (Step 1).
   `pickup_outside_months`, darum 0 Modell-Fahrten. Nachher 4,353,245 = 4,353,217 (Dezember) + 20 (November) + 7 (März) +
   1 (2008); davon 137,824 mit Flag und 4,215,421 ohne. Die 10 Dezember-Fahrten haben das Flag `pickup_outside_months`
   nicht mehr, weil Dezember jetzt ein geladener Monat ist.
-- **Warum das Wetter nicht den Dezember abdeckt (Chapter 3: ETL, Chapter 5: point-in-time correctness):** Das Wetter ist
-  ein Feature der **einzelnen Fahrt**, über ihre Pickup-Stunde. Dezember-Fahrten sind in keinem Split und keine Zeile der
-  Feature-Tabelle; die Statistiken aus dem Dezember (`sql/40_feature_history.sql`) benutzen nur Dauer, Distanz, Zonen und
-  Tageszeit, kein Wetter. Der **ETL**-Schritt (`src/weather_etl.py`) lädt deshalb nur Januar und Februar.
 - **1,440 angefragte GMT-Stunden, 1,416 benutzte (ETL):** Angefragt sind 60 GMT-Tage (1. Januar bis 1. März), weil New York
   im Winter 5 Stunden hinter GMT liegt und sonst der Abend des 28. Februar fehlt. Es bleiben 59 Tage × 24 = 1,416 Stunden
   Ortszeit; die übrigen 24 (5 am 31. Dezember, 19 am 1. März) passen zu keiner Pickup-Stunde der Splits.

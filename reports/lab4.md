@@ -62,8 +62,8 @@ Die übrigen 24 GMT-Stunden fallen auf den 31. Dezember abends (5) und den 1. M�
 `precipitation`, `rain`, `snowfall`, `wind_speed_10m`. `raw.holidays`: 33 Tage (federal 11, ny_state 2, nyc_schools 20;
 nyc_schools reicht nur bis 2026-06-19).
 
-Erklärung der Zeiträume, der Spalten vorher/nachher und warum es kein Dezember-Wetter gibt: `docs/architecture.md`,
-Abschnitt „Kurz erklärt: Zeiträume, Dezember und Wetter (Step 1)“.
+Warum gibt es kein Wetter für Dezember? Siehe
+[docs/architecture.md](../docs/architecture.md#warum-gibt-es-kein-wetter-für-dezember-step-1).
 
 Gitterpunkt laut API (angefragt: 40.7812, −73.9665):
 
