@@ -69,6 +69,9 @@ Statistiken der Januar-Fahrten (z. B. `zone_pair_median`), und diese Statistiken
 
 **Buch (*Designing ML Systems*):** Chapter 3 (ETL) und Chapter 5 (point-in-time correctness).
 
+Angefragt ist bei Open-Meteo das Wetter für den Central Park (40.7812, −73.9665). Die API hat aber nicht für jeden genauen
+Punkt eigene Daten: Sie teilt die Erde in ein Gitter ein und liefert die Werte eines nahe gelegenen Gitterpunkts.
+
 Gitterpunkt laut API (angefragt: 40.7812, −73.9665):
 
 | Source | Breite | Länge | Höhe (m) |
