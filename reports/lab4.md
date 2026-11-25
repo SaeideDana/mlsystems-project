@@ -146,6 +146,9 @@ Gebaut mit `uv run python src/build_features.py --commit-message "build features
   | `zone_pair_median`, `trip_distance`, `is_flex_fare` | 0 | 0 | 0 |
   | `forecast_temperature_2m`, `forecast_precipitation`, `forecast_rain`, `forecast_snowfall`, `forecast_wind_speed_10m` | 0 | 0 | 0 |
 
+  Die Tabelle zeigt, woher der Median jeder Fahrt kommt: fast immer vom genauen Zonenpaar (99.8 %), nur selten vom
+  Borough-Paar.
+
   Woher `zone_pair_median` kommt (Fallback-Ebene, Spalte `zone_pair_level`):
 
   | Split | Zonenpaar | Borough-Paar | alle Fahrten |
