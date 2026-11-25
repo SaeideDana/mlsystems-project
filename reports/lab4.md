@@ -91,10 +91,10 @@ Gitterpunkt laut API (angefragt: 40.7812, −73.9665):
   `trip_distance / (duration_min / 60)`. Die Stunden am 23. und 16. Februar liegen im test-Split (nur Fahrten und
   Geschwindigkeiten, keine Modellfehler), die am 9. Februar in validation. Die Zeile vom 9. Februar wurde später ergänzt
   (berechnet auf der Test-Lake, die für den 23. und 16. Februar dieselben Zahlen liefert, `src/check_lab4_step1.py`, Teil D).
-  - *Finding:* In der nassesten Stunde ist die Zahl der Fahrten gesunken (394 statt 2,503 eine Woche vorher).
-    Die Geschwindigkeit hat sich kaum verändert, weil weniger Autos auf den Straßen waren.
-    Der Rückgang der Fahrten liegt genau in der Stunde mit dem meisten Niederschlag: Wetter- und Fahrtstunden passen
-    zusammen (die Umrechnung von GMT in New Yorker Ortszeit stimmt).
+  - *Finding:* Gegenüber dem 9. Februar ist die Zahl der Fahrten gesunken (394 statt 6,893) und die Geschwindigkeit
+    gestiegen (11.37 statt 8.19 mph), weil die Straßen leer waren.
+    Diese Prüfung allein kann nicht beweisen, dass die Stunden richtig zugeordnet sind, weil es zwei Zeiten gibt
+    (GMT und New Yorker Ortszeit).
 - **February 23** (what does the weather say?):
   - *Hypothese (vor dem Blick auf die Daten):* Das Wetter war an diesem Tag sehr schlecht.
 
