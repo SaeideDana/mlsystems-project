@@ -62,13 +62,6 @@ Die übrigen 24 GMT-Stunden fallen auf den 31. Dezember abends (5) und den 1. M�
 `precipitation`, `rain`, `snowfall`, `wind_speed_10m`. `raw.holidays`: 33 Tage (federal 11, ny_state 2, nyc_schools 20;
 nyc_schools reicht nur bis 2026-06-19).
 
-**Warum gibt es kein Wetter für Dezember?** Das Wetter ist ein Feature der einzelnen Fahrt: Es wird über die Pickup-Stunde mit der Fahrt verbunden. Die
-Dezember-Fahrten liegen in keinem Split und stehen nicht in der Feature-Tabelle. Sie dienen nur als History für die
-Statistiken der Januar-Fahrten (z. B. `zone_pair_median`), und diese Statistiken benutzen kein Wetter. Deshalb lädt
-`src/weather_etl.py` nur das Wetter für Januar und Februar.
-
-**Buch (*Designing ML Systems*):** Chapter 3 (ETL) und Chapter 5 (point-in-time correctness).
-
 Angefragt ist bei Open-Meteo das Wetter für den Central Park (40.7812, −73.9665). Die API hat aber nicht für jeden genauen
 Punkt eigene Daten: Sie teilt die Erde in ein Gitter ein und liefert die Werte eines nahe gelegenen Gitterpunkts.
 
@@ -91,6 +84,8 @@ Gitterpunkt laut API (angefragt: 40.7812, −73.9665):
   `trip_distance / (duration_min / 60)`. Die Stunden am 23. und 16. Februar liegen im test-Split (nur Fahrten und
   Geschwindigkeiten, keine Modellfehler), die am 9. Februar in validation. Die Zeile vom 9. Februar wurde später ergänzt
   (berechnet auf der Test-Lake, die für den 23. und 16. Februar dieselben Zahlen liefert, `src/check_lab4_step1.py`, Teil D).
+  Seit Lab 5 rechnet Teil D für test-Stunden keine Geschwindigkeit mehr (test gesperrt); die Werte für den 16. und
+  23. Februar stammen aus Lab 4.
   - *Finding:* Gegenüber dem 9. Februar ist die Zahl der Fahrten gesunken (394 statt 6,893) und die Geschwindigkeit
     gestiegen (11.37 statt 8.19 mph), weil die Straßen leer waren.
     Diese Prüfung allein kann nicht beweisen, dass die Stunden richtig zugeordnet sind, weil es zwei Zeiten gibt
@@ -123,8 +118,8 @@ Gitterpunkt laut API (angefragt: 40.7812, −73.9665):
 
 ## Feature table (Step 2)
 
-Beim Bauen der Features ist keine Fahrt verloren gegangen und keine doppelt vorgekommen: In jedem Split ist die Zahl der
-Zeilen vorher und nachher gleich.
+*Finding:* Beim Bauen der Features ist keine Fahrt verloren gegangen und keine doppelt vorgekommen: In jedem Split ist
+die Zahl der Zeilen vorher und nachher gleich.
 
 | Split | Rows in `clean.trips_model` | Rows in the feature table |
 |---|---|---|

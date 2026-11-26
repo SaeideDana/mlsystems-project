@@ -4,7 +4,8 @@ A. December als History: geladene Zeilen, Pickup-Monate in den Dezember-Dateien
 B. Splits vorher (Snapshot --before) und nachher (aktueller Snapshot): wie viele Fahrten kamen zu train?
 C. Wetter: Stunden je Quelle, NULLs, erste/letzte Ortszeit-Stunde, Gitterpunkt
 D. Alignment: nasseste Stunde im Februar (gemessen) und dieselbe Stunde ein und zwei Wochen vorher: Fahrten,
-   Median-Geschwindigkeit (eine Woche vorher = Feiertag, darum zusätzlich zwei Wochen vorher)
+   Median-Geschwindigkeit (eine Woche vorher = Feiertag, darum zusätzlich zwei Wochen vorher); für test-Stunden nur
+   die Zahl der Fahrten (test ist seit Lab 5 gesperrt)
 E. Der 23. Februar: Fahrten je Tag und Wetter je Tag (beide Quellen)
 F. Feiertage: raw.holidays je Kalender
 
@@ -132,7 +133,11 @@ def check_weather(con: duckdb.DuckDBPyConnection) -> None:
 
 
 def check_alignment(con: duckdb.DuckDBPyConnection) -> None:
-    """D: the wettest February hour (observed) and the same hour one (a holiday) and two weeks earlier: trips, median speed."""
+    """D: the wettest February hour (observed) and the same hour one (a holiday) and two weeks earlier: trips, median speed.
+
+    Since Lab 5 the test split is locked (AGENTS.md: test rows only for a row count until Lab 6): for test hours this part
+    counts trips and computes no speed (NULL); the speeds of 16 and 23 February in reports/lab4.md are from Lab 4.
+    """
     show(con, "D. Nasseste Stunde im Februar (gemessen) und dieselbe Stunde ein und zwei Wochen vorher", f"""
         WITH wettest AS (
             SELECT hour_local
@@ -155,18 +160,22 @@ def check_alignment(con: duckdb.DuckDBPyConnection) -> None:
                    max(snowfall)      FILTER (WHERE source = 'observed') AS snow_observed_cm,
                    max(snowfall)      FILTER (WHERE source = 'forecast') AS snow_forecast_cm
             FROM staging.weather_hourly GROUP BY hour_local
-        )
+        ),
+        test_range AS (SELECT pickup_from, pickup_to FROM lake.clean.splits WHERE split = 'test')
         SELECT h.welche, h.hour_local, w.precip_observed_mm, w.precip_forecast_mm, w.snow_observed_cm,
                w.snow_forecast_cm,
                count(t.pickup_datetime) AS model_trips,
-               round(median({SPEED_MPH}), 2) AS median_speed_mph,
-               round(median({SPEED_MPH}) * 1.609344, 2) AS median_speed_kmh
-        FROM hours AS h
+               round(median({SPEED_MPH}) FILTER (WHERE NOT h.is_test), 2) AS median_speed_mph,
+               round(median({SPEED_MPH}) FILTER (WHERE NOT h.is_test) * 1.609344, 2) AS median_speed_kmh
+        FROM (SELECT hours.*, hours.hour_local >= r.pickup_from AND hours.hour_local < r.pickup_to AS is_test
+              FROM hours CROSS JOIN test_range AS r) AS h
         JOIN weather AS w USING (hour_local)
         LEFT JOIN lake.clean.trips AS t
             ON t.exclusion_reason IS NULL
            AND t.pickup_datetime >= h.hour_local AND t.pickup_datetime < h.hour_local + INTERVAL 1 HOUR
-        GROUP BY ALL ORDER BY h.hour_local DESC
+        GROUP BY h.welche, h.hour_local, h.is_test, w.precip_observed_mm, w.precip_forecast_mm, w.snow_observed_cm,
+                 w.snow_forecast_cm
+        ORDER BY h.hour_local DESC
     """)
 
 

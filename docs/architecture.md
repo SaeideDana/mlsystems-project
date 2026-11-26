@@ -993,6 +993,17 @@ Implementiert mit `src/D5_ingest.py` (jetzt 3 Monate: `2025-12 2026-01 2026-02`)
 - **Feiertage:** `seeds/holidays.csv` wird wie alle Seeds von `load_seed_tables()` bei jedem Lauf von `src/D5_ingest.py`
   nach `raw.holidays` geladen (33 Tage: federal 11, ny_state 2, nyc_schools 20). Seit Step 2 lesen die
   Features daraus (`federal`, `nyc_schools`) und aus der Wetter-Vorhersage.
+- **Kein Wetter für Dezember (ETL, point-in-time correctness):** Das Wetter ist ein Feature der einzelnen Fahrt und wird
+  über die Pickup-Stunde verbunden (`sql/41_feature_rows.sql`). Dezember-Fahrten liegen in keinem Split und damit in keiner
+  Zeile der Feature-Tabelle (Join mit `lake.clean.splits`); die Statistiken aus dem Dezember (`sql/40_feature_history.sql`)
+  benutzen nur Dauer, Distanz, Zonen und Tageszeit, kein Wetter. Darum fragt `src/weather_etl.py` nur Januar und Februar
+  an (Chapter 3: ETL; Chapter 5: point-in-time correctness).
+- **Alignment check (`src/check_lab4_step1.py`, Teil D, nur lesen):** nasseste Februar-Stunde (observed) und dieselbe
+  Stunde eine und zwei Wochen vorher; die Woche vorher (16. Februar) ist ein Bundesfeiertag, darum zusätzlich der
+  9. Februar. Je Stunde: Niederschlag und Schnee (observed und forecast), Modell-Fahrten, Median-Geschwindigkeit. Die
+  Stunden am 16. und 23. Februar liegen im test-Split: seit Lab 5 dürfen von test nur Zeilen gezählt werden. Teil D
+  zählt darum für test-Stunden nur die Fahrten und rechnet keine Geschwindigkeit (`median(...) FILTER (WHERE NOT is_test)`,
+  Grenzen aus `lake.clean.splits`); die beiden Geschwindigkeiten im Report stammen aus Lab 4.
 
 ### Zeilenzahlen nach dem Laden von Dezember (berechnet, nicht geschätzt)
 
