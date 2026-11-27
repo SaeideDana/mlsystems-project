@@ -38,7 +38,9 @@ green 3.71 / yellow 3.64. Regel: EWR 21.58, N/A 13.96, Unknown 8.83; green 4.59 
    Wald 3.64 statt 4.61, Regel 4.42 statt 5.48). Erklärung (nach dem Öffnen geschrieben): In der zweiten Februarhälfte
    gab es wie im Januar Feiertage und Schnee; der test-Zeitraum ist dem Januar (train) darum ähnlicher als validation.
 2. **Mit validation ausgewählt wurde H0m**; die Einstellungen des Waldes A waren fest (Lab 4). Gewinn über die Regel:
-   H0m 0.81 → 0.74 min, Wald 0.87 → 0.78 min.
+   H0m 0.81 → 0.74 min, Wald 0.87 → 0.78 min. Der Gewinn über die Regel misst die Optimismus-Frage besser als die MAE,
+   weil die MAE für alle Modelle sinkt (auch für die Regel). Ein Optimismus durch die Auswahl von H0m ist nicht zu
+   sehen: der Gewinn von H0m sinkt nicht stärker als der des Waldes (0.07 gegen 0.08 min).
 3. **Wir wechseln nicht zum Wald**, obwohl er auf test etwas besser ist (3.64 statt 3.68), weil die Regel des Labs das
    verbietet und test jetzt schon gesehene Daten sind.
 4. **Die nächste ehrliche Zahl** kommt aus den echten Quotes im Betrieb (Step 7, Quote-Log): nach jeder Fahrt ist die
