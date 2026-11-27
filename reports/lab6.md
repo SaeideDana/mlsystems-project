@@ -8,13 +8,29 @@ your recommendation: [reports/lab5.md](lab5.md)
 
 | | Run ID | Validation MAE | Test MAE | Signed error (test) | Manhattan | Brooklyn | Queens | Bronx | Staten Island | Flex Fare / other |
 |---|---|---|---|---|---|---|---|---|---|---|
-| your model (Lab 5) | | | | | | | | | | |
-| random forest, run A (untuned) | | | | | | | | | | |
-| rule | | | | | | | | | | |
-| gain over the rule: your model | | | | | | | | | | |
-| gain over the rule: forest | | | | | | | | | | |
+| your model (Lab 5): H0m | 17 (test-Run 18) | 4.6703 (optimistisch) | **3.6811** | −1.73 | 3.20 | 6.60 | 6.10 | 8.63 | 7.37 (177) | 3.52 / 3.75 |
+| random forest, run A (untuned) | 11 (test-Run 19) | 4.6105 | **3.6377** | −1.63 | 3.15 | 6.52 | 6.12 | 8.80 | 7.46 (177) | 3.43 / 3.72 |
+| rule | 2 (test-Run 20) | 5.4774 | **4.4205** | −1.17 | 3.80 | 7.81 | 7.69 | 11.52 | 14.01 (177) | 4.21 / 4.51 |
+| gain over the rule: your model | | 0.8071 | 0.7394 | | 0.60 | 1.21 | 1.59 | 2.89 | 6.64 | 0.69 / 0.76 |
+| gain over the rule: forest | | 0.8669 | 0.7828 | | 0.65 | 1.29 | 1.57 | 2.72 | 6.55 | 0.78 / 0.79 |
 
-- Your expectation from Lab 5 (copy it here):
+MAE in Minuten. Slices und Signed error (Vorhersage − Ist, negativ = zu kurz) auf test; gain = MAE der Regel − MAE des
+Modells (positiv = Modell besser), gesamt mit 4 Stellen, je Slice aus den gerundeten Werten. Alle drei auf denselben
+1,543,200 test-Fahrten (15.–28. Februar; geprüft: Anzahl, Summe Dauer, Summe Distanz). Lauf:
+`uv run python src/eval_test.py --model-runs 17,11 --rule-run 2` im Lab-Container, einmal; Modelle aus ihren Dateien
+(kein neuer Fit), H0m mit den Features aus Snapshot 87, der Wald aus Snapshot 19; die Regel mit ihren Medianen aus
+Snapshot 6 (Kontrolle auf validation: 5.4773732465 min = Run 2). Aufgezeichnet als Runs 18, 19, 20
+(`lake.ml.runs`, `eval_split = 'test'`), Mediane in `lake.ml.rule_medians`. Weitere Slices auf test: H0m EWR 11.72
+(9 Fahrten), N/A 11.34 (135), Unknown 4.80 (1,522); green 3.75 / yellow 3.68. Wald: EWR 12.61, N/A 10.66, Unknown 4.71;
+green 3.71 / yellow 3.64. Regel: EWR 21.58, N/A 13.96, Unknown 8.83; green 4.59 / yellow 4.42.
+
+Änderung validation → test: H0m −0.9892 min, Wald −0.9728 min, Regel −1.0569 min.
+
+- Your expectation from Lab 5 (copy it here): In Lab 5 nur für H2: „Die test-MAE von H2 wird **höher** als 4.7782 min."
+  Für die drei ausgewerteten Modelle geschrieben in Lab 6, **vor** dem Öffnen des test-Splits
+  ([docs/design/lab6.md](../docs/design/lab6.md)): H0m **höher** als 4.67, Random Forest A **höher** als 4.61, Regel
+  **höher** als 5.48 (Feiertage und Schnee im test-Zeitraum; eine Änderung der Regel liegt am Zeitraum, nicht am
+  Modell); H0m ändert sich am meisten.
 
 **Findings** (higher or lower than expected, and why; what the rule's change tells you; is the split spent now?):
 
