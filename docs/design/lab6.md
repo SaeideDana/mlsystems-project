@@ -32,3 +32,16 @@ Empfohlen ist aber H0m. Darum hier, **bevor** der test-Split geöffnet wird, die
   Skript prüft Anzahl, Summe der Dauer und Summe der Distanz.
 - **Nur einmal:** Das Skript bricht ab, wenn einer der drei Runs schon eine test-Auswertung hat. Danach ändern wir kein
   Modell, kein Feature und keinen Schwellenwert mehr (sonst ist die test-Zahl verbraucht).
+
+## Step 2 — Model registry
+
+- **Tabelle:** `lake.ml.model_registry`, eine Zeile je Deployment: Run, Modelldatei und ihr sha256, Snapshot der
+  Trainings-Features (aus dem Run-Datensatz), Snapshot der Batch-Features, die der Service lädt, validation- und
+  test-MAE, Status `serving` / `retired`. Genau eine Zeile ist `serving`; ein neues Deployment setzt die vorige Zeile auf
+  `retired` und trägt ihr Ende ein.
+- **Zwei Zeiten:** `serving_from` / `serving_to` sind Zeiten des Szenarios (Buchungszeit): H0m quotet Buchungen ab dem
+  15. Februar 2026, 00:00 (Beginn des test-Splits, `labs/lab6.md`). `registered_at` / `retired_at` sind die echten Zeiten,
+  zu denen wir die Zeile geschrieben haben.
+- **Wann registrieren:** Die Batch-Feature-Tabellen (Mediane des Vormonats, Feiertage, Wetter) sind bisher nur
+  TEMP-Tabellen beim Bauen von `features.trips`; erst Step 3 legt sie in der Lake ab. Darum: Tabelle und Skript jetzt,
+  die echte Registrierung von H0m (Run 17) einmal nach Step 3, mit dem Snapshot dieser Tabellen.

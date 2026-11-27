@@ -1269,13 +1269,14 @@ Implementiert mit `tests/test_behaviour.py` (`uv run pytest tests/test_behaviour
   nicht ins Modell (docs/design/lab4.md, Entscheidung 7: nur über `zone_pair_median`). H0 und H1 benutzen deshalb genau
   die 13 Features von Run A, ohne Zonen-IDs; der Versuch mit `categorical_features` läuft nur einmal im Notebook.
 
-## Lab 6 — Step 1: der test-Split, einmal
+## Lab 6 — Step 1 und 2: der test-Split, einmal, und die Model registry
 
 Implementiert mit `src/eval_test.py`, `sql/70_ml_runs_eval_columns.sql` (neue Spalten in `lake.ml.runs`),
 `sql/71_ml_rule_medians.sql` und `sql/72_rule_predictions_for_split.sql` (die Regel für einen Split); Metriken je Slice
-wie bisher mit `sql/31_run_metrics.sql`. Diagramm: `src/figures_lab6.py`. Plan und Erwartungen: `docs/design/lab6.md`.
+wie bisher mit `sql/31_run_metrics.sql`. Step 2: `src/register_model.py` und `sql/73_ml_model_registry.sql`.
+Diagramm: `src/figures_lab6.py`. Plan und Erwartungen: `docs/design/lab6.md`.
 
-![Lab 6 Step 1: gespeicherte Modelle und die Regel einmal auf test, als test-Runs aufgezeichnet](figures/lab6_test_once.svg)
+![Lab 6 Step 1 und 2: gespeicherte Modelle und die Regel einmal auf test, test-Runs, Model registry](figures/lab6_deployment.svg)
 
 - **Batch-Auswertung, kein neuer Fit (model registry vorbereitet):** das Modell kommt aus der Datei, die sein Run
   gespeichert hat (`lake.ml.run_costs.model_path`), die Features aus dem Snapshot, den der Run gelesen hat
@@ -1290,6 +1291,12 @@ wie bisher mit `sql/31_run_metrics.sql`. Diagramm: `src/figures_lab6.py`. Plan u
 - **Data lineage:** ein test-Run zeigt mit `evaluated_run` auf den Run seines Modells; `lake.ml.rule_medians` hält
   die Mediane, mit denen die Regel auf test lief. Bisherige Runs bekommen `eval_split = 'validation'` (Default der
   neuen Spalte, ohne die alten Zeilen umzuschreiben).
+- **Model registry (Step 2):** `lake.ml.model_registry` hält je Deployment Run, Modelldatei mit sha256 (der Service
+  prüft ihn), Trainings- und Feature-Snapshot, MAE auf validation und test und die Zeiten. Ein neues Deployment setzt in
+  derselben Transaktion die dienende Zeile auf `retired`; danach gibt es genau eine `serving`-Zeile (sonst `ROLLBACK`).
+  `serving_from`/`serving_to` sind Buchungszeiten des Szenarios (R5: welches Modell quotete am 20. Februar?),
+  `registered_at`/`retired_at` echte Zeiten. Getestet nur auf einer synthetischen Mini-Lake; die Registrierung von
+  H0m folgt nach Step 3.
 
 ## Abweichungen vom Design — Lab 6
 
