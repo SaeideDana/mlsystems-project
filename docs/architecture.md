@@ -1268,3 +1268,34 @@ Implementiert mit `tests/test_behaviour.py` (`uv run pytest tests/test_behaviour
 - **Zonen-IDs:** `labs/lab5.md` sagt "Zone IDs go in as numbers (as in Lab 4)". In unserem Lab 4 gehen die Zonen-IDs
   nicht ins Modell (docs/design/lab4.md, Entscheidung 7: nur über `zone_pair_median`). H0 und H1 benutzen deshalb genau
   die 13 Features von Run A, ohne Zonen-IDs; der Versuch mit `categorical_features` läuft nur einmal im Notebook.
+
+## Lab 6 — Step 1: der test-Split, einmal
+
+Implementiert mit `src/eval_test.py`, `sql/70_ml_runs_eval_columns.sql` (neue Spalten in `lake.ml.runs`),
+`sql/71_ml_rule_medians.sql` und `sql/72_rule_predictions_for_split.sql` (die Regel für einen Split); Metriken je Slice
+wie bisher mit `sql/31_run_metrics.sql`. Diagramm: `src/figures_lab6.py`. Plan und Erwartungen: `docs/design/lab6.md`.
+
+![Lab 6 Step 1: gespeicherte Modelle und die Regel einmal auf test, als test-Runs aufgezeichnet](figures/lab6_test_once.svg)
+
+- **Batch-Auswertung, kein neuer Fit (model registry vorbereitet):** das Modell kommt aus der Datei, die sein Run
+  gespeichert hat (`lake.ml.run_costs.model_path`), die Features aus dem Snapshot, den der Run gelesen hat
+  (`AT (VERSION => …)`). So misst test genau das Modell, das ausgeliefert wird, nicht ein neu trainiertes.
+- **Der test-Split öffnet einmal:** `already_on_test()` bricht ab, wenn einer der Runs schon einen Datensatz mit
+  `eval_split = 'test'` hat. Alles wird zuerst gerechnet und ausgegeben, erst dann geschrieben (je Auswertung eine
+  Transaktion mit Commit-Message), damit ein Fehler beim Ausgeben keine halbe Auswertung hinterlässt.
+- **Baseline auf denselben Fahrten:** die Regel (Run 2) wird mit ihren Medianen aus Snapshot 6 auf genau den
+  test-Fahrten der Modelle ausgewertet (Prüfung: Anzahl, Summe Dauer, Summe Distanz). Ihr Unterschied zwischen
+  validation und test zeigt, wie sehr sich der Zeitraum ändert; der Gewinn eines Modells über die Regel zeigt, wie viel
+  davon am Modell liegt (**model selection**: optimistische validation-MAE).
+- **Data lineage:** ein test-Run zeigt mit `evaluated_run` auf den Run seines Modells; `lake.ml.rule_medians` hält
+  die Mediane, mit denen die Regel auf test lief. Bisherige Runs bekommen `eval_split = 'validation'` (Default der
+  neuen Spalte, ohne die alten Zeilen umzuschreiben).
+
+## Abweichungen vom Design — Lab 6
+
+- **Mediane der Regel:** `labs/lab6.md` sagt "the medians stored with your rule run". Run 2 (Lab 3) hat seine Mediane
+  nicht gespeichert, nur den gelesenen Snapshot (6). `src/eval_test.py` berechnet sie aus genau diesem Snapshot neu
+  (`sql/72`), prüft sie auf validation gegen die MAE von Run 2 (Abbruch bei mehr als 1e-9 min Unterschied) und speichert
+  sie mit dem test-Run in `lake.ml.rule_medians`.
+- **Random Forest A = Run 11:** Run 3/4 aus Lab 4 haben keine Modelldatei; Run 11 (Lab 5) ist derselbe Wald mit
+  denselben Einstellungen und derselben validation-MAE (4.61) und hat eine.

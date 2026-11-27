@@ -156,16 +156,22 @@ def write_run_record(con: duckdb.DuckDBPyConnection, author: str, record: dict) 
         con.execute("CREATE SCHEMA IF NOT EXISTS lake.ml")
         run_ddl_file(con, "32_ml_runs.sql")          # dieselben Dateien wie src/run_rule.py; nötig, wenn noch
         run_ddl_file(con, "33_ml_run_metrics.sql")   # kein Regel-Run in dieser Lake liegt
+        run_ddl_file(con, "70_ml_runs_eval_columns.sql")   # Lab 6: eval_split, evaluated_run, n_test, mae_test_min
         run_id = con.execute("SELECT COALESCE(MAX(run_id), 0) + 1 FROM lake.ml.runs").fetchone()[0]
         con.execute("CALL lake.set_commit_message(?, ?)",
                     [author, f"run {run_id}: {record['note']} (liest Snapshot {record['snapshot_id']})"])
-        con.execute("INSERT INTO lake.ml.runs VALUES (?, now()::TIMESTAMP, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        eval_split = record.get("eval_split", "validation")   # Lab 6: 'test' für die einmalige test-Auswertung
+        con.execute("INSERT INTO lake.ml.runs (run_id, run_time, note, model, model_settings, features, snapshot_id, "
+                    "git_commit, git_dirty, split_definition, data_definition, n_train, n_validation, "
+                    "n_validation_fallback, mae_validation_min, eval_split, evaluated_run, n_test, mae_test_min) "
+                    "VALUES (?, now()::TIMESTAMP, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                     [run_id, record["note"], record.get("model", MODEL), record["settings"], record["features"],
                      record["snapshot_id"], record["git_commit"], record["git_dirty"],
                      record["split_definition"], record["data_definition"],
-                     record["n_train"], record["n_validation"], record["n_fallback"], record["mae"]])
-        con.execute("INSERT INTO lake.ml.run_metrics SELECT ?, 'validation', slice_type, slice, n, mae_min, mae_usd, "
-                    "mean_error_min FROM run_metrics", [run_id])
+                     record["n_train"], record["n_validation"], record["n_fallback"], record["mae"],
+                     eval_split, record.get("evaluated_run"), record.get("n_test"), record.get("mae_test")])
+        con.execute("INSERT INTO lake.ml.run_metrics SELECT ?, ?, slice_type, slice, n, mae_min, mae_usd, "
+                    "mean_error_min FROM run_metrics", [run_id, eval_split])
         if record.get("after_insert"):   # z. B. Kosten eines Runs (src/train_model.py), im selben Snapshot
             record["after_insert"](con, run_id)
         if record.get("importance"):

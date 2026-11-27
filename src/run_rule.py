@@ -100,7 +100,9 @@ def write_run_record(con: duckdb.DuckDBPyConnection, author: str, record: dict) 
         run_id = con.execute("SELECT COALESCE(MAX(run_id), 0) + 1 FROM lake.ml.runs").fetchone()[0]
         con.execute("CALL lake.set_commit_message(?, ?)",
                     [author, f"run {run_id}: {record['note']} (liest Snapshot {record['snapshot_id']})"])
-        con.execute("INSERT INTO lake.ml.runs VALUES (?, now()::TIMESTAMP, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        con.execute("INSERT INTO lake.ml.runs (run_id, run_time, note, model, model_settings, features, snapshot_id, "
+                    "git_commit, git_dirty, split_definition, data_definition, n_train, n_validation, "
+                    "n_validation_fallback, mae_validation_min) VALUES (?, now()::TIMESTAMP, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                     [run_id, record["note"], MODEL, MODEL_SETTINGS, FEATURES,
               record["snapshot_id"], record["git_commit"], record["git_dirty"],
               record["split_definition"], DATA_DEFINITION,
