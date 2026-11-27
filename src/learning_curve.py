@@ -30,7 +30,7 @@ from matplotlib.ticker import NullFormatter
 from sklearn.ensemble import HistGradientBoostingRegressor
 from threadpoolctl import threadpool_limits
 
-from train_forest import LABEL, choose_features, connect, git, load_split
+from train_forest import LABEL, choose_features, connect, git, load_split, run_ddl_file
 from train_model import RUN_A_FEATURES, THREADS, as_matrix64, best_params_from_study
 
 
@@ -78,23 +78,14 @@ def record_curve(con, author: str, rows: list[dict]) -> None:
     con.execute("BEGIN")
     try:
         con.execute("CREATE SCHEMA IF NOT EXISTS lake.ml")
-        con.execute("""
-            CREATE TABLE IF NOT EXISTS lake.ml.learning_curve (
-                study_name VARCHAR, curve_time TIMESTAMP, snapshot_id BIGINT, git_commit VARCHAR, git_dirty BOOLEAN,
-                settings VARCHAR, features VARCHAR, n_train BIGINT, train_definition VARCHAR, n_validation BIGINT,
-                mae_validation_min DOUBLE, fit_seconds DOUBLE
-            )
-        """)
+        run_ddl_file(con, "62_ml_learning_curve.sql")
         con.execute("CALL lake.set_commit_message(?, ?)",
                     [author, f"learning curve {rows[0]['study_name']}: {len(rows)} Punkte "
                              f"(liest Snapshot {rows[0]['snapshot_id']})"])
         for r in rows:
-            con.execute("""
-                INSERT INTO lake.ml.learning_curve
-                    (study_name, curve_time, snapshot_id, git_commit, git_dirty, settings, features, n_train,
-                     train_definition, n_validation, mae_validation_min, fit_seconds)
-                VALUES (?, now()::TIMESTAMP, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """, [r["study_name"], r["snapshot_id"], r["git_commit"], r["git_dirty"], r["settings"], r["features"],
+            con.execute("INSERT INTO lake.ml.learning_curve (study_name, curve_time, snapshot_id, git_commit, git_dirty, "
+                        "settings, features, n_train, train_definition, n_validation, mae_validation_min, fit_seconds) "
+                        "VALUES (?, now()::TIMESTAMP, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", [r["study_name"], r["snapshot_id"], r["git_commit"], r["git_dirty"], r["settings"], r["features"],
                   r["n_train"], r["train_definition"], r["n_validation"], r["mae"], r["fit_seconds"]])
         con.execute("COMMIT")
     except Exception:

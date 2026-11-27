@@ -195,14 +195,7 @@ def load_raw_parquet(
     """Load Parquet source rows unchanged into one raw table."""
     files = [str(path) for path in paths]
 
-    con.execute(
-        f"""
-        CREATE OR REPLACE TABLE raw.{table} AS
-        SELECT *
-        FROM read_parquet(?, union_by_name = true)
-        """,
-        [files],
-    )
+    con.execute(f"CREATE OR REPLACE TABLE raw.{table} AS SELECT * FROM read_parquet(?, union_by_name = true)", [files])
 
     source_rows = con.execute(
         """
@@ -238,14 +231,7 @@ def load_raw_csv(
             f"Required source file not found: {path}"
         )
 
-    con.execute(
-        f"""
-        CREATE OR REPLACE TABLE raw.{table} AS
-        SELECT *
-        FROM read_csv_auto(?)
-        """,
-        [str(path)],
-    )
+    con.execute(f"CREATE OR REPLACE TABLE raw.{table} AS SELECT * FROM read_csv_auto(?)", [str(path)])
 
     source_rows = con.execute(
         """

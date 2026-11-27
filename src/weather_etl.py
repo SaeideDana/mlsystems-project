@@ -93,11 +93,8 @@ def land_raw(con: duckdb.DuckDBPyConnection, source: str, frame: pd.DataFrame) -
     """Load: one raw table per source, row count checked against the JSON."""
     con.execute("CREATE SCHEMA IF NOT EXISTS raw")
     con.register("weather_frame", frame)
-    con.execute(f"""
-        CREATE OR REPLACE TABLE raw.weather_{source} AS
-        SELECT CAST(time_unix AS BIGINT) AS time_unix, {", ".join(HOURLY_VARIABLES)}
-        FROM weather_frame
-    """)
+    con.execute(f"CREATE OR REPLACE TABLE raw.weather_{source} AS "
+                f"SELECT CAST(time_unix AS BIGINT) AS time_unix, {', '.join(HOURLY_VARIABLES)} FROM weather_frame")
     con.unregister("weather_frame")
     rows = con.execute(f"SELECT count(*) FROM raw.weather_{source}").fetchone()[0]
     assert rows == len(frame), f"raw.weather_{source}: {rows} Zeilen, JSON: {len(frame)}"

@@ -25,7 +25,8 @@ Fest: `loss="absolute_error"`, `early_stopping=False`, `random_state=42` (AGENTS
 
 ### Erwartung für den test-Split
 
-Aufgeschrieben in Lab 5, vor dem Öffnen des test-Splits (Lab 6 prüft sie). H2s validation-MAE: 4.7782 min.
+Aufgeschrieben in Lab 5, vor dem Öffnen des test-Splits (Lab 6 prüft sie). H2s validation-MAE: 4.7782 min (optimistisch: die Einstellungen wurden nach dem
+validation-Score gewählt).
 
 - **Erwartung:** Die test-MAE von H2 wird **höher** als 4.7782 min.
 - **Begründung:** Der test-Split sind neue Daten; das Tuning hat eine Kombination ausgewählt, die auf validation gut war,
@@ -36,6 +37,7 @@ Aufgeschrieben in Lab 5, vor dem Öffnen des test-Splits (Lab 6 prüft sie). H2s
 
 - **Modell für das Deployment: H0m** (Run 17: `HistGradientBoostingRegressor` mit den Voreinstellungen und
   `monotonic_cst` +1 für `trip_distance`), weil H0m nie eine kürzere Quote für eine längere Fahrt gibt (directional-Test
-  0.00 %); dafür ist die validation-MAE 0.08 min größer als bei H0 (4.67 gegen 4.59 min). Zuerst war H0 gewählt; H0
+  0.00 %); dafür ist die validation-MAE 0.08 min größer als bei H0 (4.67 gegen 4.59 min; beide optimistisch, weil das
+  Modell nach dem Blick auf validation gewählt wurde). Zuerst war H0 gewählt; H0
   besteht den directional-Test nicht (5.74 %). Early stopping (zufällige 10 %): trotzdem war H0 auf dem zeitlich
   getrennten validation am besten. Details und Belege: [reports/lab5.md](../../reports/lab5.md), Step 5.

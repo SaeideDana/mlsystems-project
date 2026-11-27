@@ -43,15 +43,8 @@ def prepare_sqlite(
     duck: duckdb.DuckDBPyConnection,
 ) -> sqlite3.Connection:
     """Copy the same benchmark rows from DuckDB into SQLite."""
-    SQL_SCRIPT = """
-    CREATE TABLE block3_benchmark_trips (
-        trip_id INTEGER PRIMARY KEY,
-        PULocationID INTEGER,
-        DOLocationID INTEGER,
-        payment_type INTEGER,
-        fare_amount REAL
-    );
-    """
+    SQL_SCRIPT = ("CREATE TABLE block3_benchmark_trips (trip_id INTEGER PRIMARY KEY, PULocationID INTEGER, "
+                  "DOLocationID INTEGER, payment_type INTEGER, fare_amount REAL);")
     if SQLITE_DB.exists():
         SQLITE_DB.unlink()
 
@@ -124,13 +117,7 @@ def benchmark_duckdb_inserts(
 ) -> float:
     """Insert rows one at a time with one transaction per row."""
     con.execute("DROP TABLE IF EXISTS block3_insert_test")
-    con.execute("""
-        CREATE TABLE block3_insert_test (
-            trip_id BIGINT,
-            PULocationID INTEGER,
-            fare_amount DOUBLE
-        )
-    """)
+    con.execute("CREATE TABLE block3_insert_test (trip_id BIGINT, PULocationID INTEGER, fare_amount DOUBLE)")
 
     start = time.perf_counter()
 
@@ -151,13 +138,7 @@ def benchmark_sqlite_inserts(
 ) -> float:
     """Insert rows one at a time with one transaction per row."""
     con.execute("DROP TABLE IF EXISTS block3_insert_test")
-    con.execute("""
-        CREATE TABLE block3_insert_test (
-            trip_id INTEGER,
-            PULocationID INTEGER,
-            fare_amount REAL
-        )
-    """)
+    con.execute("CREATE TABLE block3_insert_test (trip_id INTEGER, PULocationID INTEGER, fare_amount REAL)")
 
     start = time.perf_counter()
 

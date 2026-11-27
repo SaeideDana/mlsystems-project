@@ -40,7 +40,7 @@ from sklearn.ensemble import HistGradientBoostingRegressor, RandomForestRegresso
 from threadpoolctl import threadpool_limits
 
 from train_forest import (FOREST_SETTINGS, LABEL, SLICE_COLUMNS, choose_features, connect, evaluate, git,
-                          load_split, print_metrics, split_definition, write_run_record)
+                          load_split, print_metrics, run_ddl_file, split_definition, write_run_record)
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -149,12 +149,7 @@ def cost_writer(cost: dict, temp_path: Path):
     def write(con, run_id: int) -> None:
         final = MODEL_DIR / f"run_{run_id}.joblib"
         temp_path.replace(final)
-        con.execute("""
-            CREATE TABLE IF NOT EXISTS lake.ml.run_costs (
-                run_id INTEGER, fit_seconds DOUBLE, peak_memory_mb DOUBLE, model_file_mb DOUBLE, model_path VARCHAR,
-                quote_median_ms DOUBLE, quote_p95_ms DOUBLE, n_quotes INTEGER, threads INTEGER
-            )
-        """)
+        run_ddl_file(con, "60_ml_run_costs.sql")
         con.execute("INSERT INTO lake.ml.run_costs VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
                     [run_id, cost["fit_seconds"], cost["peak_memory_mb"], cost["model_file_mb"], str(final),
                      cost["quote_median_ms"], cost["quote_p95_ms"], N_QUOTES, THREADS])

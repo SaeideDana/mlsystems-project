@@ -144,27 +144,18 @@ def evaluate(con: duckdb.DuckDBPyConnection, validation: dict[str, np.ndarray], 
     return con.execute("SELECT mae_min FROM run_metrics WHERE slice_type = 'alle'").fetchone()[0]
 
 
+def run_ddl_file(con: duckdb.DuckDBPyConnection, name: str) -> None:
+    """Create one lake.ml table from its sql/ file (CREATE TABLE IF NOT EXISTS: existing rows stay)."""
+    con.execute((ROOT / "sql" / name).read_text())
+
+
 def write_run_record(con: duckdb.DuckDBPyConnection, author: str, record: dict) -> int:
     """Write the run and its metrics to lake.ml in one transaction (= one snapshot); return the run ID."""
     con.execute("BEGIN")
     try:
         con.execute("CREATE SCHEMA IF NOT EXISTS lake.ml")
-        con.execute("""
-            CREATE TABLE IF NOT EXISTS lake.ml.runs (
-                run_id INTEGER, run_time TIMESTAMP, note VARCHAR,
-                model VARCHAR, model_settings VARCHAR, features VARCHAR,
-                snapshot_id BIGINT, git_commit VARCHAR, git_dirty BOOLEAN,
-                split_definition VARCHAR, data_definition VARCHAR,
-                n_train BIGINT, n_validation BIGINT, n_validation_fallback BIGINT,
-                mae_validation_min DOUBLE
-            )
-        """)
-        con.execute("""
-            CREATE TABLE IF NOT EXISTS lake.ml.run_metrics (
-                run_id INTEGER, split VARCHAR, slice_type VARCHAR, slice VARCHAR,
-                n BIGINT, mae_min DOUBLE, mae_usd DOUBLE, mean_error_min DOUBLE
-            )
-        """)   # gleiches Schema wie in src/run_rule.py; nötig, wenn noch kein Regel-Run in dieser Lake liegt
+        run_ddl_file(con, "32_ml_runs.sql")          # dieselben Dateien wie src/run_rule.py; nötig, wenn noch
+        run_ddl_file(con, "33_ml_run_metrics.sql")   # kein Regel-Run in dieser Lake liegt
         run_id = con.execute("SELECT COALESCE(MAX(run_id), 0) + 1 FROM lake.ml.runs").fetchone()[0]
         con.execute("CALL lake.set_commit_message(?, ?)",
                     [author, f"run {run_id}: {record['note']} (liest Snapshot {record['snapshot_id']})"])
@@ -173,19 +164,12 @@ def write_run_record(con: duckdb.DuckDBPyConnection, author: str, record: dict) 
                      record["snapshot_id"], record["git_commit"], record["git_dirty"],
                      record["split_definition"], record["data_definition"],
                      record["n_train"], record["n_validation"], record["n_fallback"], record["mae"]])
-        con.execute("""
-            INSERT INTO lake.ml.run_metrics
-            SELECT ?, 'validation', slice_type, slice, n, mae_min, mae_usd, mean_error_min FROM run_metrics
-        """, [run_id])
+        con.execute("INSERT INTO lake.ml.run_metrics SELECT ?, 'validation', slice_type, slice, n, mae_min, mae_usd, "
+                    "mean_error_min FROM run_metrics", [run_id])
         if record.get("after_insert"):   # z. B. Kosten eines Runs (src/train_model.py), im selben Snapshot
             record["after_insert"](con, run_id)
         if record.get("importance"):
-            con.execute("""
-                CREATE TABLE IF NOT EXISTS lake.ml.run_feature_importance (
-                    run_id INTEGER, feature VARCHAR, importance_mae_min DOUBLE, importance_std_min DOUBLE,
-                    n_validation_sample BIGINT, n_repeats INTEGER
-                )
-            """)
+            run_ddl_file(con, "44_ml_run_feature_importance.sql")
             for feature, mean, std in record["importance"]:
                 con.execute("INSERT INTO lake.ml.run_feature_importance VALUES (?, ?, ?, ?, ?, ?)",
                             [run_id, feature, mean, std, record["importance_rows"], IMPORTANCE_REPEATS])

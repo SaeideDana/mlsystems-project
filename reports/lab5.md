@@ -81,6 +81,9 @@ Die zehn besten Trials (Study `lab5_hgb_tpe`, aus `lake.ml.tuning_trials`; die W
 
 Abstand bester zu zehntbestem Trial: 0.0240 min; Seed-Rauschen von H2 (random_state 42 gegen 0): 0.0037 min.
 
+*Alle validation-MAE dieses Abschnitts (Trials und H2) sind optimistisch: die Einstellungen wurden nach dem
+validation-Score gewählt. Eine ehrliche Zahl gibt erst der test-Split, einmal, im Deployment-Lab (Lab 6).*
+
 H2 = bester Trial der Study `lab5_hgb_tpe`, neu gefittet auf allen 3,657,774 train-Fahrten
 (`src/train_model.py --model h2 --study-name lab5_hgb_tpe --features "$A"`), validation 1,801,028 Fahrten.
 
@@ -158,6 +161,7 @@ Tests: `uv run pytest tests/test_behaviour.py -s -v` auf 18,011 validation-Fahrt
 mit `trip_id`); H2m mit `LAB5_MODEL_RUN=16`. Run H2m (`src/train_model.py --model h2 --study-name lab5_hgb_tpe --monotonic
 trip_distance`) auf allen validation-Fahrten: MAE 4.83 min; Manhattan 4.31, Brooklyn 7.98, Queens 7.82, Bronx 9.99,
 Staten Island 7.43 (201 Fahrten), yellow 4.83 / green 4.66, Flex Fare 4.36 / übrige 5.05, mittlerer Fehler −3.41 min.
+Die validation-MAE von H2 und H2m ist optimistisch (die H2-Einstellungen wurden auf validation gewählt).
 H2m auf dem 1 %-Ausschnitt je Taxi-Typ: yellow 17,833 Fahrten, MAE 4.824, mittlerer Fehler −3.403 min; green 178 Fahrten,
 MAE 5.454, mittlerer Fehler −3.412 min.
 

@@ -792,15 +792,24 @@ sequenceDiagram
     participant L as DuckLake
 
     U->>I: --months ... --commit-message "..."
+    I->>I: extract_sources(): fehlende Dateien nach data/raw/ laden
     I->>W: load_raw(), set_requested_months()
-    I->>W: run_transformations(): staging, dq_report
+    I->>W: run_transformations(): sql/11, 12, 13, 15 (staging, dq_report)
     I->>L: attach_lake()
-    I->>L: BEGIN, set_commit_message(author, message)
-    I->>L: sql/20, sql/21, sql/22
+    I->>L: write_clean_layer_to_lake(): BEGIN, set_commit_message(author, message)
+    I->>L: sql/20, sql/21, sql/22, sql/23
     I->>L: COMMIT = neuer Snapshot
     I->>L: Prüfung count(lake.clean.trips) = count(staging.trips)
     I->>L: print_exclusion_summary(), print_snapshots()
 ```
+
+- **Batch, ELT:** ein Lauf lädt die angefragten Monate unverändert nach `raw` (Dateien, die schon in `data/raw/` liegen,
+  werden nicht neu geladen) und baut alles Weitere in SQL neu (`CREATE OR REPLACE`): ein zweiter Lauf gibt dasselbe Ergebnis.
+- **Versionierung:** `sql/20` bis `sql/23` laufen in **einer** Transaktion mit Commit-Message; das gibt genau einen neuen
+  DuckLake-Snapshot. Bricht ein Schritt ab, gibt es keinen halben Snapshot (`ROLLBACK`).
+- **Data lineage, flag, don't delete:** Nach dem `COMMIT` prüft `main()`, dass `lake.clean.trips` genauso viele Zeilen hat
+  wie `staging.trips`; sonst bricht der Lauf ab. `raw` und `staging` bleiben in `warehouse.duckdb`, nur die Clean-Schicht
+  ist versioniert.
 
 ### Snapshots im Lab-Container (Stand 2026-11-19)
 
@@ -861,7 +870,9 @@ flowchart LR
 
 ## Lab 3 — Run 1: die aktuelle Regel mit Herkunft (Step 5)
 
-Implementiert mit `src/run_rule.py`, `sql/30_run_rule_predictions.sql` und `sql/31_run_metrics.sql`.
+Implementiert mit `src/run_rule.py`, `sql/30_run_rule_predictions.sql` und `sql/31_run_metrics.sql`. Die Tabellen des
+Run-Datensatzes sind in `sql/32_ml_runs.sql` und `sql/33_ml_run_metrics.sql` definiert (`CREATE TABLE IF NOT EXISTS`,
+ausgeführt von `run_ddl_file()` in derselben Transaktion wie der Run).
 
 ```mermaid
 flowchart LR
@@ -993,18 +1004,6 @@ Implementiert mit `src/D5_ingest.py` (jetzt 3 Monate: `2025-12 2026-01 2026-02`)
 - **Feiertage:** `seeds/holidays.csv` wird wie alle Seeds von `load_seed_tables()` bei jedem Lauf von `src/D5_ingest.py`
   nach `raw.holidays` geladen (33 Tage: federal 11, ny_state 2, nyc_schools 20). Seit Step 2 lesen die
   Features daraus (`federal`, `nyc_schools`) und aus der Wetter-Vorhersage.
-- **Kein Wetter für Dezember (ETL, point-in-time correctness):** Das Wetter ist ein Feature der einzelnen Fahrt und wird
-  über die Pickup-Stunde verbunden (`sql/41_feature_rows.sql`). Dezember-Fahrten liegen in keinem Split und damit in keiner
-  Zeile der Feature-Tabelle (Join mit `lake.clean.splits`); die Statistiken aus dem Dezember (`sql/40_feature_history.sql`)
-  benutzen nur Dauer, Distanz, Zonen und Tageszeit, kein Wetter. Darum fragt `src/weather_etl.py` nur Januar und Februar
-  an (Chapter 3: ETL; Chapter 5: point-in-time correctness).
-- **Alignment check (`src/check_lab4_step1.py`, Teil D, nur lesen):** nasseste Februar-Stunde (observed) und dieselbe
-  Stunde eine und zwei Wochen vorher; die Woche vorher (16. Februar) ist ein Bundesfeiertag, darum zusätzlich der
-  9. Februar. Je Stunde: Niederschlag und Schnee (observed und forecast), Modell-Fahrten, Median-Geschwindigkeit. Die
-  Stunden am 16. und 23. Februar liegen im test-Split: seit Lab 5 dürfen von test nur Zeilen gezählt werden. Teil D
-  zählt darum für test-Stunden nur die Fahrten und rechnet keine Geschwindigkeit (`median(...) FILTER (WHERE NOT is_test)`,
-  Grenzen aus `lake.clean.splits`); die beiden Geschwindigkeiten im Report stammen aus Lab 4.
-
 ### Zeilenzahlen nach dem Laden von Dezember (berechnet, nicht geschätzt)
 
 Gerechnet mit `src/check_lab4_step1.py --before 7` auf der Lake im Lab-Container, **Snapshot 8**
@@ -1028,6 +1027,21 @@ Gerechnet mit `src/check_lab4_step1.py --before 7` auf der Lake im Lab-Container
 | `negotiated_fare` | 54,996 |
 
 Kein neuer Filter: Wetter und Feiertage werden vollständig geladen, die View `staging.weather_hourly` filtert nichts.
+
+### Wetter: Dezember und Alignment check (Step 1)
+
+**Kein Wetter für Dezember (ETL, point-in-time correctness):** Das Wetter ist ein Feature der einzelnen Fahrt und wird
+über die Pickup-Stunde verbunden (`sql/41_feature_rows.sql`). Dezember-Fahrten liegen in keinem Split und damit in
+keiner Zeile der Feature-Tabelle (Join mit `lake.clean.splits`); die Statistiken aus dem Dezember
+(`sql/40_feature_history.sql`) benutzen nur Dauer, Distanz, Zonen und Tageszeit, kein Wetter. Darum fragt
+`src/weather_etl.py` nur Januar und Februar an (Chapter 3: ETL; Chapter 5: point-in-time correctness).
+
+**Alignment check (`src/check_lab4_step1.py`, Teil D, nur lesen):** nasseste Februar-Stunde (observed) und dieselbe
+Stunde eine und zwei Wochen vorher; die Woche vorher (16. Februar) ist ein Bundesfeiertag, darum zusätzlich der 9.
+Februar. Je Stunde: Niederschlag und Schnee (observed und forecast), Modell-Fahrten, Median-Geschwindigkeit. Die Stunden
+am 16. und 23. Februar liegen im test-Split: seit Lab 5 dürfen von test nur Zeilen gezählt werden. Teil D zählt darum
+für test-Stunden nur die Fahrten und rechnet keine Geschwindigkeit (`median(...) FILTER (WHERE NOT is_test)`, Grenzen
+aus `lake.clean.splits`); die beiden Geschwindigkeiten im Report stammen aus Lab 4.
 
 ### Step 2: Feature-Tabelle `lake.features.trips`
 
@@ -1118,6 +1132,7 @@ Diagramm oben (Pfeil `features.trips` → `ml.runs`).
 Implementiert mit `src/build_leakage.py` (eine Transaktion = ein Snapshot) und `sql/43_leakage_own_period_history.sql`,
 `sql/50_leakage_trips_fare.sql`, `sql/51_leakage_trips_own_period_median.sql`, `sql/52_leakage_trips_observed_weather.sql`;
 trainiert mit `src/train_forest.py --table lake.leakage.<tabelle>`. Diagramm oben (gestrichelter Kasten `leakage.*`).
+Tabelle der permutation importance: `sql/44_ml_run_feature_importance.sql`.
 
 - **Data leakage, absichtlich und getrennt:** Die drei Tabellen liegen im eigenen Schema `lake.leakage`, nie in
   `lake.features`; sie werden nur für den Leakage-Versuch gebaut (labs/lab4.md Step 4). Der Allow-List-Test prüft nur
@@ -1166,7 +1181,7 @@ neue Spalte `median_speed_mph`), `sql/41_feature_rows.sql` (Tageszeit-Spanne und
 
 Implementiert mit `src/train_model.py` (Modell-Voreinstellungen `rf`, `h0`, `h1`; benutzt Laden, Auswertung und
 `write_run_record()` aus `src/train_forest.py`); Versuch mit Zonen-IDs als Kategorie: `notebooks/lab5_models.ipynb`,
-Zelle K1. Diagramm: `src/figures_lab5.py`.
+Zelle K1. Diagramm: `src/figures_lab5.py`. Tabelle der Kosten: `sql/60_ml_run_costs.sql`.
 
 ![Lab 5: Feature-Tabelle, Trainings-Skript, Run-Tabellen, Kosten und Modelldateien](figures/lab5_models.svg)
 
@@ -1193,7 +1208,7 @@ Zelle K1. Diagramm: `src/figures_lab5.py`.
 
 Implementiert mit `src/tune_hgb.py` (Study, Trials, Aufzeichnung) und `src/train_model.py --model h2 --study-name <study>`
 (Refit des besten Trials auf ganz Januar; `--random-state 0` für das Seed-Rauschen). Suchraum: `docs/design/lab5.md`.
-Diagramm oben (`ml.tuning_trials`, `data/optuna/lab5.sqlite`).
+Diagramm oben (`ml.tuning_trials`, `data/optuna/lab5.sqlite`). Tabelle: `sql/61_ml_tuning_trials.sql`.
 
 - **Hyperparameter tuning auf validation:** `TPESampler(seed=42)`, 30 Trials, einer nach dem anderen (`n_jobs=1`,
   das Modell mit höchstens 2 Threads). Jeder Trial wird auf einem **Sample** von 300,000 train-Fahrten gefittet
@@ -1213,8 +1228,8 @@ Diagramm oben (`ml.tuning_trials`, `data/optuna/lab5.sqlite`).
 
 ## Lab 5 — Step 3: Learning curve
 
-Implementiert mit `src/learning_curve.py`; Diagramm oben (`ml.learning_curve`). Abbildung:
-`reports/figures/lab5_learning_curve.png`.
+Implementiert mit `src/learning_curve.py`; Diagramm oben (`ml.learning_curve`), Tabelle: `sql/62_ml_learning_curve.sql`.
+Abbildung: `reports/figures/lab5_learning_curve.png`.
 
 - **Learning curve:** die H2-Einstellungen (bester Trial der Study, `best_params_from_study()`) werden auf Reservoir-Samples
   von train gefittet (50,000, 100,000, 200,000, 500,000, 1,000,000, 2,000,000 Fahrten: `USING SAMPLE reservoir(n ROWS)

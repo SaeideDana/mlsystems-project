@@ -30,7 +30,7 @@ import optuna
 from sklearn.ensemble import HistGradientBoostingRegressor
 from threadpoolctl import threadpool_limits
 
-from train_forest import LABEL, choose_features, connect, git, load_split
+from train_forest import LABEL, choose_features, connect, git, load_split, run_ddl_file
 from train_model import RUN_A_FEATURES, THREADS, as_matrix64
 
 
@@ -72,23 +72,13 @@ def record_trial(con, author: str, row: dict) -> None:
     con.execute("BEGIN")
     try:
         con.execute("CREATE SCHEMA IF NOT EXISTS lake.ml")
-        con.execute("""
-            CREATE TABLE IF NOT EXISTS lake.ml.tuning_trials (
-                study_name VARCHAR, trial_number INTEGER, trial_time TIMESTAMP, sampler VARCHAR,
-                snapshot_id BIGINT, git_commit VARCHAR, git_dirty BOOLEAN, features VARCHAR,
-                n_train_sample BIGINT, train_sample VARCHAR, n_validation BIGINT,
-                fixed_settings VARCHAR, params VARCHAR, mae_validation_min DOUBLE, fit_seconds DOUBLE
-            )
-        """)
+        run_ddl_file(con, "61_ml_tuning_trials.sql")
         con.execute("CALL lake.set_commit_message(?, ?)",
                     [author, f"tuning {row['study_name']} trial {row['trial_number']}: MAE {row['mae']:.4f} "
                              f"(liest Snapshot {row['snapshot_id']})"])
-        con.execute("""
-            INSERT INTO lake.ml.tuning_trials
-                (study_name, trial_number, trial_time, sampler, snapshot_id, git_commit, git_dirty, features,
-                 n_train_sample, train_sample, n_validation, fixed_settings, params, mae_validation_min, fit_seconds)
-            VALUES (?, ?, now()::TIMESTAMP, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        """,
+        con.execute("INSERT INTO lake.ml.tuning_trials (study_name, trial_number, trial_time, sampler, snapshot_id, "
+                    "git_commit, git_dirty, features, n_train_sample, train_sample, n_validation, fixed_settings, params, "
+                    "mae_validation_min, fit_seconds) VALUES (?, ?, now()::TIMESTAMP, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                     [row["study_name"], row["trial_number"], row["sampler"], row["snapshot_id"], row["git_commit"],
                      row["git_dirty"], row["features"], row["n_train"], row["train_sample"], row["n_validation"],
                      json.dumps(FIXED), json.dumps(row["params"]), row["mae"], row["fit_seconds"]])

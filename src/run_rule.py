@@ -62,6 +62,11 @@ def read_snapshot_id(con: duckdb.DuckDBPyConnection) -> int:
     return con.execute("SELECT id FROM lake.current_snapshot()").fetchone()[0]
 
 
+def run_ddl_file(con: duckdb.DuckDBPyConnection, name: str) -> None:
+    """Create one lake.ml table from its sql/ file (CREATE TABLE IF NOT EXISTS: existing rows stay)."""
+    con.execute((ROOT / "sql" / name).read_text())
+
+
 def run_sql_file(con: duckdb.DuckDBPyConnection, name: str, version: int) -> None:
     """Run one SQL file from sql/, with the snapshot ID filled in."""
     con.execute((ROOT / "sql" / name).read_text().replace("{version}", str(version)))
@@ -90,37 +95,18 @@ def write_run_record(con: duckdb.DuckDBPyConnection, author: str, record: dict) 
     con.execute("BEGIN")
     try:
         con.execute("CREATE SCHEMA IF NOT EXISTS lake.ml")
-        con.execute("""
-            CREATE TABLE IF NOT EXISTS lake.ml.runs (
-                run_id INTEGER, run_time TIMESTAMP, note VARCHAR,
-                model VARCHAR, model_settings VARCHAR, features VARCHAR,
-                snapshot_id BIGINT, git_commit VARCHAR, git_dirty BOOLEAN,
-                split_definition VARCHAR, data_definition VARCHAR,
-                n_train BIGINT, n_validation BIGINT, n_validation_fallback BIGINT,
-                mae_validation_min DOUBLE
-            )
-        """)
-        con.execute("""
-            CREATE TABLE IF NOT EXISTS lake.ml.run_metrics (
-                run_id INTEGER, split VARCHAR, slice_type VARCHAR, slice VARCHAR,
-                n BIGINT, mae_min DOUBLE, mae_usd DOUBLE, mean_error_min DOUBLE
-            )
-        """)
+        run_ddl_file(con, "32_ml_runs.sql")
+        run_ddl_file(con, "33_ml_run_metrics.sql")
         run_id = con.execute("SELECT COALESCE(MAX(run_id), 0) + 1 FROM lake.ml.runs").fetchone()[0]
         con.execute("CALL lake.set_commit_message(?, ?)",
                     [author, f"run {run_id}: {record['note']} (liest Snapshot {record['snapshot_id']})"])
-        con.execute("""
-            INSERT INTO lake.ml.runs VALUES
-                (?, now()::TIMESTAMP, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        """, [run_id, record["note"], MODEL, MODEL_SETTINGS, FEATURES,
+        con.execute("INSERT INTO lake.ml.runs VALUES (?, now()::TIMESTAMP, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    [run_id, record["note"], MODEL, MODEL_SETTINGS, FEATURES,
               record["snapshot_id"], record["git_commit"], record["git_dirty"],
               record["split_definition"], DATA_DEFINITION,
               record["n_train"], record["n_validation"], record["n_fallback"], record["mae"]])
-        con.execute("""
-            INSERT INTO lake.ml.run_metrics
-            SELECT ?, 'validation', slice_type, slice, n, mae_min, mae_usd, mean_error_min
-            FROM run_metrics
-        """, [run_id])
+        con.execute("INSERT INTO lake.ml.run_metrics SELECT ?, 'validation', slice_type, slice, n, mae_min, mae_usd, "
+                    "mean_error_min FROM run_metrics", [run_id])
         con.execute("COMMIT")
     except Exception:
         con.execute("ROLLBACK")
