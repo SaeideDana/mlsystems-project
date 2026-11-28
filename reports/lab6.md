@@ -100,11 +100,32 @@ Befehle: `curl` an `POST /quote` und `uv run python src/quote_example.py --seed 
 
 | Sample trips | Refused by the service (why) | Max difference served vs. batch (min) | Passes? |
 |---|---|---|---|
-| | | | |
+| 1,544 (test, `trip_id % 1000 = 0`); angenommen 390 (25.3 %) | 1,154: 1,116 `fare_type` nicht `flex` (Taxameter-Fahrten), 38 `trip_distance` = 0 | 0.000e+00 (Median 0.000e+00); 0 Fahrten ≥ 1e-9 | **ja** |
 
 | Bug introduced on purpose | Skew test | Test MAE with the bug |
 |---|---|---|
-| | | |
+| Wetter der GMT-Stunde statt der New Yorker Stunde (`QUOTECAB_BUG=weather_gmt`, nur im Service) | **nicht bestanden**: 361 der 390 Quotes anders, max 8.349 min, Median 0.1085 min | **3.7471** statt 3.6811 min (+0.0660); mittlerer Fehler −1.6784 statt −1.7346 min |
+
+Läufe im Lab-Container (Deployment 1, Run 17, Feature-Snapshot 92): `uv run pytest tests/test_skew.py -s -v` und
+`QUOTECAB_BUG=weather_gmt uv run pytest tests/test_skew.py -s -v`; MAE mit `uv run python src/skew_bug_mae.py --bug
+weather_gmt` auf allen 1,543,200 test-Fahrten (dieselbe Feature-SQL und dieselbe `apply_bug()` wie der Service; die
+richtige MAE ist 3.6811 = test-Run 18, Kontrolle bestanden). Mit dem Fehler bekommen 1,364,015 der 1,543,200
+test-Fahrten (88.4 %) eine andere Quote (Median der Änderung 0.108 min, max 9.106 min).
+
+MAE auf test je Slice (min), ohne und mit Fehler:
+
+| Slice | N | ohne Fehler | mit Fehler |
+|---|---:|---:|---:|
+| Manhattan | 1,314,280 | 3.2031 | 3.2679 |
+| Queens | 140,939 | 6.1000 | 6.1884 |
+| Brooklyn | 70,156 | 6.6017 | 6.6520 |
+| Bronx | 15,982 | 8.6278 | 8.6631 |
+| Staten Island | 177 | 7.3724 | 7.4183 |
+| Unknown | 1,522 | 4.8042 | 4.8815 |
+| N/A | 135 | 11.3398 | 11.3000 |
+| EWR | 9 | 11.7212 | 12.0732 |
+| Flex Fare (`flex`) | 443,435 | 3.5192 | 3.5715 |
+| übrige Fahrten (`meter`) | 1,099,765 | 3.7464 | 3.8179 |
 
 **Finding** (could the MAE have shown you the bug?):
 
