@@ -1326,6 +1326,25 @@ Implementiert mit `sql/34_features_calendar.sql`, `sql/35_features_weather_forec
 - **Speicher:** `training_trips` ist eine View, keine Tabelle (sonst passt der Bau nicht in 3 GB); `src/build_leakage.py`
   berechnet `feature_rows` einmal als TEMP-Tabelle, weil vier Tabellen sie lesen.
 
+## Lab 6 — Step 4: der Quote-Service
+
+Implementiert mit `src/serve.py` (FastAPI; Start: `OMP_NUM_THREADS=1 uv run uvicorn serve:app --app-dir src --port 8000`)
+und `src/quote_example.py` (schickt eine Buchung aus dem test-Split an den laufenden Service). Der Anfrage-Pfad ist im
+Diagramm von Step 3 rechts gezeichnet (`lab6_feature_path.svg`). Ablehnungsregeln: `docs/design/lab6.md`, Step 4.
+
+**Online prediction.** Beim Start liest `load_serving_state()` einmal die `serving`-Zeile von `lake.ml.model_registry`,
+prüft den sha256 der Modelldatei (bei Abweichung startet der Service nicht), lädt das Modell und kopiert die vier
+Batch-Feature-Tabellen des registrierten Snapshots (`AT (VERSION => feature_snapshot)`) in eine DuckDB im Speicher;
+danach wird die Lake abgehängt. Eine Anfrage wird mit pydantic geprüft (`QuoteRequest`: Regeln 1, 2, 3, 5), dann mit
+`check_booking()` (Zonen, Zeitraum); `booking_features()` legt im eigenen Cursor die Ein-Zeilen-Tabelle `requests` an und
+führt `sql/39_booking_features.sql` aus, dieselbe Datei wie im Training. Leere Features führen zur Ablehnung (Regel 7).
+Die Features gehen in der Reihenfolge der Registry (`features`) als `float64` ins Modell; die Antwort nennt Deployment,
+Run und sha256 des Modells. Kein Lake-Zugriff je Anfrage (der Lake-Lock würde sonst Trainingsläufe blockieren).
+
+Getestet auf der Test-Lake am Mac mit einem dafür registrierten Test-Modell (Deployment 1 dort, Run 2) und erfundenen
+Buchungen: gültige Buchung 200; `meter`, Distanz 0 und 60, Pickup am 10. Februar und am 1. März, Zone 999, Zeit mit
+Zeitzone, Taxi-Typ `blue` und fehlende `booking_id` jeweils 422; falscher sha256: Start bricht ab.
+
 ## Abweichungen vom Design — Lab 6
 
 - **Mediane der Regel:** `labs/lab6.md` sagt "the medians stored with your rule run". Run 2 (Lab 3) hat seine Mediane

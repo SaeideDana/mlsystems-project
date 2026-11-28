@@ -93,9 +93,9 @@ def feature_path() -> str:
         fig.box(0, 0, "requests (Training)",
                 ["View über alle Modell-Fahrten (sql/38):", "nur Buchungsspalten, request_id = trip_id"],
                 fig.COLORS["lake"], new=True),
-        fig.box(1, 0, "requests (Service, Step 4)",
-                ["eine Zeile aus POST /quote:", "Zeit, Zonen, Taxi-Typ, Distanz, fare_type"],
-                fig.COLORS["source"], new=True, dashed=True),
+        fig.box(1, 0, "requests (Service)",
+                ["eine Zeile aus POST /quote (geprüft:", "QuoteRequest, check_booking())"],
+                fig.COLORS["source"], new=True),
         fig.box(2, 0, "lake.features: calendar,",
                 ["weather_forecast, zones (sql/34–36,", "aus warehouse.duckdb); Batch-Features"],
                 fig.COLORS["lake"], new=True),
@@ -111,21 +111,22 @@ def feature_path() -> str:
         fig.box(0, 2, "lake.features.trips (Training)",
                 ["sql/40 (+ Label, Split, Slices aus", "training_trips) und sql/42; identisch geprüft"],
                 fig.COLORS["lake"], span=2),
-        fig.box(2, 2, "Modell-Eingabe im Service (Step 4)",
-                ["dieselben Spalten in derselben Reihenfolge", "wie im Run-Datensatz; Batch-Tabellen im Speicher"],
-                fig.COLORS["source"], span=2, dashed=True),
+        fig.box(2, 2, "Quote (src/serve.py)",
+                ["Features in der Reihenfolge der Registry → H0m (Run 17,", "sha256 geprüft) → Dauer, Ankunft, Modell"],
+                fig.COLORS["source"], span=2, new=True),
 
         fig.arrow(c[0] + 50, 0, 1, ["sql/38: View", "requests"]),
-        fig.arrow(c[1] + 50, 0, 1, ["src/serve.py (Step 4):", "eine Zeile requests"]),
-        fig.arrow(c[2] + 50, 0, 1, ["create_feature_views():", "batch_calendar, …", "(Service: Kopie)"]),
+        fig.arrow(c[1] + 50, 0, 1, ["src/serve.py:", "booking_features():", "TEMP requests (1 Zeile)"]),
+        fig.arrow(c[2] + 50, 0, 1, ["Training: create_feature_views();", "Service: load_serving_state()",
+                                    "kopiert Snapshot 92 einmal"]),
         fig.arrow(c[3] + 50, 0, 1, ["batch_history"]),
         fig.arrow(c[0] + 50, 1, 2, ["src/build_features.py:", "build_features(),", "--compare-with"]),
-        fig.arrow(c[2] + 50, 1, 2, ["src/serve.py (Step 4)"]),
+        fig.arrow(c[2] + 50, 1, 2, ["src/serve.py: quote():", "model.predict()"]),
     ]
     return fig.svg_document(
         "\n".join(parts),
-        "Lab 6, Step 3: eine Feature-Definition für Training und Service (aktueller Code)",
-        "Gestrichelt: Service, kommt in Step 4. Orange Rahmen: neu in Lab 6. Erzeugt mit src/figures_lab6.py.",
+        "Lab 6, Step 3 und 4: eine Feature-Definition, Trainings- und Anfrage-Pfad (aktueller Code)",
+        "Links: Training (Batch); rechts: Service (eine Anfrage, keine Lake-Zugriffe). Orange Rahmen: neu in Lab 6. Erzeugt mit src/figures_lab6.py.",
     )
 
 

@@ -1,0 +1,161 @@
+"""Lab 6 Step 4: der Quote-Service (FastAPI). POST /quote gibt Dauer, Ankunftszeit und das Modell zurück.
+
+Beim Start, EINMAL (lifespan):
+1. die Zeile status = 'serving' aus lake.ml.model_registry lesen,
+2. den sha256 der Modelldatei prüfen (stimmt er nicht, startet der Service nicht) und das Modell laden,
+3. die Batch-Feature-Tabellen des registrierten Feature-Snapshots (lake.features.*, AT VERSION) in eine DuckDB im
+   Speicher kopieren (als batch_history, batch_calendar, batch_weather_forecast, batch_zones), dann die Lake abhängen.
+Je Anfrage: eigener DuckDB-Cursor; die Anfrage wird die Ein-Zeilen-Tabelle requests, sql/39_booking_features.sql
+(DIESELBE Datei wie im Training) macht daraus die Features, das Modell sagt voraus. Keine Anfrage liest die Lake.
+Abgelehnt (HTTP 422, mit Grund): die Regeln in docs/design/lab6.md, Step 4.
+
+Start aus dem Projektordner:
+    OMP_NUM_THREADS=1 uv run uvicorn serve:app --app-dir src --port 8000
+Andere Lake (nur für Tests): QUOTECAB_LAKE_DIR=<ordner>.
+"""
+import hashlib
+import os
+from contextlib import asynccontextmanager
+from datetime import datetime, timedelta
+from pathlib import Path
+from typing import Literal
+
+import duckdb
+import joblib
+import numpy as np
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel, Field
+
+from build_features import BATCH_TABLES   # dieselben Batch-Tabellen und Spalten wie im Training
+
+
+ROOT = Path(__file__).resolve().parent.parent
+LAKE_DIR = os.environ.get("QUOTECAB_LAKE_DIR", "data/lake")
+FEATURE_SQL = ROOT / "sql" / "39_booking_features.sql"
+# Regel 6: bis Ende 28. Februar 2026; src/weather_etl.py lädt die Vorhersage für Januar und Februar (Ortszeit).
+QUOTE_UNTIL = datetime(2026, 3, 1, 0, 0)
+MAX_DISTANCE_MI = 50.0   # Regel 5 (docs/design/lab6.md): 99.99 % der train-Fahrten liegen unter 50 Meilen
+STATE: dict = {}   # beim Start einmal gefüllt: Modell, Feature-Liste, Registry-Zeile, DuckDB im Speicher, SQL
+
+
+class QuoteRequest(BaseModel):
+    """One booking as the app sends it (rules 1-3 and 5 are checked here, the others need the batch tables)."""
+    booking_id: str = Field(min_length=1, max_length=100)
+    pickup_datetime: datetime = Field(description="New York local time, without a time zone")
+    pickup_location_id: int
+    dropoff_location_id: int
+    service_type: Literal["yellow", "green"]
+    trip_distance: float = Field(gt=0, le=MAX_DISTANCE_MI, description="planned distance in miles")
+    fare_type: Literal["flex"]
+
+
+class QuoteResponse(BaseModel):
+    """The quote and the model that made it."""
+    booking_id: str
+    duration_min: float
+    arrival_time: datetime
+    deployment_id: int
+    model_run: int
+    model: str
+    model_sha256: str
+
+
+def sha256_of(path: Path) -> str:
+    """sha256 of a file, read in blocks (same function as src/register_model.py)."""
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for block in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def load_serving_state(lake_dir: str) -> dict:
+    """Read the serving registry row, check the model file's hash, load the model, copy the batch feature tables."""
+    os.chdir(ROOT)
+    db = duckdb.connect()   # DuckDB im Speicher, nur für diesen Prozess
+    db.execute("SET memory_limit='3GB'")
+    db.execute("SET threads=2")
+    db.execute("INSTALL ducklake")
+    db.execute("LOAD ducklake")
+    db.execute(f"ATTACH 'ducklake:{lake_dir}/catalog.ducklake' AS lake (DATA_PATH '{lake_dir}/files/', READ_ONLY)")
+    rows = db.execute("SELECT deployment_id, run_id, model, model_file, model_sha256, feature_snapshot, features, "
+                      "serving_from FROM lake.ml.model_registry WHERE status = 'serving'").fetchall()
+    if len(rows) != 1:
+        raise RuntimeError(f"{len(rows)} Zeilen mit status 'serving' in lake.ml.model_registry statt genau einer")
+    deployment_id, run_id, model_name, model_file, expected_sha, snapshot, features, serving_from = rows[0]
+    actual_sha = sha256_of(ROOT / model_file)
+    if actual_sha != expected_sha:
+        raise RuntimeError(f"sha256 von {model_file} ist {actual_sha}, die Registry erwartet {expected_sha}: kein Start")
+    model = joblib.load(ROOT / model_file)
+    for name, columns in BATCH_TABLES.items():
+        db.execute(f"CREATE TABLE batch_{name} AS SELECT {columns} FROM lake.features.{name} AT (VERSION => {snapshot})")
+    zones = {row[0] for row in db.execute("SELECT location_id FROM batch_zones").fetchall()}
+    db.execute("DETACH lake")   # ab hier liest keine Anfrage die Lake
+    return {"db": db, "model": model, "features": [f.strip() for f in features.split(",")], "zones": zones,
+            "sql": FEATURE_SQL.read_text(), "serving_from": serving_from, "deployment_id": deployment_id,
+            "run_id": run_id, "model_name": model_name, "sha256": expected_sha, "feature_snapshot": snapshot}
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    """Load everything once at startup; close the in-memory database at shutdown."""
+    STATE.update(load_serving_state(LAKE_DIR))
+    yield
+    STATE["db"].close()
+
+
+app = FastAPI(title="QuoteCab quote service", lifespan=lifespan)
+
+
+def check_booking(booking: QuoteRequest) -> None:
+    """Rules 4 and 6 of docs/design/lab6.md (zones known, pickup time within the serving period)."""
+    unknown = [z for z in (booking.pickup_location_id, booking.dropoff_location_id) if z not in STATE["zones"]]
+    if unknown:
+        raise HTTPException(422, f"Regel 4: unbekannte Zone(n) {unknown}")
+    if booking.pickup_datetime.tzinfo is not None:
+        raise HTTPException(422, "pickup_datetime bitte als New Yorker Ortszeit ohne Zeitzone")
+    if not STATE["serving_from"] <= booking.pickup_datetime < QUOTE_UNTIL:
+        raise HTTPException(422, f"Regel 6: Pickup-Zeit außerhalb von {STATE['serving_from']} bis "
+                                 f"{QUOTE_UNTIL - timedelta(seconds=1)} (Modell dient nicht / keine Wetter-Vorhersage)")
+
+
+def booking_features(booking: QuoteRequest) -> dict:
+    """The booking as the one-row table requests, through sql/39 (own cursor); the features by name."""
+    cursor = STATE["db"].cursor()
+    try:
+        cursor.execute("CREATE OR REPLACE TEMP TABLE requests AS SELECT CAST(? AS VARCHAR) AS request_id, "
+                       "CAST(? AS TIMESTAMP) AS pickup_datetime, CAST(? AS INTEGER) AS pickup_location_id, "
+                       "CAST(? AS INTEGER) AS dropoff_location_id, CAST(? AS VARCHAR) AS service_type, "
+                       "CAST(? AS DOUBLE) AS trip_distance, CAST(? AS VARCHAR) AS fare_type",
+                       [booking.booking_id, booking.pickup_datetime, booking.pickup_location_id,
+                        booking.dropoff_location_id, booking.service_type, booking.trip_distance, booking.fare_type])
+        result = cursor.execute(STATE["sql"])
+        names = [d[0] for d in result.description]
+        row = result.fetchone()
+    finally:
+        cursor.close()
+    return dict(zip(names, row))
+
+
+@app.post("/quote", response_model=QuoteResponse)
+def quote(booking: QuoteRequest) -> QuoteResponse:
+    """Quote one booking: check it, compute its features with sql/39, predict with the registered model."""
+    check_booking(booking)
+    features = booking_features(booking)
+    empty = [f for f in STATE["features"] if features.get(f) is None]
+    if empty:
+        raise HTTPException(422, f"Regel 7: leere Features {empty}")
+    x = np.array([[features[f] for f in STATE["features"]]], dtype=np.float64)   # Reihenfolge wie im Training
+    duration = float(STATE["model"].predict(x)[0])
+    return QuoteResponse(booking_id=booking.booking_id, duration_min=duration,
+                         arrival_time=booking.pickup_datetime + timedelta(minutes=duration),
+                         deployment_id=STATE["deployment_id"], model_run=STATE["run_id"], model=STATE["model_name"],
+                         model_sha256=STATE["sha256"])
+
+
+@app.get("/model")
+def serving_model() -> dict:
+    """Which model serves, with which batch features (read once at startup)."""
+    return {"deployment_id": STATE["deployment_id"], "model_run": STATE["run_id"], "model": STATE["model_name"],
+            "model_sha256": STATE["sha256"], "feature_snapshot": STATE["feature_snapshot"],
+            "features": STATE["features"], "serving_from": STATE["serving_from"], "quote_until": QUOTE_UNTIL}

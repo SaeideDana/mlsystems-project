@@ -58,3 +58,24 @@ Empfohlen ist aber H0m. Darum hier, **bevor** der test-Split geöffnet wird, die
   genau einen Snapshot nennt (bisher: TEMP-Tabellen bzw. `warehouse.duckdb` ohne Versionen).
 - **Leakage-Tabellen (Lab 4):** `src/build_leakage.py` benutzt dieselbe Feature-SQL, damit es im Projekt nur eine
   Feature-Definition gibt. Die Tabellen werden nicht neu gebaut, nur auf der Test-Lake geprüft.
+
+## Step 4 — Der Quote-Service
+
+- **Anfrage (`POST /quote`):** `booking_id`, `pickup_datetime` (New Yorker Ortszeit, ohne Zeitzone), `pickup_location_id`,
+  `dropoff_location_id`, `service_type`, `trip_distance` (geplante Distanz, Meilen), `fare_type`.
+- **Antwort:** `booking_id`, `duration_min`, `arrival_time` (Pickup + Dauer) und das Modell, das quotet (Deployment,
+  Run, sha256 der Modelldatei).
+- **Der Service lehnt ab (HTTP 422, mit Grund):**
+
+  | # | Feld | Regel | Grund |
+  |---|---|---|---|
+  | 1 | `booking_id` | Pflicht, Text | für das Quote-Log und die R5-Frage („Buchung X") |
+  | 2 | `fare_type` | nur `flex` | QuoteCab verkauft nur Flex Fare |
+  | 3 | `service_type` | `yellow` oder `green` | nur diese beiden gibt es in den Daten |
+  | 4 | Zonen | müssen in `lake.features.zones` stehen | eine unbekannte Zone hat keinen Median |
+  | 5 | `trip_distance` | größer als 0, höchstens 50 Meilen | 99.99 % der train-Fahrten liegen unter 50 Meilen (47.95); eine geplante Distanz 0 ergibt keinen Sinn |
+  | 6 | `pickup_datetime` | ab `serving_from` des Modells (15. Februar 2026) bis Ende 28. Februar 2026 | vorher diente das Modell nicht; danach gibt es keine Wetter-Vorhersage |
+  | 7 | Features | keines der Features darf leer sein | das Modell wurde nie mit leeren Features trainiert |
+
+- **Beobachtung zu Regel 5 (train, Januar):** 90,691 Flex-Fare-Fahrten (8.4 %) haben `trip_distance` = 0, bei den
+  Taxameter-Fahrten 7,879 (0.3 %). Diese Fahrten würde der Service ablehnen.
