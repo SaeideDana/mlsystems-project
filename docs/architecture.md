@@ -1345,6 +1345,22 @@ Getestet auf der Test-Lake am Mac mit einem dafür registrierten Test-Modell (De
 Buchungen: gültige Buchung 200; `meter`, Distanz 0 und 60, Pickup am 10. Februar und am 1. März, Zone 999, Zeit mit
 Zeitzone, Taxi-Typ `blue` und fehlende `booking_id` jeweils 422; falscher sha256: Start bricht ab.
 
+## Lab 6 — Step 5: der Skew-Test
+
+Implementiert mit `tests/test_skew.py` und `src/skew_bug_mae.py`; der absichtliche Fehler steckt in `src/serve.py:
+apply_bug()` und ist nur mit `QUOTECAB_BUG=weather_gmt` an (`GET /model` zeigt ihn). Im Diagramm von Step 3 unten.
+
+**Training/serving skew prüfen, nicht annehmen.** Der Test startet den Service wie im Betrieb (TestClient, kein Server),
+holt die Buchungen der Stichprobe (`trip_id % 1000 = 0`, test) aus `requests` (`sql/38`) und die Batch-Features aus
+`lake.features.trips` im Feature-Snapshot der Registry, prüft, dass beide dieselbe Fahrt meinen (Dauer und Distanz gleich),
+und vergleicht jede Quote mit der Batch-Vorhersage desselben Modells. Bestanden nur bei Unterschied < 1e-9 min;
+Ablehnungen werden je Grund gezählt. `src/skew_bug_mae.py` rechnet die Features aller test-Fahrten mit derselben SQL und
+denselben Batch-Tabellen einmal richtig und einmal mit `apply_bug()` und vergleicht die MAE (schreibt nichts).
+
+Geprüft auf der Test-Lake am Mac (Test-Modell Run 2 dort): ohne Fehler 1,544 Fahrten, 390 angenommen, 1,116 abgelehnt
+(`fare_type` nicht `flex`), 38 abgelehnt (Distanz 0), größter Unterschied 0.0 min: bestanden. Mit `weather_gmt`: 359 der
+390 Quotes anders (max 7.5 min): nicht bestanden. `src/skew_bug_mae.py` dort nur auf validation (Code-Prüfung).
+
 ## Abweichungen vom Design — Lab 6
 
 - **Mediane der Regel:** `labs/lab6.md` sagt "the medians stored with your rule run". Run 2 (Lab 3) hat seine Mediane

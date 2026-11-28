@@ -1,5 +1,8 @@
 """Lab 6 Step 1: den test-Split EINMAL öffnen, für die empfohlene Modell-Version, den ungetunten Wald und die Regel.
 
+Befehl (genau so im Terminal, aus dem Projektordner, genau EINMAL; Notebook-Kernel vorher schließen):
+    uv run python src/eval_test.py --model-runs 17,11 --rule-run 2
+
 Ablauf (labs/lab6.md, Step 1; AGENTS.md "Deployment"):
 1. Abbruch, wenn einer der Runs schon eine test-Auswertung hat (lake.ml.runs, eval_split = 'test'): der test-Split wird
    für jedes Modell nur einmal geöffnet. Abbruch auch bei ungespeichertem Code (der Run nennt seinen git commit).
@@ -12,9 +15,6 @@ Ablauf (labs/lab6.md, Step 1; AGENTS.md "Deployment"):
 4. Erst wenn alles gerechnet und ausgegeben ist: je Auswertung ein Run-Datensatz mit eval_split = 'test' und evaluated_run (eine
    Transaktion mit Commit-Message je Run), Metriken je Slice mit split = 'test', die Mediane der Regel in
    lake.ml.rule_medians.
-
-Aufruf aus dem Projektordner, im Lab-Container, genau EINMAL (Notebook-Kernel vorher schließen):
-    uv run python src/eval_test.py --model-runs 17,11 --rule-run 2
 """
 import argparse
 import os

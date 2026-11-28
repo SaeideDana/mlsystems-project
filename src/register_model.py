@@ -1,5 +1,8 @@
 """Lab 6 Step 2: ein Modell in lake.ml.model_registry eintragen (Deployment), die vorige Zeile auf 'retired' setzen.
 
+Befehl (genau so im Terminal, aus dem Projektordner; einmal, nach Lab 6 Step 3):
+    uv run python src/register_model.py --run 17 --feature-snapshot 92 --serving-from "2026-02-15 00:00" --note "H0m: Empfehlung aus Lab 5 (test-Run 18), Batch-Features aus Snapshot 92"
+
 Ablauf (eine Transaktion mit Commit-Message = ein Snapshot):
 1. Run-Datensatz lesen (Modell, Features, Trainings-Snapshot, validation-MAE) und die test-Auswertung dieses Runs
    (lake.ml.runs, eval_split = 'test'); ohne test-Auswertung keine Registrierung.
@@ -8,9 +11,6 @@ Ablauf (eine Transaktion mit Commit-Message = ein Snapshot):
    nicht schon 'serving'.
 4. Vorige 'serving'-Zeile: status 'retired', serving_to = neues serving_from, retired_at = jetzt. Neue Zeile 'serving'.
    Danach genau eine Zeile 'serving', sonst ROLLBACK.
-
-Aufruf (nach Step 3, mit dem Snapshot der Batch-Feature-Tabellen):
-    uv run python src/register_model.py --run 17 --feature-snapshot <id> --serving-from "2026-02-15 00:00" --note "..."
 """
 import argparse
 import hashlib

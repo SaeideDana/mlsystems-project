@@ -1,12 +1,12 @@
 """Lab 6 Step 4: eine echte Buchung aus dem test-Split an den laufenden Service schicken und die Quote mit der echten
 Dauer vergleichen ("Look at one of your own trips from the test split").
 
+Befehl (genau so im Terminal 2, aus dem Projektordner, während der Service in Terminal 1 läuft):
+    uv run python src/quote_example.py --seed 42
+
 Wählt eine Modell-Fahrt des test-Splits, die der Service annimmt (Flex Fare, Distanz > 0 und <= 50 Meilen), mit
 USING SAMPLE reservoir(1 ROWS) REPEATABLE (<seed>), liest nur die Buchungsspalten und die echte Dauer, schickt die
 Buchung an POST /quote und druckt Anfrage, Antwort und echte Dauer.
-
-Aufruf (der Service läuft schon, z. B. in einem zweiten Terminal):
-    uv run python src/quote_example.py --seed 42
 """
 import argparse
 import json

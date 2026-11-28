@@ -1,6 +1,9 @@
 """Lab 4 Step 2 / Lab 6 Step 3: baut die Batch-Feature-Tabellen und lake.features.trips in EINER Transaktion
 (= ein Snapshot mit Commit-Message).
 
+Befehl Lab 6 Step 3 (genau so im Terminal, aus dem Projektordner):
+    uv run python src/build_features.py --compare-with current --commit-message "Lab 6 Step 3: Batch-Feature-Tabellen in lake.features, features.trips über requests (sql/39), unverändert"
+
 Liest lake.clean.trips und lake.clean.splits (DuckLake) sowie raw.holidays, raw.zones und staging.weather_hourly
 (warehouse.duckdb). SQL, in dieser Reihenfolge:
   sql/34 bis sql/37: Batch-Feature-Tabellen lake.features.calendar, weather_forecast, zones, history
@@ -13,7 +16,6 @@ Danach prüft es: Zeilen je Split = Modell-Fahrten je Split, NULLs je Feature un
 
 Aufruf aus dem Projektordner, nach src/D5_ingest.py und src/weather_etl.py:
     uv run python src/build_features.py --commit-message "build features: + 3 eigene Features aus Step 5 (docs/design/lab4.md)"
-    Lab 6 Step 3: uv run python src/build_features.py --compare-with current --commit-message "..."
     Run E1: uv run python src/train_forest.py --note "run E1: A + zone_pair_hour_median" --features "$A,zone_pair_hour_median"
     Run E2: uv run python src/train_forest.py --note "run E2: A + zone_pair_median_speed" --features "$A,zone_pair_median_speed"
     Run E3: uv run python src/train_forest.py --note "run E3: A + zone_pair_trip_count" --features "$A,zone_pair_trip_count"

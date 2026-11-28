@@ -79,3 +79,11 @@ Empfohlen ist aber H0m. Darum hier, **bevor** der test-Split geöffnet wird, die
 
 - **Beobachtung zu Regel 5 (train, Januar):** 90,691 Flex-Fare-Fahrten (8.4 %) haben `trip_distance` = 0, bei den
   Taxameter-Fahrten 7,879 (0.3 %). Diese Fahrten würde der Service ablehnen.
+
+## Step 5 — Skew-Test
+
+- **Stichprobe:** alle test-Fahrten mit `trip_id % 1000 = 0` (fest, wiederholbar, über den ganzen test-Zeitraum verteilt).
+- **Bestanden** nur, wenn jede angenommene Quote genau der Batch-Vorhersage desselben Modells entspricht
+  (Unterschied < 1e-9 min). Abgelehnte Buchungen werden je Grund gezählt und berichtet.
+- **Absichtlicher Fehler (einmal):** das Wetter der GMT-Stunde statt der New Yorker Stunde (5 Stunden verschoben), nur im
+  Service (`QUOTECAB_BUG=weather_gmt`). Gemessen: Skew-Test und MAE auf allen test-Fahrten mit dem Fehler.

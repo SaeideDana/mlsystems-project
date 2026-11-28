@@ -122,10 +122,17 @@ def feature_path() -> str:
         fig.arrow(c[3] + 50, 0, 1, ["batch_history"]),
         fig.arrow(c[0] + 50, 1, 2, ["src/build_features.py:", "build_features(),", "--compare-with"]),
         fig.arrow(c[2] + 50, 1, 2, ["src/serve.py: quote():", "model.predict()"]),
+
+        fig.text(c[0] + 12, r[2] + fig.BOX_H + 30,
+                 ["Skew-Test (Step 5): tests/test_skew.py schickt die test-Fahrten mit trip_id % 1000 = 0 durch den Service",
+                  "(TestClient) und vergleicht jede Quote mit der Batch-Vorhersage desselben Modells auf features.trips (< 1e-9 min);",
+                  "abgelehnte Buchungen werden je Grund gezählt. QUOTECAB_BUG=weather_gmt baut absichtlich einen Fehler nur in den",
+                  "Service ein (apply_bug()); src/skew_bug_mae.py misst damit die MAE auf allen test-Fahrten."],
+                 size=12, color=fig.COLORS["muted"]),
     ]
     return fig.svg_document(
         "\n".join(parts),
-        "Lab 6, Step 3 und 4: eine Feature-Definition, Trainings- und Anfrage-Pfad (aktueller Code)",
+        "Lab 6, Step 3 bis 5: eine Feature-Definition, Trainings- und Anfrage-Pfad, Skew-Test (aktueller Code)",
         "Links: Training (Batch); rechts: Service (eine Anfrage, keine Lake-Zugriffe). Orange Rahmen: neu in Lab 6. Erzeugt mit src/figures_lab6.py.",
     )
 
@@ -136,7 +143,7 @@ def main() -> None:
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(test_once(), encoding="utf-8")
     print(f"geschrieben: {OUT.relative_to(ROOT)}")
-    fig.HEIGHT = fig.ROWS[-1] + fig.BOX_H + 70
+    fig.HEIGHT = fig.ROWS[-1] + fig.BOX_H + 150
     FEATURE_PATH.write_text(feature_path(), encoding="utf-8")
     print(f"geschrieben: {FEATURE_PATH.relative_to(ROOT)}")
 

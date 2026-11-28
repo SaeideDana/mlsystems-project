@@ -92,6 +92,12 @@ Befehle: `curl` an `POST /quote` und `uv run python src/quote_example.py --seed 
 
 ## Skew test
 
+**Hypothesen (vor dem Lauf):**
+- H1: Etwa 27 % der Stichprobe werden angenommen (rund 420 von 1,543), weil der Service nur Flex Fare annimmt (29.6 % in
+  train) und davon 8.4 % die Distanz 0 haben.
+- H2: Der Skew-Test erkennt den absichtlichen Fehler (Wetter der GMT-Stunde).
+- H3: Die MAE auf test wird mit dem Fehler größer. Ob man den Fehler an der MAE erkennen könnte: wissen wir nicht.
+
 | Sample trips | Refused by the service (why) | Max difference served vs. batch (min) | Passes? |
 |---|---|---|---|
 | | | | |

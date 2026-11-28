@@ -1,5 +1,17 @@
 """Lab 6 Step 4: der Quote-Service (FastAPI). POST /quote gibt Dauer, Ankunftszeit und das Modell zurück.
 
+Befehle (genau so im Terminal, aus dem Projektordner):
+  Terminal 1, Service starten (läuft, bis Ctrl+C):
+    OMP_NUM_THREADS=1 uv run uvicorn serve:app --app-dir src --port 8000 --root-path /proxy/8000
+  dann im Browser (Tab PORTS, Port 8000, "Open in Browser") an die Adresse /docs anhängen, z. B.
+    https://<adresse>/proxy/8000/docs
+  ohne /docs-Seite geht auch:
+    OMP_NUM_THREADS=1 uv run uvicorn serve:app --app-dir src --port 8000
+  Terminal 2, Anfragen:
+    curl -s http://127.0.0.1:8000/model
+    curl -s -X POST http://127.0.0.1:8000/quote -H "Content-Type: application/json" -d '{"booking_id": "demo-1", "pickup_datetime": "2026-02-20T08:15:00", "pickup_location_id": 161, "dropoff_location_id": 236, "service_type": "yellow", "trip_distance": 2.1, "fare_type": "flex"}'
+    uv run python src/quote_example.py --seed 42
+
 Beim Start, EINMAL (lifespan):
 1. die Zeile status = 'serving' aus lake.ml.model_registry lesen,
 2. den sha256 der Modelldatei prüfen (stimmt er nicht, startet der Service nicht) und das Modell laden,
@@ -8,10 +20,9 @@ Beim Start, EINMAL (lifespan):
 Je Anfrage: eigener DuckDB-Cursor; die Anfrage wird die Ein-Zeilen-Tabelle requests, sql/39_booking_features.sql
 (DIESELBE Datei wie im Training) macht daraus die Features, das Modell sagt voraus. Keine Anfrage liest die Lake.
 Abgelehnt (HTTP 422, mit Grund): die Regeln in docs/design/lab6.md, Step 4.
-
-Start aus dem Projektordner:
-    OMP_NUM_THREADS=1 uv run uvicorn serve:app --app-dir src --port 8000
 Andere Lake (nur für Tests): QUOTECAB_LAKE_DIR=<ordner>.
+Absichtlicher Fehler NUR für den Skew-Test (Lab 6 Step 5, "break it on purpose once"): QUOTECAB_BUG=weather_gmt nimmt das
+Wetter der GMT-Stunde statt der New Yorker Stunde (5 Stunden verschoben). GET /model zeigt den Fehler an.
 """
 import hashlib
 import os
@@ -36,6 +47,8 @@ FEATURE_SQL = ROOT / "sql" / "39_booking_features.sql"
 QUOTE_UNTIL = datetime(2026, 3, 1, 0, 0)
 MAX_DISTANCE_MI = 50.0   # Regel 5 (docs/design/lab6.md): 99.99 % der train-Fahrten liegen unter 50 Meilen
 STATE: dict = {}   # beim Start einmal gefüllt: Modell, Feature-Liste, Registry-Zeile, DuckDB im Speicher, SQL
+BUG = os.environ.get("QUOTECAB_BUG")   # None im Betrieb; nur für den Skew-Test (Lab 6 Step 5)
+BUGS = {"weather_gmt": "Wetter der GMT-Stunde statt der New Yorker Stunde (5 Stunden später)"}
 
 
 class QuoteRequest(BaseModel):
@@ -69,6 +82,20 @@ def sha256_of(path: Path) -> str:
     return digest.hexdigest()
 
 
+def apply_bug(db: duckdb.DuckDBPyConnection, bug: str | None) -> None:
+    """The deliberate serving-only bug of Lab 6 Step 5 (also used by src/skew_bug_mae.py to measure its test MAE).
+    weather_gmt: the forecast row of the GMT hour is joined to the New York pickup hour (February: GMT = local + 5 h)."""
+    if bug is None:
+        return
+    if bug not in BUGS:
+        raise RuntimeError(f"unbekannter Fehler {bug}; bekannt: {sorted(BUGS)}")
+    columns = BATCH_TABLES["weather_forecast"].replace("hour_local, ", "")
+    db.execute(f"CREATE TABLE batch_weather_forecast_bug AS SELECT hour_local - INTERVAL 5 HOUR AS hour_local, {columns} "
+               "FROM batch_weather_forecast")
+    db.execute("DROP TABLE batch_weather_forecast")
+    db.execute("ALTER TABLE batch_weather_forecast_bug RENAME TO batch_weather_forecast")
+
+
 def load_serving_state(lake_dir: str) -> dict:
     """Read the serving registry row, check the model file's hash, load the model, copy the batch feature tables."""
     os.chdir(ROOT)
@@ -89,11 +116,15 @@ def load_serving_state(lake_dir: str) -> dict:
     model = joblib.load(ROOT / model_file)
     for name, columns in BATCH_TABLES.items():
         db.execute(f"CREATE TABLE batch_{name} AS SELECT {columns} FROM lake.features.{name} AT (VERSION => {snapshot})")
+    apply_bug(db, BUG)
+    if BUG:
+        print(f"ACHTUNG: absichtlicher Fehler {BUG}: {BUGS[BUG]} (nur für den Skew-Test)")
     zones = {row[0] for row in db.execute("SELECT location_id FROM batch_zones").fetchall()}
     db.execute("DETACH lake")   # ab hier liest keine Anfrage die Lake
     return {"db": db, "model": model, "features": [f.strip() for f in features.split(",")], "zones": zones,
             "sql": FEATURE_SQL.read_text(), "serving_from": serving_from, "deployment_id": deployment_id,
-            "run_id": run_id, "model_name": model_name, "sha256": expected_sha, "feature_snapshot": snapshot}
+            "run_id": run_id, "model_name": model_name, "sha256": expected_sha, "feature_snapshot": snapshot,
+            "bug": BUG}
 
 
 @asynccontextmanager
@@ -158,4 +189,5 @@ def serving_model() -> dict:
     """Which model serves, with which batch features (read once at startup)."""
     return {"deployment_id": STATE["deployment_id"], "model_run": STATE["run_id"], "model": STATE["model_name"],
             "model_sha256": STATE["sha256"], "feature_snapshot": STATE["feature_snapshot"],
-            "features": STATE["features"], "serving_from": STATE["serving_from"], "quote_until": QUOTE_UNTIL}
+            "features": STATE["features"], "serving_from": STATE["serving_from"], "quote_until": QUOTE_UNTIL,
+            "bug": STATE["bug"]}
