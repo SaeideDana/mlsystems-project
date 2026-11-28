@@ -53,8 +53,19 @@ green 3.71 / yellow 3.64. Regel: EWR 21.58, N/A 13.96, Unknown 8.83; green 4.59 
 
 ## One feature definition
 
-- Feature SQL file and what `requests` contains:
+- Feature SQL file and what `requests` contains: [`sql/39_booking_features.sql`](../sql/39_booking_features.sql).
+  `requests` hat eine Zeile je Buchung: `request_id`, `pickup_datetime` (New Yorker Ortszeit), `pickup_location_id`,
+  `dropoff_location_id`, `service_type`, `trip_distance`, `fare_type` (`flex` | `meter`). Im Training ist `requests` eine
+  View über die Buchungsspalten aller Modell-Fahrten (`sql/38_training_requests.sql`). Batch-Feature-Tabellen in
+  `lake.features`: `history` (Statistiken des Vormonats), `calendar`, `weather_forecast`, `zones` (`sql/34` bis `sql/37`).
 - Check: `features.trips` rebuilt through `requests`, identical to the previous snapshot? (rows compared, differences):
+  Ja. `uv run python src/build_features.py --compare-with current --commit-message "Lab 6 Step 3: …"` im Lab-Container:
+  neue Feature-Zeilen gegen `lake.features.trips` in Snapshot 91, alle 23 Spalten, 7,002,002 Zeilen, `EXCEPT ALL` in
+  beide Richtungen: **0** Zeilen nur neu, **0** Zeilen nur alt. Neu gebaut als **Snapshot 92** (mit den Batch-Feature-
+  Tabellen). Zeilen je Split = `clean.trips_model` (train 3,657,774, validation 1,801,028, test 1,543,200), 0 NULLs in
+  allen 16 Features, Fallback-Ebenen wie in Lab 4 (test: 1,539,471 Zonenpaar, 3,728 Borough-Paar, 1 alle Fahrten).
+  Kontrolle des Vergleichs (Test-Lake am Mac, nicht im Report-Lauf): ein absichtlich falsches Feature
+  (`is_school_break` immer 0) gab 867,982 Unterschiede, der Lauf brach ab und schrieb nichts.
 
 ## Skew test
 
