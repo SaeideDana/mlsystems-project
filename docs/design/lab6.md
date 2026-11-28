@@ -45,3 +45,16 @@ Empfohlen ist aber H0m. Darum hier, **bevor** der test-Split geöffnet wird, die
 - **Wann registrieren:** Die Batch-Feature-Tabellen (Mediane des Vormonats, Feiertage, Wetter) sind bisher nur
   TEMP-Tabellen beim Bauen von `features.trips`; erst Step 3 legt sie in der Lake ab. Darum: Tabelle und Skript jetzt,
   die echte Registrierung von H0m (Run 17) einmal nach Step 3, mit dem Snapshot dieser Tabellen.
+
+## Step 3 — Eine Feature-Definition für Training und Service
+
+- **Eine Buchung (`requests`):** `request_id`, `pickup_datetime` (New Yorker Ortszeit), `pickup_location_id`,
+  `dropoff_location_id`, `service_type` (yellow/green), `trip_distance` (geplante Distanz, Meilen), `fare_type`.
+- **`is_flex_fare` und `fare_type`:** QuoteCab verkauft nur Flex Fare. Die Anfrage hat darum `fare_type`, und der Service
+  nimmt nur `fare_type = 'flex'` an (andere werden abgelehnt). Im Training kommt `fare_type` aus `payment_type`
+  (0 = `flex`, sonst `meter`); das Feature `is_flex_fare` bleibt, weil das Modell (H0m) damit trainiert ist.
+- **Batch-Feature-Tabellen in der Lake:** Mediane des Vormonats, Feiertage, Wetter-Vorhersage und Zonen liegen als
+  Tabellen in `lake.features`, im selben Snapshot wie `features.trips`, damit sie versioniert sind und die Registry
+  genau einen Snapshot nennt (bisher: TEMP-Tabellen bzw. `warehouse.duckdb` ohne Versionen).
+- **Leakage-Tabellen (Lab 4):** `src/build_leakage.py` benutzt dieselbe Feature-SQL, damit es im Projekt nur eine
+  Feature-Definition gibt. Die Tabellen werden nicht neu gebaut, nur auf der Test-Lake geprüft.

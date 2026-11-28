@@ -12,6 +12,7 @@ import figures_lab4 as fig   # Zeichen-Funktionen und Farben; das Raster wird un
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs" / "figures" / "lab6_deployment.svg"
+FEATURE_PATH = ROOT / "docs" / "figures" / "lab6_feature_path.svg"
 
 
 def set_grid() -> None:
@@ -81,12 +82,62 @@ def test_once() -> str:
     )
 
 
+def feature_path() -> str:
+    """Lab 6 Step 3: one feature definition (sql/39) over requests, fed by training trips or by one HTTP request."""
+    c, r = fig.COLS, fig.ROWS
+    parts = [
+        fig.layer_band(0, "Eingaben", "Buchung und Batch"),
+        fig.layer_band(1, "Features", "eine SQL-Datei"),
+        fig.layer_band(2, "Ergebnis", "Training | Service"),
+
+        fig.box(0, 0, "requests (Training)",
+                ["View über alle Modell-Fahrten (sql/38):", "nur Buchungsspalten, request_id = trip_id"],
+                fig.COLORS["lake"], new=True),
+        fig.box(1, 0, "requests (Service, Step 4)",
+                ["eine Zeile aus POST /quote:", "Zeit, Zonen, Taxi-Typ, Distanz, fare_type"],
+                fig.COLORS["source"], new=True, dashed=True),
+        fig.box(2, 0, "lake.features: calendar,",
+                ["weather_forecast, zones (sql/34–36,", "aus warehouse.duckdb); Batch-Features"],
+                fig.COLORS["lake"], new=True),
+        fig.box(3, 0, "lake.features.history",
+                ["Mediane, Geschwindigkeit, Anzahl je", "Zonenpaar des Vormonats (sql/37)"],
+                fig.COLORS["lake"], new=True),
+
+        fig.box(0, 1, "sql/39_booking_features.sql: DIE Feature-Definition",
+                ["liest requests und batch_history, batch_calendar, batch_weather_forecast, batch_zones;",
+                 "gibt request_id, 16 Features und zone_pair_level zurück (Pickup-Zeit = Buchungszeit)"],
+                fig.COLORS["lake"], span=4, new=True),
+
+        fig.box(0, 2, "lake.features.trips (Training)",
+                ["sql/40 (+ Label, Split, Slices aus", "training_trips) und sql/42; identisch geprüft"],
+                fig.COLORS["lake"], span=2),
+        fig.box(2, 2, "Modell-Eingabe im Service (Step 4)",
+                ["dieselben Spalten in derselben Reihenfolge", "wie im Run-Datensatz; Batch-Tabellen im Speicher"],
+                fig.COLORS["source"], span=2, dashed=True),
+
+        fig.arrow(c[0] + 50, 0, 1, ["sql/38: View", "requests"]),
+        fig.arrow(c[1] + 50, 0, 1, ["src/serve.py (Step 4):", "eine Zeile requests"]),
+        fig.arrow(c[2] + 50, 0, 1, ["create_feature_views():", "batch_calendar, …", "(Service: Kopie)"]),
+        fig.arrow(c[3] + 50, 0, 1, ["batch_history"]),
+        fig.arrow(c[0] + 50, 1, 2, ["src/build_features.py:", "build_features(),", "--compare-with"]),
+        fig.arrow(c[2] + 50, 1, 2, ["src/serve.py (Step 4)"]),
+    ]
+    return fig.svg_document(
+        "\n".join(parts),
+        "Lab 6, Step 3: eine Feature-Definition für Training und Service (aktueller Code)",
+        "Gestrichelt: Service, kommt in Step 4. Orange Rahmen: neu in Lab 6. Erzeugt mit src/figures_lab6.py.",
+    )
+
+
 def main() -> None:
-    """Write the Lab 6 diagram."""
+    """Write the Lab 6 diagrams."""
     set_grid()
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(test_once(), encoding="utf-8")
     print(f"geschrieben: {OUT.relative_to(ROOT)}")
+    fig.HEIGHT = fig.ROWS[-1] + fig.BOX_H + 70
+    FEATURE_PATH.write_text(feature_path(), encoding="utf-8")
+    print(f"geschrieben: {FEATURE_PATH.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":

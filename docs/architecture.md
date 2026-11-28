@@ -1031,9 +1031,9 @@ Kein neuer Filter: Wetter und Feiertage werden vollständig geladen, die View `s
 ### Wetter: Dezember und Alignment check (Step 1)
 
 **Kein Wetter für Dezember (ETL, point-in-time correctness):** Das Wetter ist ein Feature der einzelnen Fahrt und wird
-über die Pickup-Stunde verbunden (`sql/41_feature_rows.sql`). Dezember-Fahrten liegen in keinem Split und damit in
+über die Pickup-Stunde verbunden (`sql/39_booking_features.sql`). Dezember-Fahrten liegen in keinem Split und damit in
 keiner Zeile der Feature-Tabelle (Join mit `lake.clean.splits`); die Statistiken aus dem Dezember
-(`sql/40_feature_history.sql`) benutzen nur Dauer, Distanz, Zonen und Tageszeit, kein Wetter. Darum fragt
+(`sql/37_features_history.sql`) benutzen nur Dauer, Distanz, Zonen und Tageszeit, kein Wetter. Darum fragt
 `src/weather_etl.py` nur Januar und Februar an (Chapter 3: ETL; Chapter 5: point-in-time correctness).
 
 **Alignment check (`src/check_lab4_step1.py`, Teil D, nur lesen):** nasseste Februar-Stunde (observed) und dieselbe
@@ -1045,8 +1045,9 @@ aus `lake.clean.splits`); die beiden Geschwindigkeiten im Report stammen aus Lab
 
 ### Step 2: Feature-Tabelle `lake.features.trips`
 
-Implementiert mit `src/build_features.py` (eine Transaktion = ein Snapshot mit Commit-Message), `sql/40_feature_history.sql`
-(Statistiken aus dem Vormonat, TEMP-Tabelle), `sql/41_feature_rows.sql` (TEMP: Zeilen und Berechnung aller Spalten)
+Implementiert mit `src/build_features.py` (eine Transaktion = ein Snapshot mit Commit-Message), `sql/37_features_history.sql`
+(Statistiken aus dem Vormonat; seit Lab 6 Tabelle `lake.features.history`), `sql/39_booking_features.sql` und
+`sql/40_feature_rows.sql` (seit Lab 6 Step 3: Berechnung aller Features über `requests`; vorher `sql/41_feature_rows.sql`)
 und `sql/42_features_trips.sql` (die Lake-Tabelle, explizite Spaltenliste).
 Allow-List: `docs/design/lab4.md`; Test: `tests/test_feature_allowlist.py`. Diagramm oben (Zeile `lake.features`).
 
@@ -1074,17 +1075,17 @@ Allow-List: `docs/design/lab4.md`; Test: `tests/test_feature_allowlist.py`. Diag
 |---|---|---|---|
 | `hour_of_day` | pickup_datetime | bei der Buchung | pro Zeile |
 | `day_of_week` | pickup_datetime | bei der Buchung | pro Zeile |
-| `is_rush_hour` | pickup_datetime, raw.holidays (federal) | bei der Buchung | pro Zeile |
-| `is_federal_holiday` | pickup_datetime, raw.holidays (federal) | bei der Buchung (Kalender steht vorher fest) | pro Zeile |
-| `is_school_break` | pickup_datetime, raw.holidays (nyc_schools) | bei der Buchung (Kalender steht vorher fest) | pro Zeile |
-| `zone_pair_median` | pickup_location_id, dropoff_location_id, pickup/dropoff_borough; duration_min anderer Fahrten | bei der Buchung | Modell-Fahrten des Vormonats, die vor dem 1. des Pickup-Monats geendet haben (Fallback: Borough-Paar, dann alle) |
-| `trip_distance` | trip_distance (Taxameter, Stellvertreter für die geplante Route) | bei der Buchung (Annahme) | pro Zeile |
-| `is_flex_fare` | payment_type = 0 (nur das Flag) | bei der Buchung | pro Zeile |
-| `forecast_temperature_2m` | staging.weather_hourly (forecast) | bei der Buchung (Vorhersage) | pro Zeile (Pickup-Stunde) |
-| `forecast_precipitation` | staging.weather_hourly (forecast) | bei der Buchung (Vorhersage) | pro Zeile (Pickup-Stunde) |
-| `forecast_rain` | staging.weather_hourly (forecast) | bei der Buchung (Vorhersage) | pro Zeile (Pickup-Stunde) |
-| `forecast_snowfall` | staging.weather_hourly (forecast) | bei der Buchung (Vorhersage) | pro Zeile (Pickup-Stunde) |
-| `forecast_wind_speed_10m` | staging.weather_hourly (forecast) | bei der Buchung (Vorhersage) | pro Zeile (Pickup-Stunde) |
+| `is_rush_hour` | pickup_datetime, lake.features.calendar (federal) | bei der Buchung | pro Zeile |
+| `is_federal_holiday` | pickup_datetime, lake.features.calendar (federal) | bei der Buchung (Kalender steht vorher fest) | pro Zeile |
+| `is_school_break` | pickup_datetime, lake.features.calendar (nyc_schools) | bei der Buchung (Kalender steht vorher fest) | pro Zeile |
+| `zone_pair_median` | pickup_location_id, dropoff_location_id, Borough aus lake.features.zones; lake.features.history (duration_min anderer Fahrten) | bei der Buchung | Modell-Fahrten des Vormonats, die vor dem 1. des Pickup-Monats geendet haben (Fallback: Borough-Paar, dann alle) |
+| `trip_distance` | trip_distance der Buchung (im Training: Taxameter, Stellvertreter für die geplante Route) | bei der Buchung (Annahme) | pro Zeile |
+| `is_flex_fare` | fare_type der Buchung ('flex'; im Training aus payment_type = 0) | bei der Buchung | pro Zeile |
+| `forecast_temperature_2m` | lake.features.weather_forecast | bei der Buchung (Vorhersage) | pro Zeile (Pickup-Stunde) |
+| `forecast_precipitation` | lake.features.weather_forecast | bei der Buchung (Vorhersage) | pro Zeile (Pickup-Stunde) |
+| `forecast_rain` | lake.features.weather_forecast | bei der Buchung (Vorhersage) | pro Zeile (Pickup-Stunde) |
+| `forecast_snowfall` | lake.features.weather_forecast | bei der Buchung (Vorhersage) | pro Zeile (Pickup-Stunde) |
+| `forecast_wind_speed_10m` | lake.features.weather_forecast | bei der Buchung (Vorhersage) | pro Zeile (Pickup-Stunde) |
 | `zone_pair_hour_median` | duration_min anderer Fahrten, Zonenpaar und Tageszeit-Spanne (nacht/morgen/tag/rush/abend) | bei der Buchung | Modell-Fahrten des Vormonats, die vor dem 1. des Pickup-Monats geendet haben (Fallback: zone_pair_median) |
 | `zone_pair_median_speed` | trip_distance / Dauer anderer Fahrten, Zonenpaar | bei der Buchung | Modell-Fahrten des Vormonats, die vor dem 1. des Pickup-Monats geendet haben (Fallback: Borough-Paar, dann alle) |
 | `zone_pair_trip_count` | Anzahl anderer Fahrten, Zonenpaar | bei der Buchung | Modell-Fahrten des Vormonats, die vor dem 1. des Pickup-Monats geendet haben (0, wenn keine) |
@@ -1138,7 +1139,7 @@ Tabelle der permutation importance: `sql/44_ml_run_feature_importance.sql`.
   `lake.features`; sie werden nur für den Leakage-Versuch gebaut (labs/lab4.md Step 4). Der Allow-List-Test prüft nur
   `lake.features.trips` und bleibt grün.
 - **Genau eine Änderung je Run:** Alle Tabellen kommen aus derselben TEMP-Tabelle `feature_rows` wie `lake.features.trips`
-  (`sql/41`), deshalb sind Zeilen und alle übrigen Spalten gleich. `src/build_leakage.py` prüft das (Summen der gleichen
+  (seit Lab 6: `sql/38` bis `sql/40`), deshalb sind Zeilen und alle übrigen Spalten gleich. `src/build_leakage.py` prüft das (Summen der gleichen
   Spalten gegen `lake.features.trips`): B = Run A + `fare_amount` (erst am Ende der Fahrt bekannt); C = `zone_pair_median`
   aus dem **eigenen** Zeitraum (train: Januar, validation: 1.–14. Februar), also ohne **statistics from the past only**
   und ohne **point-in-time correctness** (enthält die Fahrt selbst und spätere Fahrten); D = gemessenes statt
@@ -1157,8 +1158,9 @@ Tabelle der permutation importance: `sql/44_ml_run_feature_importance.sql`.
 
 ### Step 5: eigene Features (Runs E1, E2, E3)
 
-Implementiert in denselben Dateien wie die übrigen Features: `sql/40_feature_history.sql` (neue Ebene `zone_pair_band`,
-neue Spalte `median_speed_mph`), `sql/41_feature_rows.sql` (Tageszeit-Spanne und die drei Spalten),
+Implementiert in denselben Dateien wie die übrigen Features: `sql/37_features_history.sql` (neue Ebene `zone_pair_band`,
+neue Spalte `median_speed_mph`), `sql/39_booking_features.sql` (Tageszeit-Spanne und die drei Spalten; bis Lab 6 in
+`sql/41_feature_rows.sql`),
 `sql/42_features_trips.sql` (explizite Liste, jetzt 16 Features); Allow-List in `docs/design/lab4.md`, Abschnitt
 "Eigene Features". Trainiert mit `src/train_forest.py --features "<13 Features von Run A>,<ein neues Feature>"`.
 
@@ -1244,7 +1246,7 @@ Abbildung: `reports/figures/lab5_learning_curve.png`.
 ## Lab 5 — Step 4: Verhaltenstests (behavioural tests)
 
 Implementiert mit `tests/test_behaviour.py` (`uv run pytest tests/test_behaviour.py -s -v`), `trip_id` in
-`sql/41_feature_rows.sql` und `sql/42_features_trips.sql`, und `src/train_model.py --monotonic trip_distance`.
+`sql/38_training_requests.sql` (seit Lab 6; vorher `sql/41_feature_rows.sql`) und `sql/42_features_trips.sql`, und `src/train_model.py --monotonic trip_distance`.
 
 - **Fester 1 %-Ausschnitt über `trip_id`:** `trip_id` = `row_number()` über alle Modell-Fahrten mit Split, in einer festen
   Reihenfolge (Pickup-Zeit, Taxi-Typ, Zonen, Distanz, Dauer, Zahlungsart, Fahrpreis); ein Schlüssel, kein Feature
@@ -1298,11 +1300,40 @@ Diagramm: `src/figures_lab6.py`. Plan und Erwartungen: `docs/design/lab6.md`.
   `registered_at`/`retired_at` echte Zeiten. Getestet nur auf einer synthetischen Mini-Lake; die Registrierung von
   H0m folgt nach Step 3.
 
+## Lab 6 — Step 3: eine Feature-Definition für Training und Service
+
+Implementiert mit `sql/34_features_calendar.sql`, `sql/35_features_weather_forecast.sql`, `sql/36_features_zones.sql`,
+`sql/37_features_history.sql` (Batch-Feature-Tabellen in `lake.features`), `sql/38_training_requests.sql`
+(`requests` im Training), `sql/39_booking_features.sql` (die Feature-Definition), `sql/40_feature_rows.sql` und
+`sql/42_features_trips.sql`; ausgeführt von `src/build_features.py`, die Leakage-Tabellen von `src/build_leakage.py`
+über dieselben Dateien. Diagramm: `src/figures_lab6.py`.
+
+![Lab 6 Step 3: requests und Batch-Feature-Tabellen treffen sich in sql/39; Training und Service benutzen dieselbe Datei](figures/lab6_feature_path.svg)
+
+- **Online prediction mit batch features:** die Buchung bringt Zeit, Zonen, Taxi-Typ, geplante Distanz und `fare_type`
+  mit; alles, was aus anderen Fahrten oder Quellen kommt (Mediane des Vormonats, Kalender, Wetter-Vorhersage, Borough je
+  Zone), liegt vorher berechnet in `lake.features` und ist mit `features.trips` im selben Snapshot versioniert.
+- **Training/serving skew vermeiden:** `sql/39` ist die einzige Feature-Logik. Im Training ist `requests` eine View über
+  die Buchungsspalten aller Modell-Fahrten, im Service eine Zeile aus der Anfrage; die Batch-Tabellen heißen in beiden
+  Fällen `batch_*` (Training: TEMP-Views auf `lake.features.*`, Service: Kopien im Speicher).
+- **Point-in-time correctness unverändert:** `batch_history.used_for_month` = Pickup-Monat, gebaut nur aus Fahrten des
+  Vormonats, die vor dem 1. des Pickup-Monats geendet haben (`sql/37`, wie in Lab 4).
+- **Geprüft, nicht angenommen:** `--compare-with` vergleicht die neuen Feature-Zeilen vor dem Schreiben mit
+  `features.trips` eines früheren Snapshots (`EXCEPT ALL` in beide Richtungen, alle 23 Spalten) und bricht sonst ab.
+  Auf der Test-Lake am Mac: 7,002,002 Zeilen, 0 Unterschiede; ein absichtlich falsches Feature (`is_school_break`
+  immer 0) wurde mit 867,982 Unterschieden erkannt und nicht geschrieben. Die Leakage-Tabellen aus dem neuen Code
+  sind Zeile für Zeile gleich denen aus dem alten Code.
+- **Speicher:** `training_trips` ist eine View, keine Tabelle (sonst passt der Bau nicht in 3 GB); `src/build_leakage.py`
+  berechnet `feature_rows` einmal als TEMP-Tabelle, weil vier Tabellen sie lesen.
+
 ## Abweichungen vom Design — Lab 6
 
 - **Mediane der Regel:** `labs/lab6.md` sagt "the medians stored with your rule run". Run 2 (Lab 3) hat seine Mediane
   nicht gespeichert, nur den gelesenen Snapshot (6). `src/eval_test.py` berechnet sie aus genau diesem Snapshot neu
   (`sql/72`), prüft sie auf validation gegen die MAE von Run 2 (Abbruch bei mehr als 1e-9 min Unterschied) und speichert
   sie mit dem test-Run in `lake.ml.rule_medians`.
+- **`fare_type` statt eines eigenen Flex-Fare-Felds:** die Anfrage in `labs/lab6.md` nennt Zonen, Zeit, Taxi-Typ und
+  Distanz. H0m benutzt aber `is_flex_fare`; die Anfrage hat darum zusätzlich `fare_type`, der Service nimmt nur `flex` an
+  (QuoteCab verkauft nur Flex Fare, `docs/design/lab6.md`).
 - **Random Forest A = Run 11:** Run 3/4 aus Lab 4 haben keine Modelldatei; Run 11 (Lab 5) ist derselbe Wald mit
   denselben Einstellungen und derselben validation-MAE (4.61) und hat eine.

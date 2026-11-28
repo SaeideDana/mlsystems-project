@@ -1,12 +1,19 @@
-"""Lab 4 Step 2: baut die Feature-Tabelle lake.features.trips in EINER Transaktion (= ein Snapshot mit Commit-Message).
+"""Lab 4 Step 2 / Lab 6 Step 3: baut die Batch-Feature-Tabellen und lake.features.trips in EINER Transaktion
+(= ein Snapshot mit Commit-Message).
 
-Liest lake.clean.trips und lake.clean.splits (DuckLake) sowie raw.holidays und staging.weather_hourly (warehouse.duckdb).
-SQL: sql/40_feature_history.sql (Statistiken aus dem Vormonat), sql/41_feature_rows.sql (TEMP: Zeilen und Berechnung),
-sql/42_features_trips.sql (die Tabelle, explizite Spaltenliste).
+Liest lake.clean.trips und lake.clean.splits (DuckLake) sowie raw.holidays, raw.zones und staging.weather_hourly
+(warehouse.duckdb). SQL, in dieser Reihenfolge:
+  sql/34 bis sql/37: Batch-Feature-Tabellen lake.features.calendar, weather_forecast, zones, history
+  sql/38: TEMP training_trips und die View requests (Buchungsspalten aller Modell-Fahrten)
+  sql/39: DIE Feature-Definition über requests (dieselbe Datei benutzt der Service, src/serve.py)
+  sql/40: TEMP-View feature_rows (Features aus sql/39 + Label, Split, Slices), sql/42: lake.features.trips
+Mit --compare-with <snapshot> vergleicht es die neue lake.features.trips Zeile für Zeile (EXCEPT ALL in beide Richtungen,
+alle Spalten) mit der Tabelle in diesem Snapshot und bricht bei einem Unterschied ab (ROLLBACK, nichts geschrieben).
 Danach prüft es: Zeilen je Split = Modell-Fahrten je Split, NULLs je Feature und Split, Fallback-Ebene je Split.
 
 Aufruf aus dem Projektordner, nach src/D5_ingest.py und src/weather_etl.py:
     uv run python src/build_features.py --commit-message "build features: + 3 eigene Features aus Step 5 (docs/design/lab4.md)"
+    Lab 6 Step 3: uv run python src/build_features.py --compare-with current --commit-message "..."
     Run E1: uv run python src/train_forest.py --note "run E1: A + zone_pair_hour_median" --features "$A,zone_pair_hour_median"
     Run E2: uv run python src/train_forest.py --note "run E2: A + zone_pair_median_speed" --features "$A,zone_pair_median_speed"
     Run E3: uv run python src/train_forest.py --note "run E3: A + zone_pair_trip_count" --features "$A,zone_pair_trip_count"
@@ -36,6 +43,8 @@ def parse_args() -> argparse.Namespace:
     """Parse the commit message, author and lake folder."""
     parser = argparse.ArgumentParser(description="Build lake.features.trips in one DuckLake transaction.")
     parser.add_argument("--commit-message", required=True, help="What changed in the feature table and why")
+    parser.add_argument("--compare-with", default=None,
+                        help="Snapshot ID (or 'current') whose lake.features.trips must equal the new rows (else ROLLBACK)")
     parser.add_argument("--author", default=None, help="Author of the lake snapshot. Default: git config user.name")
     parser.add_argument("--lake-dir", default=DEFAULT_LAKE_DIR,
                         help="DuckLake folder relative to the project root. Default: data/lake (other folders only for tests)")
@@ -61,16 +70,68 @@ def connect(lake_dir: str) -> duckdb.DuckDBPyConnection:
     return con
 
 
-def build_features(con: duckdb.DuckDBPyConnection, author: str, message: str) -> None:
-    """Run sql/40, 41 (TEMP) and 42 (the lake table) inside one transaction with a commit message (= one snapshot)."""
+BATCH_TABLES = {   # Batch-Feature-Tabelle in lake.features -> ihre Spalten (explizit, kein SELECT *)
+    "history": "level, used_for_month, pickup_location_id, dropoff_location_id, pickup_borough, dropoff_borough, "
+               "time_band, median_min, median_speed_mph, n_trips",
+    "calendar": "date, is_federal_holiday, is_school_break",
+    "weather_forecast": "hour_local, temperature_2m, precipitation, rain, snowfall, wind_speed_10m",
+    "zones": "location_id, borough",
+}
+BOOKING_FEATURES_SQL = ROOT / "sql" / "39_booking_features.sql"
+
+
+def run_sql(con: duckdb.DuckDBPyConnection, name: str) -> None:
+    """Run one sql/ file."""
+    print(f"Running sql/{name} ...")
+    con.execute((ROOT / "sql" / name).read_text())
+
+
+def create_feature_views(con: duckdb.DuckDBPyConnection, schema: str = "lake.features") -> None:
+    """TEMP views batch_<name> on the batch feature tables and booking_features = sql/39 over the view requests."""
+    for name, columns in BATCH_TABLES.items():
+        con.execute(f"CREATE OR REPLACE TEMP VIEW batch_{name} AS SELECT {columns} FROM {schema}.{name}")
+    con.execute("CREATE OR REPLACE TEMP VIEW booking_features AS " + BOOKING_FEATURES_SQL.read_text())
+
+
+def compare_with_snapshot(con: duckdb.DuckDBPyConnection, version: int) -> None:
+    """The new feature rows (TEMP view feature_rows, BEFORE lake.features.trips is replaced) must have exactly the rows
+    and values of lake.features.trips in snapshot `version`. Compared before sql/42 runs: inside the transaction, a
+    replaced lake table does not read back reliably (a deliberately broken feature was not caught that way)."""
+    old_cols = [row[0] for row in con.execute(f"DESCRIBE SELECT * FROM lake.features.trips AT (VERSION => {version})")
+                .fetchall()]
+    new_available = {row[0] for row in con.execute("DESCRIBE feature_rows").fetchall()}
+    missing = [c for c in old_cols if c not in new_available]
+    if missing:
+        raise SystemExit(f"Spalten aus Snapshot {version} fehlen in den neuen Feature-Zeilen: {missing}")
+    cols = ", ".join(old_cols)
+    old = f"SELECT {cols} FROM lake.features.trips AT (VERSION => {version})"
+    new = f"SELECT {cols} FROM feature_rows"
+    new_cols = old_cols
+    only_new = con.execute(f"SELECT count(*) FROM ({new} EXCEPT ALL {old})").fetchone()[0]
+    only_old = con.execute(f"SELECT count(*) FROM ({old} EXCEPT ALL {new})").fetchone()[0]
+    rows = con.execute(f"SELECT count(*) FROM ({new})").fetchone()[0]
+    print(f"\nVergleich mit Snapshot {version} ({len(new_cols)} Spalten, {rows:,} Zeilen): nur neu {only_new:,}, "
+          f"nur alt {only_old:,}")
+    if only_new or only_old:
+        raise SystemExit("lake.features.trips ist nicht identisch: ROLLBACK, nichts geschrieben")
+
+
+def build_features(con: duckdb.DuckDBPyConnection, author: str, message: str, compare_with: int | None = None) -> None:
+    """Batch feature tables, the request-based feature SQL and lake.features.trips in one transaction (= one snapshot)."""
     con.execute("BEGIN")
     try:
         con.execute("CALL lake.set_commit_message(?, ?)", [author, message])
-        for name in ("40_feature_history.sql", "41_feature_rows.sql", "42_features_trips.sql"):
-            print(f"Running sql/{name} ...")
-            con.execute((ROOT / "sql" / name).read_text())
+        for name in ("34_features_calendar.sql", "35_features_weather_forecast.sql", "36_features_zones.sql",
+                     "37_features_history.sql", "38_training_requests.sql"):
+            run_sql(con, name)
+        print("Running sql/39_booking_features.sql (über requests) ...")
+        create_feature_views(con)
+        run_sql(con, "40_feature_rows.sql")
+        if compare_with is not None:                       # vor sql/42: die neuen Zeilen gegen den alten Snapshot
+            compare_with_snapshot(con, compare_with)
+        run_sql(con, "42_features_trips.sql")
         con.execute("COMMIT")
-    except Exception:
+    except BaseException:
         con.execute("ROLLBACK")
         raise
 
@@ -133,7 +194,11 @@ def main() -> None:
     os.chdir(ROOT)   # die Lake-Pfade sind relativ zum Projektordner
     con = connect(args.lake_dir)
     try:
-        build_features(con, args.author or git_user_name(), args.commit_message)
+        compare_with = args.compare_with
+        if compare_with == "current":
+            compare_with = con.execute("SELECT id FROM lake.current_snapshot()").fetchone()[0]
+        build_features(con, args.author or git_user_name(), args.commit_message,
+                       int(compare_with) if compare_with is not None else None)
         snapshot = con.execute("SELECT id FROM lake.current_snapshot()").fetchone()[0]
         print(f"lake.features.trips gebaut, Snapshot {snapshot}")
         print("Features:", ", ".join(feature_columns(con)))
