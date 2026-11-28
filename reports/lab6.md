@@ -129,6 +129,12 @@ MAE auf test je Slice (min), ohne und mit Fehler:
 
 **Finding** (could the MAE have shown you the bug?):
 
+1. **Abgelehnte Fahrten:** Der Service hat 1,154 der 1,544 Fahrten abgelehnt (1,116 Taxameter-Fahrten, 38 mit Distanz 0).
+   Das Modell hat also auch von Taxameter-Fahrten gelernt, die der Service nie quotet.
+2. **Hätte die MAE den Fehler gezeigt?** Nein. Mit dem Fehler ist die test-MAE 3.75 min; neben der validation-MAE (4.67)
+   hätten wir gedacht, 3.75 ist besser, also dass die Vorhersage besser geworden ist.
+3. **Was der Skew-Test erkennt und die MAE nicht:** training/serving skew (H2 war richtig: 361 der 390 Quotes anders).
+
 ## Latency (R4)
 
 Setup: number of requests, concurrency, where the client runs.
