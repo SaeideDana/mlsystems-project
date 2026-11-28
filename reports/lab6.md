@@ -49,6 +49,14 @@ green 3.71 / yellow 3.64. Regel: EWR 21.58, N/A 13.96, Unknown 8.83; green 4.59 
 ## Registry and R5
 
 - Registry row of the serving model (run, file hash, feature snapshot, status, since):
+
+  | deployment_id | run | Modell | Modelldatei | sha256 | Trainings-Snapshot | Feature-Snapshot | MAE validation | MAE test (Run) | status | serving_from |
+  |---|---|---|---|---|---|---|---|---|---|---|
+  | 1 | 17 (H0m) | HistGradientBoostingRegressor | `data/models/run_17.joblib` | `049898b701f9973be69aa69a0033261d4c1e8385783ff4fce982c69c57f021a9` | 87 | 92 | 4.6703 | 3.6811 (18) | serving | 2026-02-15 00:00 |
+
+  Eingetragen mit `uv run python src/register_model.py --run 17 --feature-snapshot 92 --serving-from "2026-02-15 00:00"
+  --note "H0m: Empfehlung aus Lab 5 (test-Run 18), Batch-Features aus Snapshot 92"` im Lab-Container
+  (`lake.ml.model_registry`); `serving_from` ist Buchungszeit des Szenarios, `serving_to` leer (dient noch).
 - The query that answers "which model and which training data produced the quote for booking X on February 20?":
 
 ## One feature definition
