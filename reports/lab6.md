@@ -75,6 +75,21 @@ green 3.71 / yellow 3.64. Regel: EWR 21.58, N/A 13.96, Unknown 8.83; green 4.59 
   Kontrolle des Vergleichs (Test-Lake am Mac, nicht im Report-Lauf): ein absichtlich falsches Feature
   (`is_school_break` immer 0) gab 867,982 Unterschiede, der Lauf brach ab und schrieb nichts.
 
+## The quote service (Step 4)
+
+Service im Lab-Container: `OMP_NUM_THREADS=1 uv run uvicorn serve:app --app-dir src --port 8000 --root-path /proxy/8000`
+(`--root-path` nur, damit die Seite `/docs` hinter dem Proxy des Lab-Containers lädt). `GET /model`: Deployment 1,
+Run 17 (`HistGradientBoostingRegressor`), sha256 `049898b7…c57f021a9`, Feature-Snapshot 92, 13 Features, quotet
+Buchungen von 2026-02-15 00:00 bis vor 2026-03-01 00:00.
+
+| Buchung | Pickup | Zonen | Distanz (mi) | Quote (min) | Ankunft | echte Dauer (min) | Quote − Ist (min) |
+|---|---|---|---:|---:|---|---:|---:|
+| `demo-1` (erfunden) | 2026-02-20 08:15 | 161 → 236 | 2.1 | 12.80 | 08:27:48 | – | – |
+| `test-sample-42` (test-Split, Flex Fare, yellow) | 2026-02-15 00:24:14 | 17 → 148 | 3.93 | 16.75 | 00:40:59 | 19.0 | −2.2 |
+
+Befehle: `curl` an `POST /quote` und `uv run python src/quote_example.py --seed 42` (eine Fahrt aus dem test-Split mit
+`reservoir(1 ROWS) REPEATABLE (42)` unter den Buchungen, die der Service annimmt).
+
 ## Skew test
 
 | Sample trips | Refused by the service (why) | Max difference served vs. batch (min) | Passes? |
