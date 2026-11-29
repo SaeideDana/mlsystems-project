@@ -97,6 +97,13 @@ WHERE q.booking_id = ?
 ORDER BY q.logged_at;
 ```
 
+  Ergebnis im Lab-Container für die Buchung `demo-1` (Pickup 2026-02-20 08:15, 161 → 236, 2.1 mi, Quote 12.80 min):
+  Deployment 1 (`serving` seit 2026-02-15 00:00, Zeitraum passt), Run 17 (`HistGradientBoostingRegressor`),
+  `data/models/run_17.joblib` mit sha256 `049898b7…c57f021a9` (gleich der Registry), Batch-Features aus Snapshot 92,
+  **Trainingsdaten: `lake.features.trips` in Snapshot 87** (train 2026-01-01 bis vor 2026-02-01, 3,657,774 Fahrten),
+  git commit `9907286` (nicht dirty), Einstellungen: Voreinstellung h0, `monotonic_cst` +1 für `trip_distance`.
+  Befehl: `uv run python src/which_model.py --booking-id demo-1` (nach dem Stopp des Service).
+
 ## One feature definition
 
 - Feature SQL file and what `requests` contains: [`sql/39_booking_features.sql`](../sql/39_booking_features.sql).
@@ -232,7 +239,7 @@ Zeit im Service insgesamt (p50, ohne HTTP und JSON): 41.14 / 310.61 / 2,302.99 m
   | 32 | 13.2 | 2,508.1 | 3,196.9 | 3,496.5 | 3,907.2 | 2,097.88 | 196.37 | 98.19 |
 
   Alle 3,000 Anfragen mit HTTP 200.
-- The column the monitoring lab will miss:
+- The column the monitoring lab will miss: die echte Dauer der Fahrt; sie ist erst am Ende der Fahrt bekannt.
 
 ## What is deployed now
 
