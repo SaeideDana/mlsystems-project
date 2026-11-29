@@ -165,6 +165,16 @@ Zeit im Service insgesamt (p50, ohne HTTP und JSON): 41.14 / 310.61 / 2,302.99 m
 
 **Findings** (where the milliseconds go, what happens under load, up to how many waiting riders R4 holds):
 
+1. **Wohin die Millisekunden gehen:** Die meiste Zeit brauchen die Features (`sql/39`, p50 39.6 ms), nicht das Modell
+   (1.5 ms). H1 war falsch.
+2. **Unter Last:** Bei 8 und 32 gleichzeitigen Anfragen bilden sich Warteschlangen und jeder wartet länger: p95 steigt
+   (498 und 3,295 ms), die Quotes je Sekunde steigen nicht (22.0) und sinken bei 32 sogar (13.4). H2 war richtig.
+3. **Wie viele wartende Fahrgäste R4 hält:** etwa 6.5 gleichzeitig (300 ms ÷ 45 ms je Quote); mit 1 hält R4, mit 8 nicht.
+   H3 war falsch.
+4. **Bedarf und Reserve:** In der vollsten Stunde 3.2 Buchungen je Sekunde; der Service ist damit zu 15 % ausgelastet
+   (3.2 ÷ 22), das sind etwa 6.9-mal so viel Platz (22 ÷ 3.2). Das reicht, aber wenn mehr als 7 Fahrgäste gleichzeitig
+   buchen, hält R4 nicht mehr.
+
 ## Quote log
 
 - Cost per request (log, one at a time):
