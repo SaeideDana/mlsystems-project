@@ -26,6 +26,7 @@ Wetter der GMT-Stunde statt der New Yorker Stunde (5 Stunden verschoben). GET /m
 """
 import hashlib
 import os
+import time
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -71,6 +72,7 @@ class QuoteResponse(BaseModel):
     model_run: int
     model: str
     model_sha256: str
+    timings_ms: dict[str, float] = Field(description="Zeit im Service: check, features (sql/39), predict, total")
 
 
 def sha256_of(path: Path) -> str:
@@ -171,17 +173,23 @@ def booking_features(booking: QuoteRequest) -> dict:
 @app.post("/quote", response_model=QuoteResponse)
 def quote(booking: QuoteRequest) -> QuoteResponse:
     """Quote one booking: check it, compute its features with sql/39, predict with the registered model."""
+    start = time.perf_counter()                      # Zeiten im Service (Lab 6 Step 6), ohne HTTP und JSON
     check_booking(booking)
+    t_check = time.perf_counter()
     features = booking_features(booking)
+    t_features = time.perf_counter()
     empty = [f for f in STATE["features"] if features.get(f) is None]
     if empty:
         raise HTTPException(422, f"Regel 7: leere Features {empty}")
     x = np.array([[features[f] for f in STATE["features"]]], dtype=np.float64)   # Reihenfolge wie im Training
     duration = float(STATE["model"].predict(x)[0])
+    t_predict = time.perf_counter()
+    timings = {"check": (t_check - start) * 1000, "features": (t_features - t_check) * 1000,
+               "predict": (t_predict - t_features) * 1000, "total": (t_predict - start) * 1000}
     return QuoteResponse(booking_id=booking.booking_id, duration_min=duration,
                          arrival_time=booking.pickup_datetime + timedelta(minutes=duration),
                          deployment_id=STATE["deployment_id"], model_run=STATE["run_id"], model=STATE["model_name"],
-                         model_sha256=STATE["sha256"])
+                         model_sha256=STATE["sha256"], timings_ms=timings)
 
 
 @app.get("/model")

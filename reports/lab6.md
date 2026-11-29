@@ -137,6 +137,12 @@ MAE auf test je Slice (min), ohne und mit Fehler:
 
 ## Latency (R4)
 
+**Hypothesen (vor dem Lauf):**
+- H1: Die meiste Zeit einer Quote braucht das Modell (nicht die Feature-SQL).
+- H2: Mit 8 und 32 gleichzeitigen Anfragen wird p95 größer.
+- H3: Viele gleichzeitige Fahrgäste bleiben unter 300 ms (R4).
+- Messung zuerst ohne Quote-Log; in Step 7 derselbe Test mit Log (der Unterschied ist der Preis des Logs).
+
 Setup: number of requests, concurrency, where the client runs.
 
 | Concurrency | quotes/s | p50 (ms) | p95 (ms) | p99 (ms) | max (ms) | features p50 | predict p50 | log p50 |

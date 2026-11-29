@@ -1361,6 +1361,20 @@ Geprüft auf der Test-Lake am Mac (Test-Modell Run 2 dort): ohne Fehler 1,544 Fa
 (`fare_type` nicht `flex`), 38 abgelehnt (Distanz 0), größter Unterschied 0.0 min: bestanden. Mit `weather_gmt`: 359 der
 390 Quotes anders (max 7.5 min): nicht bestanden. `src/skew_bug_mae.py` dort nur auf validation (Code-Prüfung).
 
+## Lab 6 — Step 6: Latenz (R4)
+
+Implementiert mit `src/load_test.py`; `src/serve.py: quote()` gibt seine eigenen Zeiten zurück (`timings_ms`: `check`,
+`features` = `sql/39` im eigenen Cursor, `predict` = Modell, `total`; ohne HTTP und JSON). Im Diagramm von Step 3 unten.
+
+**Inference latency, ganze Anfrage.** Ablauf eines Laufs: (1) 1,050 Buchungen aus dem test-Split, die der Service annimmt,
+als `reservoir(1050 ROWS) REPEATABLE (42)` nach dem Filter, nur Buchungsspalten; (2) 50 davon einzeln zum Aufwärmen
+(getrennt berichtet); (3) je Stufe 1, 8, 32 gleichzeitige Client-Threads mit eigener HTTP-Verbindung schicken dieselben
+1,000 Buchungen; je Anfrage misst der Client die Zeit vom Senden bis zur fertigen Antwort; (4) Quotes je Sekunde =
+1,000 / Wanduhrzeit der Stufe, p50/p95/p99/max, dazu die Service-Zeiten (p50); (5) Bedarf: Fahrten in der vollsten Stunde
+des test-Zeitraums (alle Fahrten in `lake.clean.trips`, nur gezählt). Client und Service laufen im selben Container (2 CPUs,
+Service mit `OMP_NUM_THREADS=1`, ein uvicorn-Prozess); keine Optimierung (AGENTS.md). Erster Lauf ohne Quote-Log;
+derselbe Lauf mit Log in Step 7.
+
 ## Abweichungen vom Design — Lab 6
 
 - **Mediane der Regel:** `labs/lab6.md` sagt "the medians stored with your rule run". Run 2 (Lab 3) hat seine Mediane
