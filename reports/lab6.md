@@ -143,15 +143,25 @@ MAE auf test je Slice (min), ohne und mit Fehler:
 - H3: Viele gleichzeitige Fahrgäste bleiben unter 300 ms (R4).
 - Messung zuerst ohne Quote-Log; in Step 7 derselbe Test mit Log (der Unterschied ist der Preis des Logs).
 
-Setup: number of requests, concurrency, where the client runs.
+Setup: number of requests, concurrency, where the client runs. Je Stufe 1,000 echte Buchungen aus dem test-Split, die
+der Service annimmt (Flex Fare, Distanz > 0 und ≤ 50 mi; `reservoir(1050 ROWS) REPEATABLE (42)`, davon 50 zum Aufwärmen),
+gleichzeitig 1, 8 und 32 Client-Threads mit je eigener HTTP-Verbindung. Client und Service im selben Lab-Container
+(2 CPUs); Service: ein uvicorn-Prozess, `OMP_NUM_THREADS=1`, Deployment 1 (Run 17), ohne Quote-Log. Gemessen: die ganze
+Anfrage vom Senden bis zur fertigen Antwort (Client); dazu die Zeiten, die der Service selbst meldet (p50).
+Aufwärmen (nicht in der Tabelle): 50 Anfragen einzeln, p50 44.5 ms, max 97.1 ms (die erste Anfrage).
+Befehl: `uv run python src/load_test.py` (Service: `OMP_NUM_THREADS=1 uv run uvicorn serve:app --app-dir src --port 8000`).
 
 | Concurrency | quotes/s | p50 (ms) | p95 (ms) | p99 (ms) | max (ms) | features p50 | predict p50 | log p50 |
 |---|---|---|---|---|---|---|---|---|
-| 1 | | | | | | | | |
-| 8 | | | | | | | | |
-| 32 | | | | | | | | |
+| 1 | 21.8 | 44.4 | 56.7 | 68.5 | 193.0 | 39.59 | 1.49 | – (ohne Log) |
+| 8 | 22.0 | 384.4 | 498.1 | 590.3 | 613.3 | 305.41 | 3.19 | – (ohne Log) |
+| 32 | 13.4 | 2,421.2 | 3,294.5 | 3,701.6 | 3,998.2 | 2,105.64 | 116.10 | – (ohne Log) |
 
-- Busiest hour of the test period (bookings per hour, per second), and your headroom:
+Zeit im Service insgesamt (p50, ohne HTTP und JSON): 41.14 / 310.61 / 2,302.99 ms; Prüfung der Anfrage (`check`) jeweils
+≤ 0.01 ms. Alle 3,000 Anfragen mit HTTP 200.
+
+- Busiest hour of the test period (bookings per hour, per second), and your headroom: 2026-02-27, 18:00–19:00 Uhr,
+  11,417 Fahrten (alle Fahrten in `lake.clean.trips`, auch markierte) = 3.2 Buchungen je Sekunde im Mittel dieser Stunde.
 
 **Findings** (where the milliseconds go, what happens under load, up to how many waiting riders R4 holds):
 
