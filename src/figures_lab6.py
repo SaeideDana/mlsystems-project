@@ -112,7 +112,7 @@ def feature_path() -> str:
                 ["sql/40 (+ Label, Split, Slices aus", "training_trips) und sql/42; identisch geprüft"],
                 fig.COLORS["lake"], span=2),
         fig.box(2, 2, "Quote (src/serve.py)",
-                ["Features in der Reihenfolge der Registry → H0m (Run 17,", "sha256 geprüft) → Dauer, Ankunft, Modell"],
+                ["Features in der Reihenfolge der Registry → H0m (sha256 geprüft)", "→ Dauer, Ankunft, Modell; Log in data/quotes.duckdb"],
                 fig.COLORS["source"], span=2, new=True),
 
         fig.arrow(c[0] + 50, 0, 1, ["sql/38: View", "requests"]),
@@ -129,12 +129,14 @@ def feature_path() -> str:
                   "abgelehnte Buchungen werden je Grund gezählt. QUOTECAB_BUG=weather_gmt baut absichtlich einen Fehler nur in den",
                   "Service ein (apply_bug()); src/skew_bug_mae.py misst damit die MAE auf allen test-Fahrten.",
                   "Latenz (Step 6): src/load_test.py schickt 1,000 test-Buchungen über HTTP mit 1, 8, 32 gleichzeitigen Anfragen;",
-                  "quote() meldet seine eigenen Zeiten (timings_ms: check, features, predict, total)."],
+                  "quote() meldet seine eigenen Zeiten (timings_ms: check, features, predict, total, log).",
+                  "Quote-Log (Step 7): log_quote() schreibt jede Quote nach data/quotes.duckdb (quotes, sql/74), log_refusal() jede",
+                  "Ablehnung (refusals, sql/75); src/which_model.py beantwortet R5 mit sql/76 (Log -> Registry -> Run -> Snapshot)."],
                  size=12, color=fig.COLORS["muted"]),
     ]
     return fig.svg_document(
         "\n".join(parts),
-        "Lab 6, Step 3 bis 6: eine Feature-Definition, Trainings- und Anfrage-Pfad, Skew-Test, Lasttest (aktueller Code)",
+        "Lab 6, Step 3 bis 7: Feature-Definition, Trainings- und Anfrage-Pfad, Skew-Test, Lasttest, Quote-Log (aktueller Code)",
         "Links: Training (Batch); rechts: Service (eine Anfrage, keine Lake-Zugriffe). Orange Rahmen: neu in Lab 6. Erzeugt mit src/figures_lab6.py.",
     )
 
@@ -145,7 +147,7 @@ def main() -> None:
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(test_once(), encoding="utf-8")
     print(f"geschrieben: {OUT.relative_to(ROOT)}")
-    fig.HEIGHT = fig.ROWS[-1] + fig.BOX_H + 185
+    fig.HEIGHT = fig.ROWS[-1] + fig.BOX_H + 215
     FEATURE_PATH.write_text(feature_path(), encoding="utf-8")
     print(f"geschrieben: {FEATURE_PATH.relative_to(ROOT)}")
 

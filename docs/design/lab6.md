@@ -87,3 +87,11 @@ Empfohlen ist aber H0m. Darum hier, **bevor** der test-Split geöffnet wird, die
   (Unterschied < 1e-9 min). Abgelehnte Buchungen werden je Grund gezählt und berichtet.
 - **Absichtlicher Fehler (einmal):** das Wetter der GMT-Stunde statt der New Yorker Stunde (5 Stunden verschoben), nur im
   Service (`QUOTECAB_BUG=weather_gmt`). Gemessen: Skew-Test und MAE auf allen test-Fahrten mit dem Fehler.
+
+## Step 7 — Quote-Log
+
+- **Jede Quote** wird in `data/quotes.duckdb` geschrieben: die Anfrage, die Features so, wie das Modell sie gesehen hat,
+  die Vorhersage, das Modell (Deployment, Run, sha256) und die Zeiten im Service.
+- **Abgelehnte Anfragen** werden auch geloggt, in einer eigenen Tabelle (Zeit, Anfrage, Grund), damit das Monitoring
+  sieht, wie viele und warum abgelehnt werden.
+- **Preis des Logs:** derselbe Lasttest wie in Step 6, jetzt mit Log; der Service meldet die Zeit für das Schreiben.

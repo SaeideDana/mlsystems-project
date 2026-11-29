@@ -1375,6 +1375,28 @@ des test-Zeitraums (alle Fahrten in `lake.clean.trips`, nur gezählt). Client un
 Service mit `OMP_NUM_THREADS=1`, ein uvicorn-Prozess); keine Optimierung (AGENTS.md). Erster Lauf ohne Quote-Log;
 derselbe Lauf mit Log in Step 7.
 
+## Lab 6 — Step 7: Quote-Log und R5
+
+Implementiert mit `src/serve.py: open_quote_log(), log_quote(), log_refusal()`, `sql/74_quote_log_quotes.sql`,
+`sql/75_quote_log_refusals.sql`; R5 mit `src/which_model.py` und `sql/76_r5_quote_lineage.sql`. Im Diagramm von Step 3.
+
+**Logging für das Monitoring.** `data/quotes.duckdb` ist eine eigene DuckDB-Datei (nicht die Lake: kein Lake-Lock je
+Anfrage, kein Snapshot je Quote). `quotes`: eine Zeile je Quote mit Anfrage, den Features so, wie das Modell sie gesehen
+hat (JSON in der Reihenfolge der Registry), `zone_pair_level`, Vorhersage, Deployment, Run, sha256, Feature-Snapshot und den
+Zeiten bis zur Vorhersage; `refusals`: jede Ablehnung (422) mit der Anfrage, wie sie kam, und dem Grund (pydantic-Regeln
+über einen eigenen Exception-Handler, die übrigen Regeln in `quote()`). Geschrieben wird synchron in der Anfrage, mit
+einem eigenen Cursor; die Zeit dafür steht in `timings_ms["log"]` und im Lasttest in der Spalte `log p50`. Der Service
+hält die Datei offen; gelesen wird das Log nach dem Stopp. Der Skew-Test schreibt in `data/quotes_skew_test.duckdb`.
+
+**Model registry und data lineage (R5).** `sql/76` verbindet eine Quote (`booking_id`) mit ihrem Deployment in
+`lake.ml.model_registry` (Modelldatei, sha256, Feature-Snapshot, Zeitraum `serving_from`/`serving_to`) und dem
+Run-Datensatz in `lake.ml.runs` (Trainings-Snapshot, git commit, Daten- und Split-Definition): die Trainingsdaten sind
+`lake.features.trips AT (VERSION => training_snapshot)`. Noch nicht im Log: die echte Dauer der Fahrt.
+
+Geprüft auf der Test-Lake am Mac: gültige Quote geloggt; `fare_type` `meter`, Pickup am 10. Februar und kaputtes JSON als
+Ablehnungen geloggt; Lasttest mit Log (`log p50` wird berichtet); `src/which_model.py --booking-id demo-1` findet
+Deployment, Run, sha256 (gleich der Registry) und Trainings-Snapshot; Skew-Test besteht weiterhin.
+
 ## Abweichungen vom Design — Lab 6
 
 - **Mediane der Regel:** `labs/lab6.md` sagt "the medians stored with your rule run". Run 2 (Lab 3) hat seine Mediane

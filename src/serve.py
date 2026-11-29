@@ -19,12 +19,16 @@ Beim Start, EINMAL (lifespan):
    Speicher kopieren (als batch_history, batch_calendar, batch_weather_forecast, batch_zones), dann die Lake abhängen.
 Je Anfrage: eigener DuckDB-Cursor; die Anfrage wird die Ein-Zeilen-Tabelle requests, sql/39_booking_features.sql
 (DIESELBE Datei wie im Training) macht daraus die Features, das Modell sagt voraus. Keine Anfrage liest die Lake.
+Quote-Log (Step 7): jede Quote eine Zeile in data/quotes.duckdb (Tabelle quotes, sql/74), jede Ablehnung eine Zeile in
+refusals (sql/75); synchron in der Anfrage, die Zeit dafür steht in timings_ms["log"]. Solange der Service läuft, hält
+er die Datei offen: andere Prozesse lesen das Log erst nach dem Stopp (Ctrl+C). Andere Datei: QUOTECAB_LOG=<datei>.
 Abgelehnt (HTTP 422, mit Grund): die Regeln in docs/design/lab6.md, Step 4.
 Andere Lake (nur für Tests): QUOTECAB_LAKE_DIR=<ordner>.
 Absichtlicher Fehler NUR für den Skew-Test (Lab 6 Step 5, "break it on purpose once"): QUOTECAB_BUG=weather_gmt nimmt das
 Wetter der GMT-Stunde statt der New Yorker Stunde (5 Stunden verschoben). GET /model zeigt den Fehler an.
 """
 import hashlib
+import json
 import os
 import time
 from contextlib import asynccontextmanager
@@ -35,7 +39,9 @@ from typing import Literal
 import duckdb
 import joblib
 import numpy as np
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.exception_handlers import request_validation_exception_handler
+from fastapi.exceptions import RequestValidationError
 from pydantic import BaseModel, Field
 
 from build_features import BATCH_TABLES   # dieselben Batch-Tabellen und Spalten wie im Training
@@ -44,6 +50,8 @@ from build_features import BATCH_TABLES   # dieselben Batch-Tabellen und Spalten
 ROOT = Path(__file__).resolve().parent.parent
 LAKE_DIR = os.environ.get("QUOTECAB_LAKE_DIR", "data/lake")
 FEATURE_SQL = ROOT / "sql" / "39_booking_features.sql"
+QUOTE_LOG = os.environ.get("QUOTECAB_LOG", "data/quotes.duckdb")   # Lab 6 Step 7; Tests schreiben in eine eigene Datei
+LOG_TABLES = ("74_quote_log_quotes.sql", "75_quote_log_refusals.sql")
 # Regel 6: bis Ende 28. Februar 2026; src/weather_etl.py lädt die Vorhersage für Januar und Februar (Ortszeit).
 QUOTE_UNTIL = datetime(2026, 3, 1, 0, 0)
 MAX_DISTANCE_MI = 50.0   # Regel 5 (docs/design/lab6.md): 99.99 % der train-Fahrten liegen unter 50 Meilen
@@ -72,7 +80,7 @@ class QuoteResponse(BaseModel):
     model_run: int
     model: str
     model_sha256: str
-    timings_ms: dict[str, float] = Field(description="Zeit im Service: check, features (sql/39), predict, total")
+    timings_ms: dict[str, float] = Field(description="Zeit im Service: check, features (sql/39), predict, total, log")
 
 
 def sha256_of(path: Path) -> str:
@@ -129,15 +137,65 @@ def load_serving_state(lake_dir: str) -> dict:
             "bug": BUG}
 
 
+def open_quote_log(path: str) -> duckdb.DuckDBPyConnection:
+    """Open (or create) the quote log data/quotes.duckdb with its two tables (sql/74, sql/75)."""
+    (ROOT / path).parent.mkdir(parents=True, exist_ok=True)
+    log = duckdb.connect(str(ROOT / path))
+    log.execute("SET memory_limit='3GB'")
+    log.execute("SET threads=2")
+    for name in LOG_TABLES:
+        log.execute((ROOT / "sql" / name).read_text())
+    return log
+
+
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    """Load everything once at startup; close the in-memory database at shutdown."""
+    """Load everything once at startup and open the quote log; close both databases at shutdown."""
     STATE.update(load_serving_state(LAKE_DIR))
+    STATE["log"] = open_quote_log(QUOTE_LOG)
     yield
+    STATE["log"].close()
     STATE["db"].close()
 
 
 app = FastAPI(title="QuoteCab quote service", lifespan=lifespan)
+
+
+def log_quote(booking: "QuoteRequest", features: dict, duration: float, arrival: datetime, timings: dict) -> None:
+    """One row in quotes (own cursor, synchronous, in the request)."""
+    cursor = STATE["log"].cursor()
+    try:
+        model_features = {f: features[f] for f in STATE["features"]}
+        cursor.execute("INSERT INTO quotes VALUES (now()::TIMESTAMP, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, "
+                       "?, ?, ?, ?)",
+                       [booking.booking_id, booking.pickup_datetime, booking.pickup_location_id,
+                        booking.dropoff_location_id, booking.service_type, booking.trip_distance, booking.fare_type,
+                        json.dumps(model_features), features.get("zone_pair_level"), duration, arrival,
+                        STATE["deployment_id"], STATE["run_id"], STATE["sha256"], STATE["feature_snapshot"], STATE["bug"],
+                        timings["check"], timings["features"], timings["predict"], timings["total"]])
+    finally:
+        cursor.close()
+
+
+def log_refusal(request_json, reason: str) -> None:
+    """One row in refusals for an answer with HTTP 422 (own cursor)."""
+    booking_id = request_json.get("booking_id") if isinstance(request_json, dict) else None
+    cursor = STATE["log"].cursor()
+    try:
+        cursor.execute("INSERT INTO refusals VALUES (now()::TIMESTAMP, ?, ?, ?, ?, ?)",
+                       [str(booking_id) if booking_id is not None else None, json.dumps(request_json, default=str),
+                        reason, STATE["deployment_id"], STATE["run_id"]])
+    finally:
+        cursor.close()
+
+
+@app.exception_handler(RequestValidationError)
+async def refused_by_validation(request: Request, exc: RequestValidationError):
+    """Rules checked by pydantic (QuoteRequest): log the refusal, then answer like FastAPI does (422)."""
+    if request.url.path.endswith("/quote"):
+        first = exc.errors()[0] if exc.errors() else {}
+        log_refusal(exc.body, f"{first.get('loc', [''])[-1]}: {first.get('msg', '')}")
+    return await request_validation_exception_handler(request, exc)
 
 
 def check_booking(booking: QuoteRequest) -> None:
@@ -174,20 +232,26 @@ def booking_features(booking: QuoteRequest) -> dict:
 def quote(booking: QuoteRequest) -> QuoteResponse:
     """Quote one booking: check it, compute its features with sql/39, predict with the registered model."""
     start = time.perf_counter()                      # Zeiten im Service (Lab 6 Step 6), ohne HTTP und JSON
-    check_booking(booking)
-    t_check = time.perf_counter()
-    features = booking_features(booking)
-    t_features = time.perf_counter()
-    empty = [f for f in STATE["features"] if features.get(f) is None]
-    if empty:
-        raise HTTPException(422, f"Regel 7: leere Features {empty}")
+    try:
+        check_booking(booking)
+        t_check = time.perf_counter()
+        features = booking_features(booking)
+        t_features = time.perf_counter()
+        empty = [f for f in STATE["features"] if features.get(f) is None]
+        if empty:
+            raise HTTPException(422, f"Regel 7: leere Features {empty}")
+    except HTTPException as refused:                 # Regeln 4, 6, 7: loggen, dann ablehnen
+        log_refusal(booking.model_dump(mode="json"), str(refused.detail))
+        raise
     x = np.array([[features[f] for f in STATE["features"]]], dtype=np.float64)   # Reihenfolge wie im Training
     duration = float(STATE["model"].predict(x)[0])
     t_predict = time.perf_counter()
     timings = {"check": (t_check - start) * 1000, "features": (t_features - t_check) * 1000,
                "predict": (t_predict - t_features) * 1000, "total": (t_predict - start) * 1000}
-    return QuoteResponse(booking_id=booking.booking_id, duration_min=duration,
-                         arrival_time=booking.pickup_datetime + timedelta(minutes=duration),
+    arrival = booking.pickup_datetime + timedelta(minutes=duration)
+    log_quote(booking, features, duration, arrival, timings)    # Lab 6 Step 7: jede Quote, synchron
+    timings["log"] = (time.perf_counter() - t_predict) * 1000
+    return QuoteResponse(booking_id=booking.booking_id, duration_min=duration, arrival_time=arrival,
                          deployment_id=STATE["deployment_id"], model_run=STATE["run_id"], model=STATE["model_name"],
                          model_sha256=STATE["sha256"], timings_ms=timings)
 

@@ -14,7 +14,8 @@ Ablauf:
    und gedruckt, nie still übersprungen.
 4. Für jede angenommene Buchung: Vorhersage des Service gegen die Batch-Vorhersage desselben Modells auf der Zeile von
    features.trips. Der Test besteht nur, wenn alle Unterschiede < 1e-9 min sind.
-Andere Lake (nur für Tests): QUOTECAB_LAKE_DIR=<ordner>.
+Andere Lake (nur für Tests): QUOTECAB_LAKE_DIR=<ordner>. Die Quotes des Tests gehen in data/quotes_skew_test.duckdb,
+nicht in das Quote-Log des Betriebs (data/quotes.duckdb).
 """
 import os
 import sys
@@ -26,6 +27,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
+os.environ.setdefault("QUOTECAB_LOG", "data/quotes_skew_test.duckdb")   # Test-Quotes nicht ins Quote-Log des Betriebs
 from fastapi.testclient import TestClient   # noqa: E402
 
 import serve                                 # noqa: E402

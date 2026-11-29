@@ -14,7 +14,8 @@ Ablauf:
 2. Je Stufe der Gleichzeitigkeit (1, 8, 32): so viele Client-Threads, jeder mit eigener HTTP-Verbindung, schicken die
    1,000 Buchungen; gemessen wird je Anfrage die ganze Zeit vom Senden bis zur fertigen Antwort (Client, über HTTP).
    Berichtet: Quotes je Sekunde (1,000 / Wanduhrzeit der Stufe), p50, p95, p99 und max; dazu die Zeiten, die der
-   Service selbst meldet (timings_ms: check, features, predict, total; p50).
+   Service selbst meldet (timings_ms: check, features, predict, total bis zur Vorhersage, log = Schreiben ins
+   Quote-Log ab Step 7; p50). Die Quotes des Lasttests landen im Quote-Log (booking_id beginnt mit "load-").
 3. Bedarf: Buchungen je Stunde in der vollsten Stunde des test-Zeitraums, wenn QuoteCab jede Taxifahrt quoten würde
    (alle Fahrten in lake.clean.trips, auch markierte; nur gezählt).
 Client und Service laufen im selben Container (2 CPUs): der Client verbraucht dabei selbst CPU. Keine Optimierung
@@ -145,17 +146,17 @@ def main() -> None:
           f"max {max(warm_ms):.1f} ms (erste Anfrage {warm_ms[0]:.1f} ms)\n")
 
     header = (f"{'gleichz.':>8}{'Quotes/s':>10}{'p50':>8}{'p95':>8}{'p99':>8}{'max':>8}"
-              f"{'check p50':>11}{'features p50':>14}{'predict p50':>13}{'total p50':>11}{'nicht 200':>11}")
+              f"{'check p50':>11}{'features p50':>14}{'predict p50':>13}{'total p50':>11}{'log p50':>10}{'nicht 200':>11}")
     print("Ganze Anfrage, vom Client gemessen (ms); Zeiten im Service (ms, p50)\n" + header)
     for level in [int(c) for c in args.concurrency.split(",")]:
         result = run_level(args.url, measured, level)
         lat, timings = result["latency"], [t for t in result["timings"] if t]
-        part = {k: p([t[k] for t in timings], 50) if timings else float("nan")
-                for k in ("check", "features", "predict", "total")}
+        part = {k: p([t[k] for t in timings], 50) if timings and k in timings[0] else float("nan")
+                for k in ("check", "features", "predict", "total", "log")}
         not_ok = sum(1 for s in result["status"] if s != 200)
         print(f"{level:>8}{len(lat) / result['wall_s']:>10.1f}{p(lat, 50):>8.1f}{p(lat, 95):>8.1f}{p(lat, 99):>8.1f}"
               f"{lat.max():>8.1f}{part['check']:>11.2f}{part['features']:>14.2f}{part['predict']:>13.2f}"
-              f"{part['total']:>11.2f}{not_ok:>11}")
+              f"{part['total']:>11.2f}{part['log']:>10.2f}{not_ok:>11}")
 
     print(f"\nBedarf: vollste Stunde im test-Zeitraum {hour:%Y-%m-%d %H:00} mit {trips:,} Fahrten "
           f"(alle Fahrten in lake.clean.trips) = {trips / 3600:.1f} Buchungen je Sekunde im Mittel dieser Stunde")
