@@ -219,7 +219,19 @@ Zeit im Service insgesamt (p50, ohne HTTP und JSON): 41.14 / 310.61 / 2,302.99 m
 - H1: Das Log kostet wenig Zeit je Anfrage (verglichen mit etwa 45 ms für eine ganze Quote).
 - H2 (Frage des Labs): Dem Monitoring fehlt die echte Dauer der Fahrt; sie ist erst am Ende der Fahrt bekannt.
 
-- Cost per request (log, one at a time):
+- Cost per request (log, one at a time): p50 **2.80 ms** für das Schreiben ins Quote-Log (Zeit im Service,
+  `timings_ms["log"]`). Ganze Anfrage einzeln: p50 46.5 ms mit Log gegen 44.4 ms ohne Log (Step 6), p95 57.8 gegen 56.7 ms.
+
+  Derselbe Lasttest wie in Step 6, jetzt mit Quote-Log (`uv run python src/load_test.py`, gleiches Setup, gleiche
+  1,000 Buchungen; Aufwärmen: 50 einzeln, p50 45.9 ms, max 93.3 ms):
+
+  | Concurrency | quotes/s | p50 (ms) | p95 (ms) | p99 (ms) | max (ms) | features p50 | predict p50 | log p50 |
+  |---|---|---|---|---|---|---|---|---|
+  | 1 | 20.7 | 46.5 | 57.8 | 69.7 | 88.6 | 38.82 | 1.52 | 2.80 |
+  | 8 | 20.8 | 392.7 | 508.9 | 640.0 | 716.8 | 305.22 | 3.07 | 4.88 |
+  | 32 | 13.2 | 2,508.1 | 3,196.9 | 3,496.5 | 3,907.2 | 2,097.88 | 196.37 | 98.19 |
+
+  Alle 3,000 Anfragen mit HTTP 200.
 - The column the monitoring lab will miss:
 
 ## What is deployed now
