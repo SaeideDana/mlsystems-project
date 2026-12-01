@@ -1397,6 +1397,22 @@ Geprüft auf der Test-Lake am Mac: gültige Quote geloggt; `fare_type` `meter`, 
 Ablehnungen geloggt; Lasttest mit Log (`log p50` wird berichtet); `src/which_model.py --booking-id demo-1` findet
 Deployment, Run, sha256 (gleich der Registry) und Trainings-Snapshot; Skew-Test besteht weiterhin.
 
+## R5: einen Modell-Run aus seinem Datensatz neu bauen
+
+Implementiert mit `src/rebuild_run.py` (Gegenstück zu `src/audit_run.py` aus Lab 3, das Läufe der Regel neu baut).
+
+**Data lineage, experiment tracking.** Das Skript benutzt nur den Run-Datensatz (`lake.ml.runs`, `lake.ml.run_costs`):
+Feature-Tabelle `lake.features.trips AT (VERSION => snapshot_id)`, nur train und validation (test wird nicht gelesen), bei
+einem DEV-Run dasselbe `reservoir(n ROWS) REPEATABLE (42)` wie damals (aus `data_definition`); Modellklasse, Einstellungen
+(auch `monotonic_cst`) und Feature-Liste aus dem Datensatz. Es fittet neu und vergleicht Zeilenzahlen, validation-MAE
+(< 1e-9 min) und die Vorhersagen mit der gespeicherten Modelldatei. Den `git_commit` des Runs druckt es und sagt, ob sich
+der Trainings-Code (`src/train_model.py`, `src/train_forest.py`) seitdem geändert hat; gefittet wird mit dem heutigen Code
+(anders als `src/audit_run.py`, das die SQL-Dateien aus dem Commit liest). Schreibt nichts.
+
+Geprüft auf der Test-Lake am Mac: Run 2 (H0, DEV 100,000) und Run 7 (H2 mit `monotonic_cst`, DEV 50,000) neu gebaut,
+gleiche Zeilen, MAE-Unterschied 3.6e-14 bzw. 1.2e-14 min, Vorhersagen gleich der Modelldatei (Unterschied 0), obwohl der
+Trainings-Code seit ihren Commits geändert wurde; ein Regel-Run wird mit Hinweis auf `src/audit_run.py` abgelehnt.
+
 ## Abweichungen vom Design — Lab 6
 
 - **Mediane der Regel:** `labs/lab6.md` sagt "the medians stored with your rule run". Run 2 (Lab 3) hat seine Mediane
