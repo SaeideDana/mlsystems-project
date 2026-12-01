@@ -215,6 +215,13 @@ validation-MAE 0.08 min größer als bei H0 (4.67 gegen 4.59 min).
 - **Tests:** alle drei bestanden (directional 0.00 %, Rauschen +0.0130, Taxi-Typ 0.000 min).
 - **R5 (Rebuild aus dem Run-Datensatz):** Run 17: Snapshot, git commit, Einstellungen (mit `monotonic_cst`), Features und
   Modelldatei in `lake.ml.runs` und `lake.ml.run_costs`.
+  Neu gebaut mit `uv run python src/rebuild_run.py --run-id 17` (nur aus dem Datensatz; Lake heute bei Snapshot 93):
+  Features aus Snapshot 87, train ganz (3,657,774 Fahrten), validation 1,801,028 Fahrten, Einstellungen
+  `{'loss': 'squared_error', 'early_stopping': 'auto', 'random_state': 42, 'monotonic_cst': +1 für trip_distance}`;
+  validation-MAE gespeichert 4.670268319919, neu gebaut 4.670268319919 min (Unterschied 3.7e-14 min, Rundung der
+  Gleitkomma-Summe); Vorhersagen gegen die gespeicherte Modelldatei `data/models/run_17.joblib`: größter Unterschied
+  0.000e+00 min. Code des Runs: Commit `9907286` (nicht dirty); der Trainings-Code hat sich seitdem geändert, das
+  Ergebnis nicht. Fit-Zeit beim Neubau 20.4 s (beim ursprünglichen Run 22.5 s; die Zeit schwankt mit der Last im Container).
 - **Early stopping (`early_stopping="auto"`, zufällige 10 % von train, siehe Step 1):** Trotzdem war H0 auf validation,
   das nach der Zeit getrennt ist, am besten; in der Praxis funktioniert es also.
 - **Was validation nicht sagt:** In validation gibt es keinen Schnee und keine Feiertage, also lernt (und prüft) das
