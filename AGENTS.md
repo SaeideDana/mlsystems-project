@@ -21,9 +21,10 @@ flag any column that is measured during or after the trip (e.g. `fare_amount`, `
 - Do not load whole trip months into pandas unless the task explicitly asks for it (block 4 ETL variant); prefer DuckDB SQL.
   If you must use pandas, select only the needed columns.
 - Python packages: use `uv add <package>` (updates `pyproject.toml` and `uv.lock`). **Never** `pip install` into the system Python.
-  Run code with `uv run python ...`.
+  Run code with `uv run python ...`. From Lab 7 on the project pins `pandas<3` (Evidently 0.7 does not import with
+  pandas 3); never upgrade pandas past 2.x without asking.
 - Data downloads: at most **3 months** of trip data (`2026-01`, `2026-02`, and from Lab 4 on `2025-12` as history)
-  without asking. Base URL:
+  without asking; from Lab 7 on also the production months `2026-03` to `2026-09`. Base URL:
   `https://d37ci6vzurychx.cloudfront.net/trip-data/{yellow|green}_tripdata_YYYY-MM.parquet`,
   zones: `https://d37ci6vzurychx.cloudfront.net/misc/taxi_zone_lookup.csv`.
 - Downloaded and generated data lives in `data/` (git-ignored). Never commit `data/`, `*.duckdb`, or other large files.
@@ -148,6 +149,29 @@ If `docs/team-rules.md` exists, read it and follow it: it holds the pair's own p
 - **Latency is the whole request**, measured by the client over HTTP, reported as p50/p95/p99/max with the setup
   (number of requests, concurrency, warm-up excluded and reported separately).
 
+## Monitoring (from Lab 7 on)
+- **The model stays frozen.** No refit, no new hyperparameters, no change to the registered model or its features in
+  this lab; retraining is the next lab. If the students ask to retrain, say so and record the question.
+- **Check raw files before loading them.** `src/check_raw.py` compares each new monthly file with January 2026 (the
+  month the model learned from): columns and types, row count, missing shares, value checks, new codes. Results go to
+  `lake.monitoring.raw_checks` with a status. The checks report; they do not silently fix, drop or cast anything.
+  Columns the pipeline does not know are reported, never quietly added to staging.
+- **Serving features have their own snapshot.** The registry pins the model and its training snapshot. The batch
+  features the service loads come from the latest monthly refresh, and every quote records the snapshot it used.
+  Never let the service fall back to the training snapshot silently.
+- **Replay = the service's code path.** The production replay uses the same feature SQL file and the same model object
+  as `src/serve.py`; it processes bookings month by month in time order and logs them in the quote-log format.
+- **Labels, metrics, the rule:** monitoring tables (`lake.monitoring.*`) are per day or per week, never one number for the
+  whole period. Every MAE is reported next to the rule's MAE **on the same quotes** and the gain over the rule.
+- **Evidently 0.7 API:** `from evidently import Report, Dataset, DataDefinition`,
+  `from evidently.presets import DataDriftPreset`, `Report([DataDriftPreset()]).run(current, reference)` with
+  `Dataset.from_pandas(df, data_definition=DataDefinition(numerical_columns=[...], categorical_columns=[...]))`.
+  Do **not** use the pre-0.7 API (`ColumnMapping`, `metric_preset`, `evidently.report`). Declare column types
+  explicitly; zone IDs and flags are categorical. Write the method, score and threshold Evidently chose into the table.
+  A column that is entirely missing makes Evidently raise: detect it first and record it as drifted.
+- **Thresholds come from the validation period** (or January), never from the production months they are tested on.
+  The reference sample for drift is stated with its period and size.
+
 ## Documentation duty (most important rule)
 After **every** change that adds or modifies a pipeline step, table, view, benchmark or script:
 
@@ -174,6 +198,9 @@ After **every** change that adds or modifies a pipeline step, table, view, bench
    experiment tracking, learning curve, perturbation / invariance / directional tests, slices.
    from Lab 6 on also chapter 7: online vs. batch prediction, batch / streaming / online features, training/serving
    skew, inference latency (p50/p95), model registry.
+   from Lab 7 on also chapter 8: software vs. ML-specific failures, edge cases, degenerate feedback loops, covariate
+   shift, label shift, concept drift, feature change, two-sample tests, reference and time-scale windows,
+   monitoring vs. observability, alert fatigue.
 3. **Never drop, filter, deduplicate or cast data silently.** Every filter is listed in `docs/architecture.md`
    with the number of affected rows (computed, not guessed).
 4. **Benchmarks state their setup** next to the results: data size (rows, bytes), cold vs. warm cache, number of repetitions,
